@@ -2,6 +2,7 @@ from pathlib import Path
 import os
 import shutil
 from datetime import datetime, timedelta, timezone
+import re
 
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
@@ -13,7 +14,13 @@ CA_COMMON_NAME = "Root CA"
 
 
 def generate_certificates(organization_name: str, common_name: str) -> None:
+    if not Path("data").exists() or not Path("data").is_dir():
+        Path("data").mkdir()
+
     certs_path = Path("data/certs/")
+    if not certs_path.exists() or not certs_path.is_dir():
+        certs_path.mkdir()
+
     if not certs_path.exists():
         raise FileExistsError("Incorrect certs path")
 
@@ -28,13 +35,30 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
         if not os.access(certs_path / "ca", os.R_OK | os.W_OK | os.X_OK):
             raise PermissionError("Incorrect directory permissions")
 
-        if not check_existing_certficate(certs_path / "ca", organization_name):
+        if not check_existing_certficate(certs_path / "ca", "ca", organization_name):
             shutil.rmtree(certs_path / "ca")
+            if (certs_path / "sign_certs").exists() and (
+                certs_path / "sign_certs"
+            ).is_dir():
+                shutil.rmtree(certs_path / "sign_certs")
             (certs_path / "ca").mkdir()
             generate_ca_cert(organization_name)
     else:
         (certs_path / "ca").mkdir()
         generate_ca_cert(organization_name)
+
+    sign_certs_path = certs_path / "sign_certs"
+    if not "sign_certs" in subdirectories:
+        sign_certs_path.mkdir()
+
+    sign_subdirs = [d.name for d in sign_certs_path.iterdir() if d.is_dir()]
+    number = -1
+    for d in sign_subdirs:
+        if re.fullmatch(r"cert\d+", d):
+            number = max(int(re.findall(r"cert(\d+)", d)[0]), number)
+
+    number += 1
+    generate_signing_cert(organization_name, common_name, number)
 
 
 def generate_ca_cert(organization_name: str) -> None:
@@ -110,8 +134,83 @@ def generate_ca_cert(organization_name: str) -> None:
 
 
 def generate_signing_cert(
-    certs_path: Path, organization_name: str, common_name: str
-) -> None: ...
+    organization_name: str, common_name: str, number: int
+) -> None:
+    cert_path = Path(f"data/certs/sign_certs/cert{number}")
+    cert_path.mkdir()
+
+    ca_certificate = load_ca_certificate()
+    ca_private_key = load_ca_private_key()
+
+    private_key = ec.generate_private_key(ec.SECP256R1())
+    public_key = private_key.public_key()
+
+    name = x509.Name(
+        [
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, organization_name),
+            x509.NameAttribute(NameOID.COMMON_NAME, common_name),
+        ]
+    )
+
+    time_now = datetime.now(timezone.utc)
+
+    builder = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(ca_certificate.subject)
+        .public_key(public_key)
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(time_now)
+        .not_valid_after(time_now + timedelta(days=365))
+    )
+
+    builder = builder.add_extension(
+        x509.BasicConstraints(ca=False, path_length=None), critical=True
+    )
+    builder = builder.add_extension(
+        x509.KeyUsage(
+            digital_signature=True,
+            content_commitment=True,
+            key_encipherment=False,
+            key_agreement=False,
+            key_cert_sign=False,
+            crl_sign=False,
+            encipher_only=False,
+            decipher_only=False,
+            data_encipherment=False,
+        ),
+        critical=True,
+    )
+
+    builder = builder.add_extension(
+        x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False
+    )
+    builder = builder.add_extension(
+        x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_certificate.public_key()),
+        critical=False,
+    )
+    signer_certificate = builder.sign(
+        private_key=ca_private_key, algorithm=hashes.SHA256()
+    )
+    certificate_data = signer_certificate.public_bytes(serialization.Encoding.PEM)
+    private_key_data = private_key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption(),
+    )
+    public_key_data = public_key.public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+
+    with open(cert_path / "signer.crt", "wb") as f:
+        f.write(certificate_data)
+
+    with open(cert_path / "signer.key", "wb") as f:
+        f.write(private_key_data)
+
+    with open(cert_path / "signer.pub", "wb") as f:
+        f.write(public_key_data)
 
 
 def load_ca_certificate():
@@ -121,20 +220,28 @@ def load_ca_certificate():
     return certificate
 
 
+def load_ca_private_key():
+    with open("data/certs/ca/ca.key", "rb") as f:
+        private_key_data = f.read()
+    private_key = serialization.load_pem_private_key(private_key_data, password=None)
+    return private_key
+
+
 def check_existing_certficate(
     cert_path: Path,
     expected_organization_name: str,
+    cert_type: str,
     expected_common_name: str = CA_COMMON_NAME,
 ) -> bool:
 
     try:
-        with open(cert_path / "ca.crt", "rb") as f:
+        with open(cert_path / f"{cert_type}.crt", "rb") as f:
             certificate_data = f.read()
 
-        with open(cert_path / "ca.key", "rb") as f:
+        with open(cert_path / f"{cert_type}.key", "rb") as f:
             private_key_data = f.read()
 
-        with open(cert_path / "ca.pub", "rb") as f:
+        with open(cert_path / f"{cert_type}.pub", "rb") as f:
             public_key_data = f.read()
     except:
         return False
@@ -207,14 +314,17 @@ def check_existing_certficate(
     future_date = datetime.now(timezone.utc) + timedelta(365)
     current_date = datetime.now(timezone.utc)
 
-    if not (
-        certificate.not_valid_before_utc
-        <= future_date
-        <= certificate.not_valid_after_utc
-    ) or not (
-        certificate.not_valid_before_utc
-        <= current_date
-        <= certificate.not_valid_after_utc
+    if is_ca and (
+        not (
+            certificate.not_valid_before_utc
+            <= future_date
+            <= certificate.not_valid_after_utc
+        )
+        or not (
+            certificate.not_valid_before_utc
+            <= current_date
+            <= certificate.not_valid_after_utc
+        )
     ):
         return False
 
