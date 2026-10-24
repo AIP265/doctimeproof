@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Папка с данными приложения
+data/
+
+.DS_Store/
