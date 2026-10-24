@@ -35,12 +35,13 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
         if not os.access(certs_path / "ca", os.R_OK | os.W_OK | os.X_OK):
             raise PermissionError("Incorrect directory permissions")
 
-        if not check_existing_certficate(certs_path / "ca", "ca", organization_name):
+        if not check_existing_certficate(certs_path / "ca", organization_name, "ca"):
             shutil.rmtree(certs_path / "ca")
             if (certs_path / "sign_certs").exists() and (
                 certs_path / "sign_certs"
             ).is_dir():
                 shutil.rmtree(certs_path / "sign_certs")
+
             (certs_path / "ca").mkdir()
             generate_ca_cert(organization_name)
     else:
@@ -48,8 +49,7 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
         generate_ca_cert(organization_name)
 
     sign_certs_path = certs_path / "sign_certs"
-    if not "sign_certs" in subdirectories:
-        sign_certs_path.mkdir()
+    sign_certs_path.mkdir(exist_ok=True)
 
     sign_subdirs = [d.name for d in sign_certs_path.iterdir() if d.is_dir()]
     number = -1
@@ -234,6 +234,9 @@ def check_existing_certficate(
     expected_common_name: str = CA_COMMON_NAME,
 ) -> bool:
 
+    if cert_type not in ("ca", "signer"):
+        return False
+
     try:
         with open(cert_path / f"{cert_type}.crt", "rb") as f:
             certificate_data = f.read()
@@ -267,18 +270,18 @@ def check_existing_certficate(
     ):
         return False
 
-    is_ca = expected_common_name == CA_COMMON_NAME
+    try:
+        ext = certificate.extensions.get_extension_for_class(x509.BasicConstraints)
+        is_ca = ext.value.ca
+    except:
+        return False
+
+    if is_ca != (cert_type == "ca"):
+        return False
 
     if is_ca:
         try:
             certificate.verify_directly_issued_by(certificate)
-        except:
-            return False
-
-        try:
-            ext = certificate.extensions.get_extension_for_class(x509.BasicConstraints)
-            if not ext.value.ca:
-                return False
         except:
             return False
     else:
@@ -325,6 +328,12 @@ def check_existing_certficate(
             <= current_date
             <= certificate.not_valid_after_utc
         )
+    ):
+        return False
+    if not is_ca and not (
+        certificate.not_valid_before_utc
+        <= current_date
+        <= certificate.not_valid_after_utc
     ):
         return False
 
