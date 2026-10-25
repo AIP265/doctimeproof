@@ -15,4 +15,3 @@ def generate_reference(uuid: str, hash: str, register_timestamp: datetime, full_
     :type date_of_birth: str | None, optional
     """
     ...
-    
