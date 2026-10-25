@@ -1,6 +1,5 @@
-from pytest import raises
+from pytest import raises, fixture
 from pathlib import Path
-import shutil
 from hashlib import sha256
 
 from crypto.generate_certificate import (
@@ -10,14 +9,12 @@ from crypto.generate_certificate import (
 )
 
 
-def prepare_directory():
-    path = Path("data/certs")
-    if path.exists():
-        shutil.rmtree(path)
+@fixture(autouse=True)
+def isolated_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
 
 
 def test_simple_generating():
-    prepare_directory()
     generate_certificates("Test Organization", "Test Common Name")
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs/cert0")
@@ -25,11 +22,9 @@ def test_simple_generating():
     assert check_existing_certficate(
         sign_path, "signer", "Test Organization", "Test Common Name"
     )
-    prepare_directory()
 
 
 def test_double_generating():
-    prepare_directory()
     generate_certificates("Test Organization", "Test Common Name")
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs")
@@ -52,21 +47,17 @@ def test_double_generating():
     assert check_existing_certficate(
         sign_path / "cert1", "signer", "Test Organization", "Test Common Name 2"
     )
-    prepare_directory()
 
 
 def test_typeerror_exception():
-    prepare_directory()
     with raises(TypeError):
         generate_certificates(123, "Test Common Name")
 
     with raises(TypeError):
         generate_certificates("Test Organization", 123)
-    prepare_directory()
 
 
 def test_permissionerror_exception():
-    prepare_directory()
 
     path = Path("data")
     path.mkdir(exist_ok=True)
@@ -81,4 +72,3 @@ def test_permissionerror_exception():
         generate_certificates("Test Organization", "Test Common Name")
 
     path.chmod(0o777)
-    prepare_directory()

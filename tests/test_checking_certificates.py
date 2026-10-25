@@ -1,6 +1,6 @@
-from pytest import raises
+from pytest import raises, fixture
 from pathlib import Path
-import shutil
+
 
 from crypto.generate_certificate import (
     generate_certificates,
@@ -9,14 +9,12 @@ from crypto.generate_certificate import (
 )
 
 
-def prepare_directory():
-    path = Path("data/certs")
-    if path.exists():
-        shutil.rmtree(path)
+@fixture(autouse=True)
+def isolated_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
 
 
 def test_regular_checking():
-    prepare_directory()
 
     org_name = "Test Organization"
     cn = "Test Common Name"
@@ -34,11 +32,8 @@ def test_regular_checking():
     assert check_existing_certficate(ca_path, "ca", org_name, "123") == False
     assert check_existing_certficate(sign_path, "signer", org_name, "123") == False
 
-    prepare_directory()
-
 
 def test_checking_exceptions():
-    prepare_directory()
 
     org_name = "Test Organization"
     cn = "Test Common Name"
@@ -49,9 +44,9 @@ def test_checking_exceptions():
 
     with raises(TypeError):
         check_existing_certficate(ca_path, "signer", 123, CA_COMMON_NAME)
+
+    with raises(TypeError):
         check_existing_certficate(ca_path, "signer", org_name, 123)
 
     with raises(ValueError):
         check_existing_certficate(ca_path, "sign", org_name, CA_COMMON_NAME)
-
-    prepare_directory

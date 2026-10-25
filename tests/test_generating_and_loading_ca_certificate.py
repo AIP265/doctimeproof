@@ -1,4 +1,4 @@
-from pytest import raises
+from pytest import raises, fixture
 from pathlib import Path
 import shutil
 
@@ -14,10 +14,9 @@ from crypto.generate_certificate import (
 )
 
 
-def prepare_directory():
-    path = Path("data/certs")
-    if path.exists():
-        shutil.rmtree(path)
+@fixture(autouse=True)
+def isolated_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
 
 
 def create_test_ca(org_name: str):
@@ -33,19 +32,16 @@ def create_test_ca(org_name: str):
 
 
 def test_private_key_type():
-    prepare_directory()
 
     create_test_ca("Test CA Organisation")
     private_key = load_ca_private_key()
     assert isinstance(private_key, ec.EllipticCurvePrivateKey)
-    prepare_directory()
 
 
 def test_certificate_type():
     create_test_ca("Test CA Organisation")
     certificate = load_ca_certificate()
     assert isinstance(certificate, x509.Certificate)
-    prepare_directory()
 
 
 def test_public_key_equal():
@@ -56,7 +52,6 @@ def test_public_key_equal():
         certificate.public_key().public_numbers()
         == private_key.public_key().public_numbers()
     )
-    prepare_directory()
 
 
 def test_certificate_format():
@@ -64,13 +59,11 @@ def test_certificate_format():
     assert check_existing_certficate(
         Path("data/certs/ca"), "ca", "Test CA Organisation", CA_COMMON_NAME
     )
-    prepare_directory()
 
 
 def test_organisation_name_type_error():
     with raises(TypeError):
         create_test_ca(321731)
-    prepare_directory()
 
 
 def test_os_error():
@@ -79,4 +72,3 @@ def test_os_error():
         if path.exists():
             shutil.rmtree(path)
         generate_ca_cert("Test CA Organisation")
-    prepare_directory()
