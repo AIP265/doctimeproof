@@ -222,22 +222,8 @@ __marimo__/
 # Папка с данными приложения
 data/
 
-<<<<<<< HEAD
 .DS_Store
 
 .vscode/
 
-<<<<<<< HEAD
 local/
-=======
-.DS_Store/
-<<<<<<< HEAD
-.vscode
->>>>>>> 1882bb3 (Template for backend)
-=======
-
-.vscode/
->>>>>>> d609387 (Updated certificates generating and added tests:)
-=======
-poetry.lock
->>>>>>> ffd23cb (.gitignore update)
