@@ -7,3 +7,4 @@ def create_reference(file_id: int, is_anonymous: bool = False):
     :type file_id: int
     """
     ...
+    
