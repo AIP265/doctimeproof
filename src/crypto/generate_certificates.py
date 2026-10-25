@@ -86,7 +86,8 @@ def generate_ca_cert(organization_name: str) -> None:
         x509.AuthorityKeyIdentifier.from_issuer_public_key(public_key), critical=False
     )
 
-    certificate = builder.sign(private_key=private_key, algorithm=hashes.SHA256())
+    certificate = builder.sign(
+        private_key=private_key, algorithm=hashes.SHA256())
 
     certificate_data = certificate.public_bytes(serialization.Encoding.PEM)
     private_key_data = private_key.private_bytes(
@@ -169,7 +170,8 @@ def check_existing_certficate(
             return False
 
         try:
-            ext = certificate.extensions.get_extension_for_class(x509.BasicConstraints)
+            ext = certificate.extensions.get_extension_for_class(
+                x509.BasicConstraints)
             if not ext.value.ca:
                 return False
         except:
@@ -194,7 +196,8 @@ def check_existing_certficate(
     organization_name = certificate.subject.get_attributes_for_oid(
         NameOID.ORGANIZATION_NAME
     )
-    common_name = certificate.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
+    common_name = certificate.subject.get_attributes_for_oid(
+        NameOID.COMMON_NAME)
 
     if (
         not organization_name
