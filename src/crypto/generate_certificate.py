@@ -1,0 +1,419 @@
+from pathlib import Path
+import os
+import shutil
+from datetime import datetime, timedelta, timezone
+import re
+
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.x509.oid import NameOID
+from cryptography.hazmat.primitives import hashes
+
+from crypto.loading_certificate import load_ca_private_key, load_ca_certificate
+
+CA_COMMON_NAME = "Root CA"
+
+
+def generate_certificates(organization_name: str, common_name: str) -> None:
+    """Подготовка CA и выпуск сертификата для подписей.
+
+    Выполняется проверка существующего CA. В случае, если его нет, он некорректный
+    или его срок действия истекает менее чем через 365 дней, старый CA сертификат и все
+    старые сертификаты подписантов удаляется и генерируется новый.
+
+    Далее выполняется выпуск сертификата для подписей, они хранятся в директориях
+    ``cert0``, ``cert1``, ... Берется директория сертификата с самым большим номером и
+    выпускается сертификат с номером директории на 1 больше
+
+    :param organization_name: Имя организации, указывается в поле ``O`` у всех сертификатов
+    :param common_name: Имя подписанта, указывается в поле ``CN`` в сертификатах для подписей
+
+    :raises TypeError: Выдается, если тип данных у входных параметров не строковый
+    :raises PermissionError: Выдается, если у кода нет прав на чтение, запись и исполнение
+        для каталога существующего CA сертификата
+    :raises OSError: Выдается, при ошибке при создании или открытии файла
+    """
+
+    if not Path("data").exists() or not Path("data").is_dir():
+        Path("data").mkdir()
+
+    certs_path = Path("data/certs/")
+    if not certs_path.exists() or not certs_path.is_dir():
+        certs_path.mkdir()
+
+    if not isinstance(organization_name, str) or not isinstance(common_name, str):
+        raise TypeError("Expected string names")
+
+    subdirectories = [d.name for d in certs_path.iterdir() if d.is_dir()]
+    if "ca" in subdirectories:
+        if not os.access(certs_path / "ca", os.R_OK | os.W_OK | os.X_OK):
+            raise PermissionError("Incorrect directory permissions")
+
+        if not check_existing_certficate(
+            certs_path / "ca", "ca", organization_name, CA_COMMON_NAME
+        ):
+            shutil.rmtree(certs_path / "ca")
+            if (certs_path / "sign_certs").exists() and (
+                certs_path / "sign_certs"
+            ).is_dir():
+                shutil.rmtree(certs_path / "sign_certs")
+
+            (certs_path / "ca").mkdir()
+            generate_ca_cert(organization_name)
+    else:
+        (certs_path / "ca").mkdir()
+        generate_ca_cert(organization_name)
+
+    sign_certs_path = certs_path / "sign_certs"
+    sign_certs_path.mkdir(exist_ok=True)
+
+    sign_subdirs = [d.name for d in sign_certs_path.iterdir() if d.is_dir()]
+    number = -1
+    for d in sign_subdirs:
+        if re.fullmatch(r"cert\d+", d):
+            number = max(int(re.findall(r"cert(\d+)", d)[0]), number)
+
+    number += 1
+    generate_signing_cert(organization_name, common_name, number)
+
+
+def generate_ca_cert(organization_name: str) -> None:
+    """Создание CA сертификат
+
+    Сертификат, публичный и привытный ключи сохраняются в директорию
+    ``data/certs/ca/``. Сертификат выпускается с алгоритмом ECDSA P-256 с
+    хэш-функцией SHA-256. Время действия сертификата - 3650 дней.
+    Требует заранее созданной директории ``data/certs/ca``.
+
+    :param organization_name: Записывается в поле ``O`` в сертификате.
+
+    :raises OSError: Выдается, если невозможно создать файл или записать в него
+    :raises TypeError: Выдается, если тип аргумента organization_name не строковый
+    """
+
+    if not isinstance(organization_name, str):
+        raise TypeError("Organisation name must be string")
+
+    private_key = ec.generate_private_key(ec.SECP256R1())
+    public_key = private_key.public_key()
+
+    name = x509.Name(
+        [
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, organization_name),
+            x509.NameAttribute(NameOID.COMMON_NAME, CA_COMMON_NAME),
+        ]
+    )
+
+    time_now = datetime.now(timezone.utc)
+
+    builder = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(public_key)
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(time_now)
+        .not_valid_after(time_now + timedelta(days=3650))
+    )
+
+    builder = builder.add_extension(
+        x509.BasicConstraints(ca=True, path_length=None), critical=True
+    )
+
+    builder = builder.add_extension(
+        x509.KeyUsage(
+            digital_signature=False,
+            content_commitment=False,
+            key_encipherment=False,
+            key_agreement=False,
+            key_cert_sign=True,
+            crl_sign=True,
+            encipher_only=False,
+            decipher_only=False,
+            data_encipherment=False,
+        ),
+        critical=True,
+    )
+
+    builder = builder.add_extension(
+        x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False
+    )
+    builder = builder.add_extension(
+        x509.AuthorityKeyIdentifier.from_issuer_public_key(public_key), critical=False
+    )
+
+    certificate = builder.sign(private_key=private_key, algorithm=hashes.SHA256())
+
+    certificate_data = certificate.public_bytes(serialization.Encoding.PEM)
+    private_key_data = private_key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption(),
+    )
+    public_key_data = public_key.public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+
+    ca_path = Path("data/certs/ca/")
+
+    with open(ca_path / "ca.crt", "wb") as f:
+        f.write(certificate_data)
+
+    (ca_path / "ca.key").touch(mode=0o600, exist_ok=False)
+    with open(ca_path / "ca.key", "wb") as f:
+        f.write(private_key_data)
+
+    with open(ca_path / "ca.pub", "wb") as f:
+        f.write(public_key_data)
+
+
+def generate_signing_cert(
+    organization_name: str, common_name: str, number: int
+) -> None:
+    """Создание сертификата для подписей
+
+    Создает директорию в формата ``data/certs/sign_certs/certN``, где
+    N это номер директории. Сертификат с алгоритмом ECDSA P-256 с
+    хэш-функцией SHA-256. Подписывается CA сертификатом.
+    Требует заранее созданной директории ``data/certs/sign_certs``
+
+    :param organization_name: Записывается в поле ``O`` в сертификате.
+    :param common_name: Записывается в поле ``CN`` в сертификате.
+    :param number: Номер, который будет указан в имени директории для сертификата.
+        Отсутствие директории с таким же именем не проверяется внутри функции.
+
+    :raises OSError: Выдается, если невозможно создать файл или записать в него
+    :raises FileExistsError: Выдается, если директория certN c этим N уже существует
+    :raises TypeError: Выдается, если тип данных хотя бы одного из аргументов некорректный
+    """
+    if not isinstance(organization_name, str):
+        raise TypeError("Organisation name must be string")
+
+    if not isinstance(common_name, str):
+        raise TypeError("Common name must be string")
+
+    if not isinstance(number, int):
+        raise TypeError("Number must be integer")
+
+    cert_path = Path(f"data/certs/sign_certs/cert{number}")
+    cert_path.mkdir()
+
+    ca_certificate = load_ca_certificate()
+    ca_private_key = load_ca_private_key()
+
+    private_key = ec.generate_private_key(ec.SECP256R1())
+    public_key = private_key.public_key()
+
+    name = x509.Name(
+        [
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, organization_name),
+            x509.NameAttribute(NameOID.COMMON_NAME, common_name),
+        ]
+    )
+
+    time_now = datetime.now(timezone.utc)
+
+    builder = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(ca_certificate.subject)
+        .public_key(public_key)
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(time_now)
+        .not_valid_after(time_now + timedelta(days=365))
+    )
+
+    builder = builder.add_extension(
+        x509.BasicConstraints(ca=False, path_length=None), critical=True
+    )
+    builder = builder.add_extension(
+        x509.KeyUsage(
+            digital_signature=True,
+            content_commitment=True,
+            key_encipherment=False,
+            key_agreement=False,
+            key_cert_sign=False,
+            crl_sign=False,
+            encipher_only=False,
+            decipher_only=False,
+            data_encipherment=False,
+        ),
+        critical=True,
+    )
+
+    builder = builder.add_extension(
+        x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False
+    )
+    builder = builder.add_extension(
+        x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_certificate.public_key()),
+        critical=False,
+    )
+    signer_certificate = builder.sign(
+        private_key=ca_private_key, algorithm=hashes.SHA256()
+    )
+    certificate_data = signer_certificate.public_bytes(serialization.Encoding.PEM)
+    private_key_data = private_key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption(),
+    )
+    public_key_data = public_key.public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+
+    with open(cert_path / "signer.crt", "wb") as f:
+        f.write(certificate_data)
+
+    (cert_path / "signer.key").touch(mode=0o600, exist_ok=False)
+    with open(cert_path / "signer.key", "wb") as f:
+        f.write(private_key_data)
+
+    with open(cert_path / "signer.pub", "wb") as f:
+        f.write(public_key_data)
+
+
+def check_existing_certficate(
+    cert_path: Path,
+    cert_type: str,
+    expected_organization_name: str,
+    expected_common_name: str,
+) -> bool:
+    """Проверяет корректность сертификата
+
+    Проверяет:
+      - Корректность формата данных во файле сертификата
+        и файлах приватного и публичного ключей
+      - Соответствие публичного ключа в сертификате с
+        публичным и приватным ключами из файлов
+      - Для CA сертификата проверяет, что он самоподписанный
+      - Для сертификатов подписантов проверяет, что они подписаны CA
+      - Проверяет правильность полей ``O`` и ``CN``
+      - Для CA сертификата проверяет, что он действителен на данный момент
+        и будет действителен через год
+      - Для сертификата подписанта проверяет, что он действителен на данный
+        момент
+
+    :param cert_path: Путь к директории с файлами сертификата
+    :param cert_type: Тип сертификата: ``ca`` или ``signer``
+    :param expected_organization_name: Ожидаемое значение в поле ``O``
+    :param expected_common_name: Ожидаемое значение в поле ``CN``
+
+    :returns: ``True``, если все проверки пройдены, иначе ``False``
+    """
+
+    if cert_type not in ("ca", "signer"):
+        raise ValueError("cert_type must be 'ca' or 'signer'")
+
+    if not isinstance(expected_common_name, str) or not isinstance(
+        expected_organization_name, str
+    ):
+        raise TypeError("Names must be string")
+
+    try:
+        with open(cert_path / f"{cert_type}.crt", "rb") as f:
+            certificate_data = f.read()
+
+        with open(cert_path / f"{cert_type}.key", "rb") as f:
+            private_key_data = f.read()
+
+        with open(cert_path / f"{cert_type}.pub", "rb") as f:
+            public_key_data = f.read()
+    except:
+        return False
+
+    try:
+        certificate = x509.load_pem_x509_certificate(certificate_data)
+        private_key = serialization.load_pem_private_key(
+            private_key_data, password=None
+        )
+        public_key = serialization.load_pem_public_key(public_key_data)
+        if (
+            not isinstance(private_key, ec.EllipticCurvePrivateKey)
+            or not isinstance(public_key, ec.EllipticCurvePublicKey)
+            or not isinstance(certificate.public_key(), ec.EllipticCurvePublicKey)
+        ):
+            return False
+    except:
+        return False
+
+    if (
+        not public_key.public_numbers() == private_key.public_key().public_numbers()
+        or not certificate.public_key().public_numbers() == public_key.public_numbers()
+    ):
+        return False
+
+    try:
+        ext = certificate.extensions.get_extension_for_class(x509.BasicConstraints)
+        is_ca = ext.value.ca
+    except:
+        return False
+
+    if is_ca != (cert_type == "ca"):
+        return False
+
+    if is_ca:
+        try:
+            certificate.verify_directly_issued_by(certificate)
+        except:
+            return False
+    else:
+        try:
+            certificate.verify_directly_issued_by(load_ca_certificate())
+        except:
+            return False
+
+    try:
+        ext = certificate.extensions.get_extension_for_class(x509.KeyUsage)
+        if is_ca:
+            if not ext.value.key_cert_sign:
+                return False
+        else:
+            if not ext.value.digital_signature:
+                return False
+    except:
+        return False
+
+    organization_name = certificate.subject.get_attributes_for_oid(
+        NameOID.ORGANIZATION_NAME
+    )
+    common_name = certificate.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
+
+    if (
+        expected_organization_name
+        and expected_common_name
+        and (
+            not organization_name
+            or not common_name
+            or organization_name[0].value != expected_organization_name
+            or common_name[0].value != expected_common_name
+        )
+    ):
+        return False
+
+    future_date = datetime.now(timezone.utc) + timedelta(365)
+    current_date = datetime.now(timezone.utc)
+
+    if is_ca and (
+        not (
+            certificate.not_valid_before_utc
+            <= future_date
+            <= certificate.not_valid_after_utc
+        )
+        or not (
+            certificate.not_valid_before_utc
+            <= current_date
+            <= certificate.not_valid_after_utc
+        )
+    ):
+        return False
+    if not is_ca and not (
+        certificate.not_valid_before_utc
+        <= current_date
+        <= certificate.not_valid_after_utc
+    ):
+        return False
+
+    return True
