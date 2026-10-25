@@ -70,4 +70,4 @@ jobs:
         if: steps.changed.outputs.files != ''
         run: |
           echo "${{ steps.changed.outputs.files }}" | xargs flake8 \
-            --max-line-length=88 --show-source --statistics
+            --max-line-length=79 --show-source --statistics
