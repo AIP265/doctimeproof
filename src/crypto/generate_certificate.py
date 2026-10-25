@@ -10,6 +10,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 from cryptography.hazmat.primitives import hashes
 
+from crypto.loading_certificate import load_ca_private_key, load_ca_certificate
+
 CA_COMMON_NAME = "Root CA"
 
 
@@ -48,7 +50,9 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
         if not os.access(certs_path / "ca", os.R_OK | os.W_OK | os.X_OK):
             raise PermissionError("Incorrect directory permissions")
 
-        if not check_existing_certficate(certs_path / "ca", "ca", organization_name):
+        if not check_existing_certficate(
+            certs_path / "ca", "ca", organization_name, CA_COMMON_NAME
+        ):
             shutil.rmtree(certs_path / "ca")
             if (certs_path / "sign_certs").exists() and (
                 certs_path / "sign_certs"
@@ -83,10 +87,14 @@ def generate_ca_cert(organization_name: str) -> None:
     Требует заранее созданной директории ``data/certs/ca``.
 
     :param organization_name: Записывается в поле ``O`` в сертификате.
-        Тип данных не проверяется внутри функции.
 
     :raises OSError: Выдается, если невозможно создать файл или записать в него
+    :raises TypeError: Выдается, если тип аргумента organization_name не строковый
     """
+
+    if not isinstance(organization_name, str):
+        raise TypeError("Organisation name must be string")
+
     private_key = ec.generate_private_key(ec.SECP256R1())
     public_key = private_key.public_key()
 
@@ -148,13 +156,16 @@ def generate_ca_cert(organization_name: str) -> None:
         format=serialization.PublicFormat.SubjectPublicKeyInfo,
     )
 
-    with open("data/certs/ca/ca.crt", "wb") as f:
+    ca_path = Path("data/certs/ca/")
+
+    with open(ca_path / "ca.crt", "wb") as f:
         f.write(certificate_data)
 
-    with open("data/certs/ca/ca.key", "wb") as f:
+    (ca_path / "ca.key").touch(mode=0o600, exist_ok=False)
+    with open(ca_path / "ca.key", "wb") as f:
         f.write(private_key_data)
 
-    with open("data/certs/ca/ca.pub", "wb") as f:
+    with open(ca_path / "ca.pub", "wb") as f:
         f.write(public_key_data)
 
 
@@ -169,16 +180,23 @@ def generate_signing_cert(
     Требует заранее созданной директории ``data/certs/sign_certs``
 
     :param organization_name: Записывается в поле ``O`` в сертификате.
-        Тип данных не проверяется внутри функции.
     :param common_name: Записывается в поле ``CN`` в сертификате.
-        Тип данных не проверяется внутри функции.
     :param number: Номер, который будет указан в имени директории для сертификата.
-        Тип данных не проверяется внутри функции. Отсутствие директории с таким же
-        именем не проверяется внутри функции.
+        Отсутствие директории с таким же именем не проверяется внутри функции.
 
     :raises OSError: Выдается, если невозможно создать файл или записать в него
     :raises FileExistsError: Выдается, если директория certN c этим N уже существует
+    :raises TypeError: Выдается, если тип данных хотя бы одного из аргументов некорректный
     """
+    if not isinstance(organization_name, str):
+        raise TypeError("Organisation name must be string")
+
+    if not isinstance(common_name, str):
+        raise TypeError("Common name must be string")
+
+    if not isinstance(number, int):
+        raise TypeError("Number must be integer")
+
     cert_path = Path(f"data/certs/sign_certs/cert{number}")
     cert_path.mkdir()
 
@@ -249,6 +267,7 @@ def generate_signing_cert(
     with open(cert_path / "signer.crt", "wb") as f:
         f.write(certificate_data)
 
+    (cert_path / "signer.key").touch(mode=0o600, exist_ok=False)
     with open(cert_path / "signer.key", "wb") as f:
         f.write(private_key_data)
 
@@ -256,41 +275,11 @@ def generate_signing_cert(
         f.write(public_key_data)
 
 
-def load_ca_certificate() -> x509.Certificate:
-    """Загрузка данных CA сертификата
-
-    Не проверяет, что сертификат уже существует и корректен.
-
-    :returns: CA сертификат
-    :rtype: cryptography.x509.Certificate
-    """
-    with open("data/certs/ca/ca.crt", "rb") as f:
-        certificate_data = f.read()
-    certificate = x509.load_pem_x509_certificate(certificate_data)
-    return certificate
-
-
-def load_ca_private_key() -> ec.EllipticCurvePrivateKey:
-    """Загрузка приватного ключа CA сертификата
-
-    Не проверяет, что сертификат уже существует и корректен.
-
-    :returns: Приватный ключ CA сертификата
-    :rtype: cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey
-    """
-    with open("data/certs/ca/ca.key", "rb") as f:
-        private_key_data = f.read()
-    private_key = serialization.load_pem_private_key(private_key_data, password=None)
-    if not isinstance(private_key, ec.EllipticCurvePrivateKey):
-        raise TypeError("Expected an EC private key")
-    return private_key
-
-
 def check_existing_certficate(
     cert_path: Path,
     cert_type: str,
     expected_organization_name: str,
-    expected_common_name: str = CA_COMMON_NAME,
+    expected_common_name: str,
 ) -> bool:
     """Проверяет корректность сертификата
 
@@ -316,7 +305,12 @@ def check_existing_certficate(
     """
 
     if cert_type not in ("ca", "signer"):
-        return False
+        raise ValueError("cert_type must be 'ca' or 'signer'")
+
+    if not isinstance(expected_common_name, str) or not isinstance(
+        expected_organization_name, str
+    ):
+        raise TypeError("Names must be string")
 
     try:
         with open(cert_path / f"{cert_type}.crt", "rb") as f:
@@ -388,10 +382,14 @@ def check_existing_certficate(
     common_name = certificate.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
 
     if (
-        not organization_name
-        or not common_name
-        or organization_name[0].value != expected_organization_name
-        or common_name[0].value != expected_common_name
+        expected_organization_name
+        and expected_common_name
+        and (
+            not organization_name
+            or not common_name
+            or organization_name[0].value != expected_organization_name
+            or common_name[0].value != expected_common_name
+        )
     ):
         return False
 
