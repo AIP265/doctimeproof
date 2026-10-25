@@ -1,6 +1,13 @@
 from datetime import datetime
 
-def generate_reference(uuid: str, hash: str, register_timestamp: datetime, full_name: str | None = None, date_of_birth: str | None = None):
+
+def generate_reference(
+    uuid: str,
+    hash: str,
+    register_timestamp: datetime,
+    full_name: str | None = None,
+    date_of_birth: str | None = None,
+):
     """Генерирует PDF справки о регистрации файла
 
     :param uuid: UUID справки
@@ -15,4 +22,3 @@ def generate_reference(uuid: str, hash: str, register_timestamp: datetime, full_
     :type date_of_birth: str | None, optional
     """
     ...
-
