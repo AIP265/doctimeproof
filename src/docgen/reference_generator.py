@@ -16,9 +16,9 @@ def generate_reference(
     :type hash: str
     :param register_timestamp: Дата и время регистрации файла
     :type register_timestamp: datetime
-    :param full_name: Полные ФИО автора файла (None для анонимной справки)
+    :param full_name: Полные ФИО автора файла (None для анонимной)
     :type full_name: str | None, optional
-    :param date_of_birth: Дата рождения автора файла (None для анонимной справки)
+    :param date_of_birth: Дата рождения автора файла (None для анонимной)
     :type date_of_birth: str | None, optional
     """
     ...
