@@ -222,8 +222,13 @@ __marimo__/
 # Папка с данными приложения
 data/
 
+<<<<<<< HEAD
 .DS_Store
 
 .vscode/
 
 local/
+=======
+.DS_Store/
+.vscode
+>>>>>>> 1882bb3 (Template for backend)
