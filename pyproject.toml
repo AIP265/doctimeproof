@@ -1,6 +1,9 @@
 [project]
 name = "aip-project"
 version = "1"
+dependencies = [
+    "Flask>=3.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
