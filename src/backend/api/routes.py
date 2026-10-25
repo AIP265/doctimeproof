@@ -1,6 +1,6 @@
 from flask import jsonify
 
-from src.backend.api import api_bp
+from backend.api import api_bp
 
 
 @api_bp.route('/status')

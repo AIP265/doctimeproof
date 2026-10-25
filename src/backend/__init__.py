@@ -1,7 +1,7 @@
 from flask import Flask
 
-from src.backend.web import web_bp
-from src.backend.api import api_bp
+from backend.web import web_bp
+from backend.api import api_bp
 
 
 def initialize_app():

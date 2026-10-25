@@ -1,7 +1,7 @@
 from flask import render_template, request
 from werkzeug.utils import secure_filename
 
-from src.backend.web import web_bp
+from backend.web import web_bp
 
 
 @web_bp.route('/', methods=['GET'])
