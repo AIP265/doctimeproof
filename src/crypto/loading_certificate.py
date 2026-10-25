@@ -129,7 +129,7 @@ def get_certificate_info() -> CertificateInfo:
     if org:
         organization_name = org[0].value
         if not isinstance(organization_name, str):
-            raise ValueError("Incorrect Organisation Name type")
+            raise ValueError("Incorrect Organization Name type")
     else:
         organization_name = ""
 
