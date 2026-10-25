@@ -1,4 +1,4 @@
-from pytest import raises
+from pytest import raises, fixture
 from pathlib import Path
 import shutil
 
@@ -6,10 +6,9 @@ from crypto.generate_certificate import generate_signing_cert, check_existing_ce
 from test_generating_and_loading_ca_certificate import create_test_ca
 
 
-def prepare_directory():
-    path = Path("data/certs")
-    if path.exists():
-        shutil.rmtree(path)
+@fixture(autouse=True)
+def isolated_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
 
 
 def prepare_test_certs_dir():
@@ -29,7 +28,6 @@ def test_generating_signing_cert():
         "Test Organisation",
         "Test Common Name",
     )
-    prepare_directory()
 
 
 def test_generating_signing_cert_typerror_exceptions():
@@ -40,7 +38,6 @@ def test_generating_signing_cert_typerror_exceptions():
         generate_signing_cert("Test Organisation", 213214, 0)
     with raises(TypeError):
         generate_signing_cert("Test Organisation", "Test Common Name", "123")
-    prepare_directory()
 
 
 def test_generating_signing_cert_oserror_exceptions():
@@ -48,4 +45,3 @@ def test_generating_signing_cert_oserror_exceptions():
     generate_signing_cert("Test Organisation", "Test Common Name", 0)
     with raises(OSError):
         generate_signing_cert("Test Organisation", "Test Common Name", 0)
-    prepare_directory()

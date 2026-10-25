@@ -62,6 +62,10 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
             (certs_path / "ca").mkdir()
             generate_ca_cert(organization_name)
     else:
+        if (certs_path / "sign_certs").exists() and (
+            certs_path / "sign_certs"
+        ).is_dir():
+            shutil.rmtree(certs_path / "sign_certs")
         (certs_path / "ca").mkdir()
         generate_ca_cert(organization_name)
 
@@ -178,6 +182,7 @@ def generate_signing_cert(
     N это номер директории. Сертификат с алгоритмом ECDSA P-256 с
     хэш-функцией SHA-256. Подписывается CA сертификатом.
     Требует заранее созданной директории ``data/certs/sign_certs``
+    Срок действия сертификата - 365 дней
 
     :param organization_name: Записывается в поле ``O`` в сертификате.
     :param common_name: Записывается в поле ``CN`` в сертификате.
@@ -284,6 +289,7 @@ def check_existing_certficate(
     """Проверяет корректность сертификата
 
     Проверяет:
+
       - Корректность формата данных во файле сертификата
         и файлах приватного и публичного ключей
       - Соответствие публичного ключа в сертификате с
@@ -302,6 +308,9 @@ def check_existing_certficate(
     :param expected_common_name: Ожидаемое значение в поле ``CN``
 
     :returns: ``True``, если все проверки пройдены, иначе ``False``
+
+    :raises ValueError: Выдает, если ``cert_type`` не равен ``ca`` или ``signer``
+    :raise TypeError: Выдает, если тип данных имен не строковый
     """
 
     if cert_type not in ("ca", "signer"):
