@@ -5,19 +5,35 @@ from pathlib import Path
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.serialization import pkcs7
 
-from crypto.generate_certificate import check_existing_certficate
+from crypto.generate_certificate import _check_existing_certficate
 from crypto.loading_certificate import (
     CertificateInfo,
-    get_certificate_info,
-    load_certificate,
-    load_private_key,
+    _get_certificate_info,
+    _load_certificate,
+    _load_private_key,
 )
 
 
 def get_report_signature(
     report_path: Path, certificate_info: CertificateInfo
 ) -> Path:
-    signature = generate_file_signature(report_path, certificate_info)
+    """Создание цифровой подписи файла
+
+    Создает цифровую подпись данного файла. Сохраняет ее в временный p7s
+    файл и возвращает путь к нему.
+
+    :param report_path: Путь к справке, которую нужно подписать
+    :param certificate_info: Информация о сертификате, которым
+        необходимо подписать справку
+
+    :returns: Путь к временному файлу с подписью справки
+
+    :raises OSError: Выдает, если возникает ошибка при открытии или чтении
+        файла
+    :raises FileNotFoundError: Если директории с сертификами
+            не сузествует, или там нет корректных сертификатов
+    """
+    signature = _generate_file_signature(report_path, certificate_info)
     with tempfile.NamedTemporaryFile(
         mode="w+b", suffix=".p7s", delete=False
     ) as f:
@@ -27,14 +43,27 @@ def get_report_signature(
     return Path(path)
 
 
-def generate_file_signature(
+def _generate_file_signature(
     file_path: Path, certificate_info: CertificateInfo
 ) -> bytes:
-    certificate_path = find_signing_certificate_by_info(certificate_info)
+    """Создание подписи для файла
+
+    Находит сертификат по ``certificate_info`` и создает PKCS#7 подпись
+    данных в файле.
+
+    :param file_path: Путь к файлу
+    :param certificate_info: Информация о требуемом сертификате
+
+    :returns: PKCS#7 подпись в формате DER
+
+    :raises OSError: Выдает, если возникает ошибка при открытии или чтении
+        файла
+    """
+    certificate_path = _find_signing_certificate_by_info(certificate_info)
 
     file_data = file_path.read_bytes()
-    certificate = load_certificate(certificate_path / "signer.crt")
-    private_key = load_private_key(certificate_path / "signer.key")
+    certificate = _load_certificate(certificate_path / "signer.crt")
+    private_key = _load_private_key(certificate_path / "signer.key")
 
     signature = (
         pkcs7.PKCS7SignatureBuilder()
@@ -48,9 +77,22 @@ def generate_file_signature(
     return signature
 
 
-def find_signing_certificate_by_info(
+def _find_signing_certificate_by_info(
     certificate_info: CertificateInfo,
 ) -> Path:
+    """Нахождение сертификата для подписи по известным данным
+
+    Перебирает все сертификаты в ``certs/sign_certs/``, проверяет
+    их корректность и сравнивает fingerpring с fingerprint из
+    принимаемого аргумента
+
+    :param certificate_info: Информация о сертификате
+
+    :returns: Путь к директории с сертификатом
+
+    :raises FileNotFoundError: Если директории с сертификами
+        не сузествует, или там нет корректных сертификатов
+    """
 
     signing_certs_path = Path("data/certs/sign_certs/")
     if not signing_certs_path.exists() or not signing_certs_path.is_dir():
@@ -73,8 +115,8 @@ def find_signing_certificate_by_info(
     certificate_path = signing_certs_path
     for d, number in subdirs:
         if (
-            check_existing_certficate(d, "signer", "", "")
-            and get_certificate_info(d / "signer.crt")["fingerprint"]
+            _check_existing_certficate(d, "signer", "", "")
+            and _get_certificate_info(d / "signer.crt")["fingerprint"]
             == certificate_info["fingerprint"]
         ):
             certificate_path = d

@@ -16,3 +16,8 @@ where = ["src"]
 
 [tool.black]
 line-length = 79
+
+[tool.poetry.dependencies]
+python = ">=3.10"
+cryptography = "^50.0.2"
+pytest = "^9.1.1"
