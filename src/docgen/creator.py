@@ -56,14 +56,18 @@ esig_title = ParagraphStyle(
 )
 
 
-def create_certificate(file_id: int, is_anonymous: bool = False):
+def create_certificate(
+    file_id: int, is_anonymous: bool = False
+) -> tuple[str, str]:
     """Создаёт новую справку, получает UUID для неё, формирует и возвращает
-    подписанный PDF-файл справки
+    пути до PDF-файла справки и подписи к ней
 
     :param is_anonymous: True, если справка должна быть анонимной
     :type is_anonymous: bool
     :param file_id: ID записи о файле в БД
     :type file_id: int
+    :return: Путь до PDF и путь до справки
+    :rtype: tuple[str,str]
     """
     ...
 
@@ -122,7 +126,7 @@ def _generate_certificate(
             + f"<b>{now.strftime('%H:%M (%Z) %d.%m.%Y')}</b>"
             + " в базе данных Сервиса содержится запись о загрузке"
             + f" <b>{timestamp_str}</b> файла,"
-            + " имеющего хеш (SHA-256) <b>{hash.hex()}</b>.",
+            + f" имеющего хеш (SHA-256) <b>{hash.hex()}</b>.",
             base,
         ),
     ]
@@ -154,6 +158,7 @@ def _return_esig_label(certificate_info: CertificateInfo) -> Table:
     :rtype: Table
     """
     esig_title_text = "ДОКУМЕНТ ПОДПИСАН ЭЛЕКТРОННОЙ ПОДПИСЬЮ"
+    iss_str = certificate_info["issue_date"].strftime("%d.%m.%Y")
     exp_str = certificate_info["expiration_date"].strftime("%d.%m.%Y")
     serial = certificate_info["serial_number"]
     common_name = certificate_info["common_name"]
@@ -164,7 +169,7 @@ def _return_esig_label(certificate_info: CertificateInfo) -> Table:
                 Paragraph(
                     f"Владелец: {common_name}<br/>"
                     + f"Сертификат: {serial}<br/>"
-                    + f"Действителен до {exp_str}",
+                    + f"Действителен с {iss_str} до {exp_str}",
                     esig_text,
                 )
             ],
