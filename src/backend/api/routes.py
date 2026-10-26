@@ -1,8 +1,12 @@
 import os
 import tempfile
+<<<<<<< HEAD
 from pathlib import Path
 
 import flask
+=======
+
+>>>>>>> 5db4954 (Changes for pep8 format)
 from flask import jsonify, request, send_file
 from werkzeug.utils import secure_filename
 
@@ -10,6 +14,7 @@ from backend.api import api_bp
 
 
 @api_bp.post("/register")
+<<<<<<< HEAD
 def register() -> flask.Responce:
     """Регистрация нового файла
 
@@ -33,6 +38,12 @@ def register() -> flask.Responce:
     name = request.form.get("name")
     date_of_birth = request.form.get("date_of_birth")
 
+=======
+def register():
+    name = request.form.get("name")
+    date_of_birth = request.form.get("date_of_birth")
+
+>>>>>>> 5db4954 (Changes for pep8 format)
     uploaded_file = request.files["file"]
     filename = secure_filename(uploaded_file.filename)
 
@@ -46,6 +57,7 @@ def register() -> flask.Responce:
     if result["status"] == "success":
         return jsonify(result)
 
+<<<<<<< HEAD
     return jsonify(result)
 
 
@@ -65,6 +77,42 @@ def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
     """
 
     path_to_certificate = _cert_find_func(uuid)
+=======
+    if result["status"] == "success":
+        return jsonify(
+            {
+                "status": "success",
+                "message": "",
+                "certificate_id": result["certificate_id"],
+            }
+        )
+
+    return jsonify(
+        {
+            "status": "failed",
+            "message": result["message"],
+            "certificate_id": "",
+        }
+    )
+
+
+def _some_func(name: str, date_of_birth: str, path_to_file: str) -> dict:
+    # функция - заглушка. по факту это
+    # набор последовательно вызванных функций
+    # Возвращает результат {
+    #           "status": "success|failed",
+    #           "message": "error message if needed",
+    #           "certificate_id": "id"
+    # }
+    ...
+
+
+@api_bp.get("/certificate/<uuid>/pdf")
+def get_certificate_pdf_by_uuid(uuid):
+    # Call certificate generator and give to it {uuid}
+    # Receive path to file with certificate
+    path_to_certificate = _cert_gen_func(uuid)
+>>>>>>> 5db4954 (Changes for pep8 format)
 
     return send_file(
         path_to_certificate,
@@ -73,6 +121,7 @@ def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
     )
 
 
+<<<<<<< HEAD
 def _cert_find_func(uuid: str) -> Path: ...
 
 
@@ -123,12 +172,36 @@ def verify_files_with_upload() -> flask.Response:
     :rtype: flask.Response
     """
 
+=======
+def _cert_gen_func(uuid: str) -> str:
+    return "/tmp/somefile.pdf"
+
+
+@api_bp.get("/certificate/<uuid>/signature")
+def get_certificate_signature_by_uuid(uuid):
+    # Call sign generator and give to it {uuid}
+    # Receive path to file with sign
+    path_to_sign = _sign_gen_func(uuid)
+
+    return send_file(
+        path_to_sign, as_attachment=True, download_name=f"Sign for {uuid}.pdf"
+    )
+
+
+def _sign_gen_func(uuid: str) -> str:
+    return "/tmp/somefile.p7s"
+
+
+@api_bp.post("/verify")
+def verify_files_with_upload():
+>>>>>>> 5db4954 (Changes for pep8 format)
     cert_pdf = request.files["cert_pdf"]
     cert_pdf_name = secure_filename(cert_pdf.filename)
     cert_sign = request.files["cert_sign"]
     cert_sign_name = secure_filename(cert_sign.filename)
 
     with tempfile.TemporaryDirectory(prefix="exist_files_check_") as tmp_dir:
+<<<<<<< HEAD
         cert_pdf.save(Path(tmp_dir) / cert_pdf_name)
         cert_sign.save(Path(tmp_dir) / cert_sign_name)
 
@@ -143,3 +216,35 @@ def verify_files_with_upload() -> flask.Response:
 
 
 def _verify_function(pdf_file: Path, sign_file: Path) -> dict: ...
+=======
+        cert_pdf.save(f"{tmp_dir}/{cert_pdf_name}")
+        cert_sign.save(f"{tmp_dir}/{cert_sign_name}")
+
+        responce = _check_function(
+            pdf_file=f"{tmp_dir}/{cert_pdf_name}",
+            sign_file=f"{tmp_dir}/{cert_sign_name}",
+        )
+
+        # Simplified statements without solid logic
+        if responce["status"] == "accepted":
+            return jsonify(responce)
+        return jsonify(
+            {
+                "status": "failed",
+                "message": "error was found here ->",
+                "result": {"empty_fields": "None"},
+            }
+        )
+
+
+def _check_function(pdf_file, sign_file):
+    return {
+        "status": "accepted|failed",
+        "message": "if needed",
+        "result": {
+            "sign_format": "format",
+            "sign_algo": "algo",
+            "another_option": "...",
+        },
+    }
+>>>>>>> 5db4954 (Changes for pep8 format)
