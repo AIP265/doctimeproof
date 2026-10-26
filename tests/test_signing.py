@@ -25,6 +25,7 @@ def test_signing():
         assert signature_path.is_file()
         assert signature_path.suffix == ".p7s"
         assert signature_path.read_bytes()
+        assert signature_path == report.with_name(report.name + ".p7s")
     finally:
         signature_path.unlink(missing_ok=True)
 
