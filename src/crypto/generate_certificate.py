@@ -1,17 +1,16 @@
-from pathlib import Path
 import os
+import re
 import shutil
 from datetime import datetime, timedelta, timezone
-import re
+from pathlib import Path
 
 from cryptography import x509
-from cryptography.hazmat.primitives import serialization
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
-from cryptography.hazmat.primitives import hashes
-from cryptography.exceptions import InvalidSignature
 
-from crypto.loading_certificate import load_ca_private_key, load_ca_certificate
+from crypto.loading_certificate import load_certificate, load_private_key
 
 CA_COMMON_NAME = "Root CA"
 
@@ -80,14 +79,7 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
     sign_certs_path = certs_path / "sign_certs"
     sign_certs_path.mkdir(exist_ok=True)
 
-    sign_subdirs = [d.name for d in sign_certs_path.iterdir() if d.is_dir()]
-    number = -1
-    for d in sign_subdirs:
-        if re.fullmatch(r"cert\d+", d):
-            number = max(int(re.findall(r"cert(\d+)", d)[0]), number)
-
-    number += 1
-    generate_signing_cert(organization_name, common_name, number)
+    generate_signing_cert(organization_name, common_name)
 
 
 def generate_ca_cert(organization_name: str) -> None:
@@ -186,9 +178,7 @@ def generate_ca_cert(organization_name: str) -> None:
         f.write(public_key_data)
 
 
-def generate_signing_cert(
-    organization_name: str, common_name: str, number: int
-) -> None:
+def generate_signing_cert(organization_name: str, common_name: str) -> None:
     """Создание сертификата для подписей
 
     Создает директорию в формата ``data/certs/sign_certs/certN``, где
@@ -199,9 +189,6 @@ def generate_signing_cert(
 
     :param organization_name: Записывается в поле ``O`` в сертификате
     :param common_name: Записывается в поле ``CN`` в сертификате
-    :param number: Номер, который будет указан в имени директории
-        для сертификата. Отсутствие директории с таким же именем не
-        проверяется внутри функции.
 
     :raises OSError: Выдается, если невозможно создать файл или
         записать в него
@@ -216,14 +203,20 @@ def generate_signing_cert(
     if not isinstance(common_name, str):
         raise TypeError("Common name must be string")
 
-    if not isinstance(number, int):
-        raise TypeError("Number must be integer")
+    sign_certs_path = Path("data/certs/sign_certs/")
+    sign_subdirs = [d.name for d in sign_certs_path.iterdir() if d.is_dir()]
+    number = -1
+    for d in sign_subdirs:
+        if re.fullmatch(r"cert\d+", d):
+            number = max(int(re.findall(r"cert(\d+)", d)[0]), number)
 
-    cert_path = Path(f"data/certs/sign_certs/cert{number}")
+    number += 1
+
+    cert_path = sign_certs_path / f"cert{number}"
     cert_path.mkdir()
 
-    ca_certificate = load_ca_certificate()
-    ca_private_key = load_ca_private_key()
+    ca_certificate = load_certificate(Path("data/certs/ca/ca.crt"))
+    ca_private_key = load_private_key(Path("data/certs/ca/ca.key"))
 
     private_key = ec.generate_private_key(ec.SECP256R1())
     public_key = private_key.public_key()
@@ -398,7 +391,9 @@ def check_existing_certficate(
             return False
     else:
         try:
-            certificate.verify_directly_issued_by(load_ca_certificate())
+            certificate.verify_directly_issued_by(
+                load_certificate(Path("data/certs/ca/ca.crt"))
+            )
         except (InvalidSignature, ValueError, TypeError):
             return False
 
