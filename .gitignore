@@ -225,3 +225,5 @@ data/
 .DS_Store/
 
 .vscode/
+
+poetry.lock
