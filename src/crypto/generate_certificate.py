@@ -42,7 +42,9 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
     if not certs_path.exists() or not certs_path.is_dir():
         certs_path.mkdir()
 
-    if not isinstance(organization_name, str) or not isinstance(common_name, str):
+    if not isinstance(organization_name, str) or not isinstance(
+        common_name, str
+    ):
         raise TypeError("Expected string names")
 
     subdirectories = [d.name for d in certs_path.iterdir() if d.is_dir()]
@@ -144,10 +146,13 @@ def generate_ca_cert(organization_name: str) -> None:
         x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False
     )
     builder = builder.add_extension(
-        x509.AuthorityKeyIdentifier.from_issuer_public_key(public_key), critical=False
+        x509.AuthorityKeyIdentifier.from_issuer_public_key(public_key),
+        critical=False,
     )
 
-    certificate = builder.sign(private_key=private_key, algorithm=hashes.SHA256())
+    certificate = builder.sign(
+        private_key=private_key, algorithm=hashes.SHA256()
+    )
 
     certificate_data = certificate.public_bytes(serialization.Encoding.PEM)
     private_key_data = private_key.private_bytes(
@@ -252,13 +257,17 @@ def generate_signing_cert(
         x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False
     )
     builder = builder.add_extension(
-        x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_certificate.public_key()),
+        x509.AuthorityKeyIdentifier.from_issuer_public_key(
+            ca_certificate.public_key()
+        ),
         critical=False,
     )
     signer_certificate = builder.sign(
         private_key=ca_private_key, algorithm=hashes.SHA256()
     )
-    certificate_data = signer_certificate.public_bytes(serialization.Encoding.PEM)
+    certificate_data = signer_certificate.public_bytes(
+        serialization.Encoding.PEM
+    )
     private_key_data = private_key.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.PKCS8,
@@ -342,20 +351,26 @@ def check_existing_certficate(
         if (
             not isinstance(private_key, ec.EllipticCurvePrivateKey)
             or not isinstance(public_key, ec.EllipticCurvePublicKey)
-            or not isinstance(certificate.public_key(), ec.EllipticCurvePublicKey)
+            or not isinstance(
+                certificate.public_key(), ec.EllipticCurvePublicKey
+            )
         ):
             return False
     except:
         return False
 
     if (
-        not public_key.public_numbers() == private_key.public_key().public_numbers()
-        or not certificate.public_key().public_numbers() == public_key.public_numbers()
+        not public_key.public_numbers()
+        == private_key.public_key().public_numbers()
+        or not certificate.public_key().public_numbers()
+        == public_key.public_numbers()
     ):
         return False
 
     try:
-        ext = certificate.extensions.get_extension_for_class(x509.BasicConstraints)
+        ext = certificate.extensions.get_extension_for_class(
+            x509.BasicConstraints
+        )
         is_ca = ext.value.ca
     except:
         return False
@@ -388,7 +403,9 @@ def check_existing_certficate(
     organization_name = certificate.subject.get_attributes_for_oid(
         NameOID.ORGANIZATION_NAME
     )
-    common_name = certificate.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
+    common_name = certificate.subject.get_attributes_for_oid(
+        NameOID.COMMON_NAME
+    )
 
     if (
         expected_organization_name

@@ -26,11 +26,17 @@ def test_regular_checking():
     assert check_existing_certficate(ca_path, "ca", org_name, CA_COMMON_NAME)
     assert check_existing_certficate(sign_path, "signer", org_name, cn)
 
-    assert check_existing_certficate(ca_path, "ca", "123", CA_COMMON_NAME) == False
+    assert (
+        check_existing_certficate(ca_path, "ca", "123", CA_COMMON_NAME)
+        == False
+    )
     assert check_existing_certficate(sign_path, "signer", "123", cn) == False
 
     assert check_existing_certficate(ca_path, "ca", org_name, "123") == False
-    assert check_existing_certficate(sign_path, "signer", org_name, "123") == False
+    assert (
+        check_existing_certficate(sign_path, "signer", org_name, "123")
+        == False
+    )
 
 
 def test_checking_exceptions():

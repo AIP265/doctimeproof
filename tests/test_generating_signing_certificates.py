@@ -2,7 +2,10 @@ from pytest import raises, fixture
 from pathlib import Path
 import shutil
 
-from crypto.generate_certificate import generate_signing_cert, check_existing_certficate
+from crypto.generate_certificate import (
+    generate_signing_cert,
+    check_existing_certficate,
+)
 from test_generating_and_loading_ca_certificate import create_test_ca
 
 
