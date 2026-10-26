@@ -227,6 +227,7 @@ data/
 
 .vscode/
 
+<<<<<<< HEAD
 local/
 =======
 .DS_Store/
@@ -237,3 +238,6 @@ local/
 
 .vscode/
 >>>>>>> d609387 (Updated certificates generating and added tests:)
+=======
+poetry.lock
+>>>>>>> ffd23cb (.gitignore update)
