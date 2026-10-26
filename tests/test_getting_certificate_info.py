@@ -8,7 +8,6 @@ from cryptography.hazmat.primitives import hashes
 from crypto.generate_certificate import generate_certificates
 from crypto.loading_certificate import (
     get_latest_signing_certificate_info,
-    CertificateInfo,
 )
 
 

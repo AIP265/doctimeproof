@@ -29,7 +29,8 @@ def load_ca_private_key() -> ec.EllipticCurvePrivateKey:
     Не проверяет, что сертификат уже существует и корректен.
 
     :returns: Приватный ключ CA сертификата
-    :rtype: cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey
+    :rtype:
+        cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey
     """
     with open("data/certs/ca/ca.key", "rb") as f:
         private_key_data = f.read()
