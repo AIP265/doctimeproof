@@ -5,7 +5,7 @@ from pytest import fixture, raises
 from test_generating_and_loading_ca_certificate import create_test_ca
 
 from crypto.generate_certificate import (
-    check_existing_certficate,
+    _check_existing_certficate,
     generate_signing_cert,
 )
 
@@ -26,7 +26,7 @@ def prepare_test_certs_dir():
 def test_generating_signing_cert():
     prepare_test_certs_dir()
     generate_signing_cert("Test Organisation", "Test Common Name")
-    assert check_existing_certficate(
+    assert _check_existing_certficate(
         Path("data/certs/sign_certs/cert0"),
         "signer",
         "Test Organisation",

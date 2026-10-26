@@ -1,11 +1,12 @@
-from pytest import raises, fixture
-from pathlib import Path
 from hashlib import sha256
+from pathlib import Path
+
+from pytest import fixture, raises
 
 from crypto.generate_certificate import (
-    generate_certificates,
-    check_existing_certficate,
     CA_COMMON_NAME,
+    _check_existing_certficate,
+    generate_certificates,
 )
 
 
@@ -18,10 +19,10 @@ def test_simple_generating():
     generate_certificates("Test Organization", "Test Common Name")
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs/cert0")
-    assert check_existing_certficate(
+    assert _check_existing_certficate(
         ca_path, "ca", "Test Organization", CA_COMMON_NAME
     )
-    assert check_existing_certficate(
+    assert _check_existing_certficate(
         sign_path, "signer", "Test Organization", "Test Common Name"
     )
 
@@ -43,10 +44,10 @@ def test_double_generating():
     assert (sign_path / "cert0").exists()
     assert (sign_path / "cert1").exists()
 
-    assert check_existing_certficate(
+    assert _check_existing_certficate(
         sign_path / "cert0", "signer", "Test Organization", "Test Common Name"
     )
-    assert check_existing_certficate(
+    assert _check_existing_certficate(
         sign_path / "cert1",
         "signer",
         "Test Organization",

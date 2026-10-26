@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
-from crypto.loading_certificate import load_certificate, load_private_key
+from crypto.loading_certificate import _load_certificate, _load_private_key
 
 CA_COMMON_NAME = "Root CA"
 
@@ -57,7 +57,7 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
         if not os.access(certs_path / "ca", os.R_OK | os.W_OK | os.X_OK):
             raise PermissionError("Incorrect directory permissions")
 
-        if not check_existing_certficate(
+        if not _check_existing_certficate(
             certs_path / "ca", "ca", organization_name, CA_COMMON_NAME
         ):
             shutil.rmtree(certs_path / "ca")
@@ -67,14 +67,14 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
                 shutil.rmtree(certs_path / "sign_certs")
 
             (certs_path / "ca").mkdir()
-            generate_ca_cert(organization_name)
+            _generate_ca_cert(organization_name)
     else:
         if (certs_path / "sign_certs").exists() and (
             certs_path / "sign_certs"
         ).is_dir():
             shutil.rmtree(certs_path / "sign_certs")
         (certs_path / "ca").mkdir()
-        generate_ca_cert(organization_name)
+        _generate_ca_cert(organization_name)
 
     sign_certs_path = certs_path / "sign_certs"
     sign_certs_path.mkdir(exist_ok=True)
@@ -82,7 +82,7 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
     generate_signing_cert(organization_name, common_name)
 
 
-def generate_ca_cert(organization_name: str) -> None:
+def _generate_ca_cert(organization_name: str) -> None:
     """Создание CA сертификат
 
     Сертификат, публичный и привытный ключи сохраняются в директорию
@@ -215,8 +215,8 @@ def generate_signing_cert(organization_name: str, common_name: str) -> None:
     cert_path = sign_certs_path / f"cert{number}"
     cert_path.mkdir()
 
-    ca_certificate = load_certificate(Path("data/certs/ca/ca.crt"))
-    ca_private_key = load_private_key(Path("data/certs/ca/ca.key"))
+    ca_certificate = _load_certificate(Path("data/certs/ca/ca.crt"))
+    ca_private_key = _load_private_key(Path("data/certs/ca/ca.key"))
 
     private_key = ec.generate_private_key(ec.SECP256R1())
     public_key = private_key.public_key()
@@ -294,7 +294,7 @@ def generate_signing_cert(organization_name: str, common_name: str) -> None:
         f.write(public_key_data)
 
 
-def check_existing_certficate(
+def _check_existing_certficate(
     cert_path: Path,
     cert_type: str,
     expected_organization_name: str,
@@ -392,7 +392,7 @@ def check_existing_certficate(
     else:
         try:
             certificate.verify_directly_issued_by(
-                load_certificate(Path("data/certs/ca/ca.crt"))
+                _load_certificate(Path("data/certs/ca/ca.crt"))
             )
         except (InvalidSignature, ValueError, TypeError):
             return False

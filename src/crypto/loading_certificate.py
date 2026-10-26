@@ -9,7 +9,54 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
 
-def load_certificate(certificate_path: Path) -> x509.Certificate:
+class CertificateInfo(TypedDict):
+    """Информация о сертификате
+
+    Все ключи обязательны
+
+    :ivar serial_number: Серийный номер сертификата
+    :vartype serial_number: int
+    :ivar fingerprint: Fingerprint сертификата в SHA-256 в hex формате
+    :vartype fingerprint: str
+    :ivar common_name: Значение поля ``CN`` в сертификате
+    :vartype common_name: str
+    :ivar organization_name: Значение поля ``O`` в сертификате
+    :vartype organization_name: str
+    :ivar expiration_date: Дата окончания действия сертификата по UTC
+    :vartype expiration_date: datetime.datetime
+    """
+
+    serial_number: int
+    fingerprint: str
+    common_name: str
+    organization_name: str
+    expiration_date: datetime
+
+
+def get_latest_signing_certificate_info() -> CertificateInfo:
+    """Получение полей сертификата подписанта
+
+    Возвращает данные сертификата для подписей, берет корректный
+    сертификат из ``data/certs/sign_certs`` с самым большим номером
+    Возвращает серийный номер, fingerprint, CN, Organization Name
+    и дата окончания действия сертификата
+
+    :returns: Данные сертификата
+    :rtype: crypto.loading_certificate.CertificateInfo
+
+    :raises FileNotFoundError: Если директории с сертификатами нет,
+        или она пустая, или все сертификаты в ней некорректные
+    :raises ValueError: Если формат сертификата после открытия некорректный
+        или тип данных у полей ``O`` или ``CN`` некорректный
+    :raises OSError: Если возникла ошибка при открытии или чтении файла
+    """
+
+    certificate_path = _find_latest_signing_certificate()
+    info = _get_certificate_info(certificate_path)
+    return info
+
+
+def _load_certificate(certificate_path: Path) -> x509.Certificate:
     """Загрузка данных сертификата
 
     Не проверяет, что сертификат уже существует и корректен.
@@ -25,7 +72,7 @@ def load_certificate(certificate_path: Path) -> x509.Certificate:
     return certificate
 
 
-def load_private_key(private_key_path: Path) -> ec.EllipticCurvePrivateKey:
+def _load_private_key(private_key_path: Path) -> ec.EllipticCurvePrivateKey:
     """Загрузка приватного ключа сертификата
 
     Не проверяет, что сертификат уже существует и корректен.
@@ -52,31 +99,7 @@ def load_private_key(private_key_path: Path) -> ec.EllipticCurvePrivateKey:
     return private_key
 
 
-class CertificateInfo(TypedDict):
-    """Информация о сертификате
-
-    Все ключи обязательны
-
-    :ivar serial_number: Серийный номер сертификата
-    :vartype serial_number: int
-    :ivar fingerprint: Fingerprint сертификата в SHA-256 в hex формате
-    :vartype fingerprint: str
-    :ivar common_name: Значение поля ``CN`` в сертификате
-    :vartype common_name: str
-    :ivar organization_name: Значение поля ``O`` в сертификате
-    :vartype organization_name: str
-    :ivar expiration_date: Дата окончания действия сертификата по UTC
-    :vartype expiration_date: datetime.datetime
-    """
-
-    serial_number: int
-    fingerprint: str
-    common_name: str
-    organization_name: str
-    expiration_date: datetime
-
-
-def find_latest_signing_certificate() -> Path:
+def _find_latest_signing_certificate() -> Path:
     """Получение пути к последнему сертификату подписей
 
     Возвращает путь к корректному сертификату подписанта с самым
@@ -89,7 +112,7 @@ def find_latest_signing_certificate() -> Path:
         или она пустая, или все сертификаты в ней некорректные
 
     """
-    from crypto.generate_certificate import check_existing_certficate
+    from crypto.generate_certificate import _check_existing_certficate
 
     signing_certs_path = Path("data/certs/sign_certs/")
     if not signing_certs_path.exists() or not signing_certs_path.is_dir():
@@ -112,7 +135,7 @@ def find_latest_signing_certificate() -> Path:
 
     certificate_path = signing_certs_path
     for d, number in subdirs:
-        if check_existing_certficate(d, "signer", "", ""):
+        if _check_existing_certficate(d, "signer", "", ""):
             certificate_path = d
             break
     else:
@@ -122,7 +145,7 @@ def find_latest_signing_certificate() -> Path:
     return certificate_path / "signer.crt"
 
 
-def get_certificate_info(certificate_path: Path) -> CertificateInfo:
+def _get_certificate_info(certificate_path: Path) -> CertificateInfo:
     """Получение полей сертификата
 
     Возвращает информацию о сертификате. Необходимо использовать
@@ -136,7 +159,7 @@ def get_certificate_info(certificate_path: Path) -> CertificateInfo:
     """
     if not isinstance(certificate_path, Path):
         raise TypeError("Key path must be Path")
-    certificate = load_certificate(certificate_path)
+    certificate = _load_certificate(certificate_path)
     serial_number = certificate.serial_number
     fingerprint = certificate.fingerprint(hashes.SHA256()).hex()
     expiration_date = certificate.not_valid_after_utc
@@ -165,26 +188,3 @@ def get_certificate_info(certificate_path: Path) -> CertificateInfo:
         "expiration_date": expiration_date,
         "organization_name": organization_name,
     }
-
-
-def get_latest_signing_certificate_info() -> CertificateInfo:
-    """Получение полей сертификата подписанта
-
-    Возвращает данные сертификата для подписей, берет корректный
-    сертификат из ``data/certs/sign_certs`` с самым большим номером
-    Возвращает серийный номер, fingerprint, CN, Organization Name
-    и дата окончания действия сертификата
-
-    :returns: Данные сертификата
-    :rtype: crypto.loading_certificate.CertificateInfo
-
-    :raises FileNotFoundError: Если директории с сертификатами нет,
-        или она пустая, или все сертификаты в ней некорректные
-    :raises ValueError: Если формат сертификата после открытия некорректный
-        или тип данных у полей ``O`` или ``CN`` некорректный
-    :raises OSError: Если возникла ошибка при открытии или чтении файла
-    """
-
-    certificate_path = find_latest_signing_certificate()
-    info = get_certificate_info(certificate_path)
-    return info
