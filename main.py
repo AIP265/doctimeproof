@@ -1,5 +1,5 @@
-from backend import app
+from backend import initialize
 
 if __name__ == "__main__":
     # Standart Flask app.run function
-    app.run()
+    initialize.run()
