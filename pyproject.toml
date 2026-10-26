@@ -6,6 +6,7 @@ version = "1"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
+pythonpath = ["src"]
 
 [build-system]
 requires = ["setuptools>=61"]
