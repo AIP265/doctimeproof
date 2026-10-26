@@ -29,11 +29,14 @@ def load_ca_private_key() -> ec.EllipticCurvePrivateKey:
     Не проверяет, что сертификат уже существует и корректен.
 
     :returns: Приватный ключ CA сертификата
-    :rtype: cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey
+    :rtype:
+        cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey
     """
     with open("data/certs/ca/ca.key", "rb") as f:
         private_key_data = f.read()
-    private_key = serialization.load_pem_private_key(private_key_data, password=None)
+    private_key = serialization.load_pem_private_key(
+        private_key_data, password=None
+    )
     if not isinstance(private_key, ec.EllipticCurvePrivateKey):
         raise TypeError("Expected an EC private key")
     return private_key
@@ -63,7 +66,7 @@ class CertificateInfo(TypedDict):
     expiration_date: datetime
 
 
-def get_certificate_info() -> CertificateInfo:
+def get_latest_signing_certificate_info() -> CertificateInfo:
     """Получение полей сертификата подписанта
 
     Возвращает данные сертификата для подписей, берет корректный
@@ -84,7 +87,9 @@ def get_certificate_info() -> CertificateInfo:
 
     signing_certs_path = Path("data/certs/sign_certs/")
     if not signing_certs_path.exists() or not signing_certs_path.is_dir():
-        raise FileNotFoundError("Signing certificate directorty doesn't exists")
+        raise FileNotFoundError(
+            "Signing certificate directorty doesn't exists"
+        )
 
     subdirs = []
     for d in signing_certs_path.iterdir():
@@ -93,7 +98,9 @@ def get_certificate_info() -> CertificateInfo:
             subdirs.append([d, int(number)])
 
     if not subdirs:
-        raise FileNotFoundError("No signing certificates in data/certs/sign_certs/")
+        raise FileNotFoundError(
+            "No signing certificates in data/certs/sign_certs/"
+        )
 
     subdirs.sort(key=lambda d: (-d[1]))
 
@@ -103,7 +110,9 @@ def get_certificate_info() -> CertificateInfo:
             certificate_path = d
             break
     else:
-        raise FileNotFoundError("No correct certificates in data/certs/sign_certs/")
+        raise FileNotFoundError(
+            "No correct certificates in data/certs/sign_certs/"
+        )
 
     with open(certificate_path / "signer.crt", "rb") as f:
         certificate_data = f.read()

@@ -18,7 +18,9 @@ def test_simple_generating():
     generate_certificates("Test Organization", "Test Common Name")
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs/cert0")
-    assert check_existing_certficate(ca_path, "ca", "Test Organization", CA_COMMON_NAME)
+    assert check_existing_certficate(
+        ca_path, "ca", "Test Organization", CA_COMMON_NAME
+    )
     assert check_existing_certficate(
         sign_path, "signer", "Test Organization", "Test Common Name"
     )
@@ -45,7 +47,10 @@ def test_double_generating():
         sign_path / "cert0", "signer", "Test Organization", "Test Common Name"
     )
     assert check_existing_certficate(
-        sign_path / "cert1", "signer", "Test Organization", "Test Common Name 2"
+        sign_path / "cert1",
+        "signer",
+        "Test Organization",
+        "Test Common Name 2",
     )
 
 

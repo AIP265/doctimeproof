@@ -9,6 +9,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 from cryptography.hazmat.primitives import hashes
+from cryptography.exceptions import InvalidSignature
 
 from crypto.loading_certificate import load_ca_private_key, load_ca_certificate
 
@@ -18,20 +19,25 @@ CA_COMMON_NAME = "Root CA"
 def generate_certificates(organization_name: str, common_name: str) -> None:
     """Подготовка CA и выпуск сертификата для подписей.
 
-    Выполняется проверка существующего CA. В случае, если его нет, он некорректный
-    или его срок действия истекает менее чем через 365 дней, старый CA сертификат и все
-    старые сертификаты подписантов удаляется и генерируется новый.
+    Выполняется проверка существующего CA. В случае, если его нет, он
+    некорректный или его срок действия истекает менее чем через 365 дней,
+    старый CA сертификат и все старые сертификаты подписантов удаляется
+    и генерируется новый.
 
-    Далее выполняется выпуск сертификата для подписей, они хранятся в директориях
-    ``cert0``, ``cert1``, ... Берется директория сертификата с самым большим номером и
-    выпускается сертификат с номером директории на 1 больше
+    Далее выполняется выпуск сертификата для подписей, они хранятся в
+    директориях ``cert0``, ``cert1``, ... Берется директория сертификата
+    с самым большим номером и выпускается сертификат с номером директории
+    на 1 больше
 
-    :param organization_name: Имя организации, указывается в поле ``O`` у всех сертификатов
-    :param common_name: Имя подписанта, указывается в поле ``CN`` в сертификатах для подписей
+    :param organization_name: Имя организации, указывается в поле ``O`` у
+        всех сертификатов
+    :param common_name: Имя подписанта, указывается в поле ``CN`` в
+        сертификатах для подписей
 
-    :raises TypeError: Выдается, если тип данных у входных параметров не строковый
-    :raises PermissionError: Выдается, если у кода нет прав на чтение, запись и исполнение
-        для каталога существующего CA сертификата
+    :raises TypeError: Выдается, если тип данных у входных параметров
+        не строковый
+    :raises PermissionError: Выдается, если у кода нет прав на чтение,
+        запись и исполнение для каталога существующего CA сертификата
     :raises OSError: Выдается, при ошибке при создании или открытии файла
     """
 
@@ -42,7 +48,9 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
     if not certs_path.exists() or not certs_path.is_dir():
         certs_path.mkdir()
 
-    if not isinstance(organization_name, str) or not isinstance(common_name, str):
+    if not isinstance(organization_name, str) or not isinstance(
+        common_name, str
+    ):
         raise TypeError("Expected string names")
 
     subdirectories = [d.name for d in certs_path.iterdir() if d.is_dir()]
@@ -92,8 +100,10 @@ def generate_ca_cert(organization_name: str) -> None:
 
     :param organization_name: Записывается в поле ``O`` в сертификате.
 
-    :raises OSError: Выдается, если невозможно создать файл или записать в него
-    :raises TypeError: Выдается, если тип аргумента organization_name не строковый
+    :raises OSError: Выдается, если невозможно создать файл или записать
+        в него
+    :raises TypeError: Выдается, если тип аргумента organization_name
+        не строковый
     """
 
     if not isinstance(organization_name, str):
@@ -144,10 +154,13 @@ def generate_ca_cert(organization_name: str) -> None:
         x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False
     )
     builder = builder.add_extension(
-        x509.AuthorityKeyIdentifier.from_issuer_public_key(public_key), critical=False
+        x509.AuthorityKeyIdentifier.from_issuer_public_key(public_key),
+        critical=False,
     )
 
-    certificate = builder.sign(private_key=private_key, algorithm=hashes.SHA256())
+    certificate = builder.sign(
+        private_key=private_key, algorithm=hashes.SHA256()
+    )
 
     certificate_data = certificate.public_bytes(serialization.Encoding.PEM)
     private_key_data = private_key.private_bytes(
@@ -184,14 +197,18 @@ def generate_signing_cert(
     Требует заранее созданной директории ``data/certs/sign_certs``
     Срок действия сертификата - 365 дней
 
-    :param organization_name: Записывается в поле ``O`` в сертификате.
-    :param common_name: Записывается в поле ``CN`` в сертификате.
-    :param number: Номер, который будет указан в имени директории для сертификата.
-        Отсутствие директории с таким же именем не проверяется внутри функции.
+    :param organization_name: Записывается в поле ``O`` в сертификате
+    :param common_name: Записывается в поле ``CN`` в сертификате
+    :param number: Номер, который будет указан в имени директории
+        для сертификата. Отсутствие директории с таким же именем не
+        проверяется внутри функции.
 
-    :raises OSError: Выдается, если невозможно создать файл или записать в него
-    :raises FileExistsError: Выдается, если директория certN c этим N уже существует
-    :raises TypeError: Выдается, если тип данных хотя бы одного из аргументов некорректный
+    :raises OSError: Выдается, если невозможно создать файл или
+        записать в него
+    :raises FileExistsError: Выдается, если директория certN c
+        этим N уже существует
+    :raises TypeError: Выдается, если тип данных хотя бы одного
+        из аргументов некорректный
     """
     if not isinstance(organization_name, str):
         raise TypeError("Organisation name must be string")
@@ -252,13 +269,17 @@ def generate_signing_cert(
         x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False
     )
     builder = builder.add_extension(
-        x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_certificate.public_key()),
+        x509.AuthorityKeyIdentifier.from_issuer_public_key(
+            ca_certificate.public_key()
+        ),
         critical=False,
     )
     signer_certificate = builder.sign(
         private_key=ca_private_key, algorithm=hashes.SHA256()
     )
-    certificate_data = signer_certificate.public_bytes(serialization.Encoding.PEM)
+    certificate_data = signer_certificate.public_bytes(
+        serialization.Encoding.PEM
+    )
     private_key_data = private_key.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.PKCS8,
@@ -309,7 +330,8 @@ def check_existing_certficate(
 
     :returns: ``True``, если все проверки пройдены, иначе ``False``
 
-    :raises ValueError: Выдает, если ``cert_type`` не равен ``ca`` или ``signer``
+    :raises ValueError: Выдает, если ``cert_type`` не равен ``ca`` или
+        ``signer``
     :raise TypeError: Выдает, если тип данных имен не строковый
     """
 
@@ -330,7 +352,7 @@ def check_existing_certficate(
 
         with open(cert_path / f"{cert_type}.pub", "rb") as f:
             public_key_data = f.read()
-    except:
+    except OSError:
         return False
 
     try:
@@ -342,22 +364,28 @@ def check_existing_certficate(
         if (
             not isinstance(private_key, ec.EllipticCurvePrivateKey)
             or not isinstance(public_key, ec.EllipticCurvePublicKey)
-            or not isinstance(certificate.public_key(), ec.EllipticCurvePublicKey)
+            or not isinstance(
+                certificate.public_key(), ec.EllipticCurvePublicKey
+            )
         ):
             return False
-    except:
+    except Exception:
         return False
 
     if (
-        not public_key.public_numbers() == private_key.public_key().public_numbers()
-        or not certificate.public_key().public_numbers() == public_key.public_numbers()
+        not public_key.public_numbers()
+        == private_key.public_key().public_numbers()
+        or not certificate.public_key().public_numbers()
+        == public_key.public_numbers()
     ):
         return False
 
     try:
-        ext = certificate.extensions.get_extension_for_class(x509.BasicConstraints)
+        ext = certificate.extensions.get_extension_for_class(
+            x509.BasicConstraints
+        )
         is_ca = ext.value.ca
-    except:
+    except Exception:
         return False
 
     if is_ca != (cert_type == "ca"):
@@ -366,12 +394,12 @@ def check_existing_certficate(
     if is_ca:
         try:
             certificate.verify_directly_issued_by(certificate)
-        except:
+        except (InvalidSignature, ValueError, TypeError):
             return False
     else:
         try:
             certificate.verify_directly_issued_by(load_ca_certificate())
-        except:
+        except (InvalidSignature, ValueError, TypeError):
             return False
 
     try:
@@ -382,13 +410,15 @@ def check_existing_certficate(
         else:
             if not ext.value.digital_signature:
                 return False
-    except:
+    except Exception:
         return False
 
     organization_name = certificate.subject.get_attributes_for_oid(
         NameOID.ORGANIZATION_NAME
     )
-    common_name = certificate.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
+    common_name = certificate.subject.get_attributes_for_oid(
+        NameOID.COMMON_NAME
+    )
 
     if (
         expected_organization_name
