@@ -22,6 +22,8 @@ class CertificateInfo(TypedDict):
     :vartype common_name: str
     :ivar organization_name: Значение поля ``O`` в сертификате
     :vartype organization_name: str
+    :ivar issue_date: Дата начала действия сертификата UTC
+    :vartype issue_date: datetime.datetime
     :ivar expiration_date: Дата окончания действия сертификата по UTC
     :vartype expiration_date: datetime.datetime
     """
@@ -30,6 +32,7 @@ class CertificateInfo(TypedDict):
     fingerprint: str
     common_name: str
     organization_name: str
+    issue_date: datetime
     expiration_date: datetime
 
 
@@ -38,8 +41,9 @@ def get_latest_signing_certificate_info() -> CertificateInfo:
 
     Возвращает данные сертификата для подписей, берет корректный
     сертификат из ``data/certs/sign_certs`` с самым большим номером
-    Возвращает серийный номер, fingerprint, CN, Organization Name
-    и дата окончания действия сертификата
+    Возвращает серийный номер, fingerprint, CN, Organization Name,
+    дату начала действия сертификата и дату окончания действия
+    сертификата
 
     :returns: Данные сертификата
     :rtype: crypto.loading_certificate.CertificateInfo
@@ -162,6 +166,7 @@ def _get_certificate_info(certificate_path: Path) -> CertificateInfo:
     certificate = _load_certificate(certificate_path)
     serial_number = certificate.serial_number
     fingerprint = certificate.fingerprint(hashes.SHA256()).hex()
+    issue_date = certificate.not_valid_before_utc
     expiration_date = certificate.not_valid_after_utc
 
     cn = certificate.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
@@ -185,6 +190,7 @@ def _get_certificate_info(certificate_path: Path) -> CertificateInfo:
         "serial_number": serial_number,
         "fingerprint": fingerprint,
         "common_name": common_name,
+        "issue_date": issue_date,
         "expiration_date": expiration_date,
         "organization_name": organization_name,
     }

@@ -1,14 +1,12 @@
-from pytest import raises, fixture
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
+from pytest import fixture, raises
 
 from crypto.generate_certificate import generate_certificates
-from crypto.loading_certificate import (
-    get_latest_signing_certificate_info,
-)
+from crypto.loading_certificate import get_latest_signing_certificate_info
 
 
 @fixture(autouse=True)
@@ -34,6 +32,7 @@ def test_getting_info():
         "fingerprint": certificate.fingerprint(hashes.SHA256()).hex(),
         "common_name": "Test CN",
         "organization_name": "Test Organization",
+        "issue_date": certificate.not_valid_before_utc,
         "expiration_date": certificate.not_valid_after_utc,
     }
 
