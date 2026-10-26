@@ -1,35 +1,33 @@
-from pytest import raises
-from pathlib import Path
-import shutil
 from hashlib import sha256
+from pathlib import Path
+
+from pytest import fixture, raises
 
 from crypto.generate_certificate import (
-    generate_certificates,
-    check_existing_certficate,
     CA_COMMON_NAME,
+    _check_existing_certficate,
+    generate_certificates,
 )
 
 
-def prepare_directory():
-    path = Path("data/certs")
-    if path.exists():
-        shutil.rmtree(path)
+@fixture(autouse=True)
+def isolated_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
 
 
 def test_simple_generating():
-    prepare_directory()
     generate_certificates("Test Organization", "Test Common Name")
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs/cert0")
-    assert check_existing_certficate(ca_path, "ca", "Test Organization", CA_COMMON_NAME)
-    assert check_existing_certficate(
+    assert _check_existing_certficate(
+        ca_path, "ca", "Test Organization", CA_COMMON_NAME
+    )
+    assert _check_existing_certficate(
         sign_path, "signer", "Test Organization", "Test Common Name"
     )
-    prepare_directory()
 
 
 def test_double_generating():
-    prepare_directory()
     generate_certificates("Test Organization", "Test Common Name")
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs")
@@ -46,27 +44,26 @@ def test_double_generating():
     assert (sign_path / "cert0").exists()
     assert (sign_path / "cert1").exists()
 
-    assert check_existing_certficate(
+    assert _check_existing_certficate(
         sign_path / "cert0", "signer", "Test Organization", "Test Common Name"
     )
-    assert check_existing_certficate(
-        sign_path / "cert1", "signer", "Test Organization", "Test Common Name 2"
+    assert _check_existing_certficate(
+        sign_path / "cert1",
+        "signer",
+        "Test Organization",
+        "Test Common Name 2",
     )
-    prepare_directory()
 
 
 def test_typeerror_exception():
-    prepare_directory()
     with raises(TypeError):
         generate_certificates(123, "Test Common Name")
 
     with raises(TypeError):
         generate_certificates("Test Organization", 123)
-    prepare_directory()
 
 
 def test_permissionerror_exception():
-    prepare_directory()
 
     path = Path("data")
     path.mkdir(exist_ok=True)
@@ -81,4 +78,3 @@ def test_permissionerror_exception():
         generate_certificates("Test Organization", "Test Common Name")
 
     path.chmod(0o777)
-    prepare_directory()
