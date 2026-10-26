@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Загрузка документа — Doctimeproof{% endblock %}
+
+{% block content %}
+<h2>Регистрация документа</h2>
+<p>Загрузите документ, а&nbsp;мы выдадим справку о&nbsp;регистрации с&nbsp;цифровой подписью, меткой времени
+    и&nbsp;вашим
+    именем</p>
+<div class="card">
+    <div class="card-body">
+        <form id="form" class="needs-validation" novalidate>
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-4">
+                    <label for="surname" class="form-label">Фамилия</label>
+                    <input required type="text" class="form-control" name="surname" id="surname">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="name" class="form-label">Имя</label>
+                    <input required type="text" class="form-control" name="name" id="name">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label for="patronymic" class="form-label">Отчество</label>
+                    <input type="text" class="form-control" id="patronymic" name="patronymic" placeholder="при наличии">
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-3">
+                    <label for="dob" class="form-label">Дата рождения</label>
+                    <input required type="date" class="form-control" name="dob" id="dob">
+                </div>
+                <div class="col-12 col-md-9">
+                    <label for="file" class="form-label">Документ</label>
+                    <input required type="file" class="form-control" name="file" id="file">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Отправить</button>
+        </form>
+        <div id="loading" class="d-flex flex-column align-items-center justify-content-center text-center p-5 d-none">
+            <div class="spinner-border mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5>Загружаем и проверяем файл</h5>
+            <span>Не закрывайте страницу</span>
+        </div>
+        <div id="failed" class="d-flex flex-column align-items-center justify-content-center text-center p-5 d-none">
+            <div class="d-flex align-items-center justify-content-center mb-3 rounded-circle bg-danger text-white flex-shrink-0"
+                style="width: 64px; height: 64px;">
+                <i class="bi bi-x-lg" style="font-size: 2rem;"></i>
+            </div>
+            <h5>Не получилось зарегистрировать</h5>
+            <span id="failed-msg"></span>
+        </div>
+        <div id="success" class="d-flex flex-column align-items-center justify-content-center text-center p-5 d-none">
+            <div class="d-flex align-items-center justify-content-center mb-3 rounded-circle bg-success text-white flex-shrink-0"
+                style="width: 64px; height: 64px;">
+                <i class="bi bi-check-lg" style="font-size: 2rem;"></i>
+            </div>
+            <h5>Документ зарегистрирован</h5>
+            <span>Записали время загрузки и ваши данные в БД</span>
+            <div class="d-flex gap-2">
+                <a href="#" target="_blank" download id="pdf-btn" class="btn btn-success mt-2">Скачать PDF-справку</a>
+                <a href="#" target="_blank" download id="esig-btn" class="btn btn-success mt-2">Скачать ЭП</a>
+            </div>
+            <div class="alert alert-warning mt-2" role="alert">
+                Сохраните справку и подпись сейчас. Вы не сможете их скачать в дальнейшем
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}
