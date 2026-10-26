@@ -28,7 +28,11 @@ def verify_select_page():
 @web_bp.route('/verify/by-uuid')
 def verify_by_uuid_page():
     if request.method == 'GET':
-        return render_template(f'verify_by_uuid.html')
+        uuid = request.args.get('uuid')
+        if uuid == '':
+            return render_template(f'verify_by_uuid.html', uuid='You\'ve not set up uuid')
+
+        return render_template(f'verify_by_uuid.html', uuid=uuid)
     else:
         return "You're doing something strange..."
 
