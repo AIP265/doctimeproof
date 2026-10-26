@@ -1,5 +1,4 @@
 import re
-import tempfile
 from pathlib import Path
 
 from cryptography.hazmat.primitives import hashes, serialization
@@ -19,28 +18,26 @@ def get_report_signature(
 ) -> Path:
     """Создание цифровой подписи файла
 
-    Создает цифровую подпись данного файла. Сохраняет ее в временный p7s
-    файл и возвращает путь к нему.
+    Создает цифровую подпись данного файла. Сохраняет ее в ту же
+    директорию, где лежит файл, с таким же названием с добавлением
+    расширения p7s.
 
     :param report_path: Путь к справке, которую нужно подписать
     :param certificate_info: Информация о сертификате, которым
         необходимо подписать справку
 
-    :returns: Путь к временному файлу с подписью справки
+    :returns: Путь к файлу с подписью справки
 
     :raises OSError: Выдает, если возникает ошибка при открытии или чтении
         файла
     :raises FileNotFoundError: Если директории с сертификами
-            не сузествует, или там нет корректных сертификатов
+            не существует, или там нет корректных сертификатов
     """
     signature = _generate_file_signature(report_path, certificate_info)
-    with tempfile.NamedTemporaryFile(
-        mode="w+b", suffix=".p7s", delete=False
-    ) as f:
-        f.write(signature)
-        path = f.name
+    signature_path = report_path.with_name(report_path.name + ".p7s")
+    signature_path.write_bytes(signature)
 
-    return Path(path)
+    return signature_path
 
 
 def _generate_file_signature(
