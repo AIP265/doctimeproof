@@ -1,16 +1,16 @@
-from pytest import raises, fixture
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric import ec
+from pytest import fixture, raises
 
 from crypto.generate_certificate import (
-    load_ca_private_key,
-    load_ca_certificate,
-    generate_ca_cert,
-    check_existing_certficate,
     CA_COMMON_NAME,
+    check_existing_certficate,
+    generate_ca_cert,
+    load_certificate,
+    load_private_key,
 )
 
 
@@ -34,20 +34,20 @@ def create_test_ca(org_name: str):
 def test_private_key_type():
 
     create_test_ca("Test CA Organisation")
-    private_key = load_ca_private_key()
+    private_key = load_private_key(Path("data/certs/ca/ca.key"))
     assert isinstance(private_key, ec.EllipticCurvePrivateKey)
 
 
 def test_certificate_type():
     create_test_ca("Test CA Organisation")
-    certificate = load_ca_certificate()
+    certificate = load_certificate(Path("data/certs/ca/ca.crt"))
     assert isinstance(certificate, x509.Certificate)
 
 
 def test_public_key_equal():
     create_test_ca("Test CA Organisation")
-    private_key = load_ca_private_key()
-    certificate = load_ca_certificate()
+    private_key = load_private_key(Path("data/certs/ca/ca.key"))
+    certificate = load_certificate(Path("data/certs/ca/ca.crt"))
     assert (
         certificate.public_key().public_numbers()
         == private_key.public_key().public_numbers()
