@@ -7,44 +7,6 @@
 <p>Загрузите документ, а&nbsp;мы выдадим справку о&nbsp;регистрации с&nbsp;цифровой подписью, меткой времени
     и&nbsp;вашим
     именем</p>
-<hr />
-
-<div class="d-flex flex-column flex-sm-row justify-content-between gap-3 my-4">
-
-    <div class="d-flex flex-sm-column align-items-center text-sm-center gap-3 gap-sm-2 col-md-4 flex-fill">
-        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0"
-            style="width: 40px; height: 40px;">
-            1
-        </div>
-        <div>
-            <h6 class="mb-1">Загрузка</h6>
-            <p class="text-secondary small mb-0">Заполните свои данные<br />и загрузите документ</p>
-        </div>
-    </div>
-
-    <div class="d-flex flex-sm-column align-items-center text-sm-center gap-3 gap-sm-2 col-md-4 flex-fill">
-        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0"
-            style="width: 40px; height: 40px;">
-            2
-        </div>
-        <div>
-            <h6 class="mb-1">Проверка</h6>
-            <p class="text-secondary small mb-0">Проверяем, что никто<br />не загружал этот файл до этого</p>
-        </div>
-    </div>
-
-    <div class="d-flex flex-sm-column align-items-center text-sm-center gap-3 gap-sm-2 col-md-4 flex-fill">
-        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0"
-            style="width: 40px; height: 40px;">
-            3
-        </div>
-        <div>
-            <h6 class="mb-1">Регистрация</h6>
-            <p class="text-secondary small mb-0">Заносим хеш и ваши данные в БД,<br />выдаём электронную справку</p>
-        </div>
-    </div>
-</div>
-
 <div class="card">
     <div class="card-body">
         <form id="form" class="needs-validation" novalidate>
@@ -72,6 +34,7 @@
                     <input required type="file" class="form-control" name="file" id="file">
                 </div>
             </div>
+<<<<<<< HEAD
             <div class="form-check">
                 <input class="form-check-input" required type="checkbox" value="yes" id="confirm">
                 <label class="form-check-label" for="confirm">Я являюсь автором загружаемого файла и указал свои
@@ -83,6 +46,9 @@
                     пользователям</label>
             </div>
             <button type="submit" class="btn btn-primary mt-3">Отправить</button>
+=======
+            <button type="submit" class="btn btn-primary">Отправить</button>
+>>>>>>> bc1ec1b (Созданы страницы: главная и регистрация документа)
         </form>
         <div id="loading" class="d-flex flex-column align-items-center justify-content-center text-center p-5 d-none">
             <div class="spinner-border mb-3" role="status">
@@ -118,6 +84,7 @@
 </div>
 <script src="{{ url_for('static', filename='js/register.js') }}"></script>
 {% endblock %}
+<<<<<<< HEAD
 =======
 <!DOCTYPE html>
 <html lang="en">
@@ -129,3 +96,5 @@
     <p>Time to collect someone's personal data</p>
 </body>
 </html>
+=======
+>>>>>>> bc1ec1b (Созданы страницы: главная и регистрация документа)
