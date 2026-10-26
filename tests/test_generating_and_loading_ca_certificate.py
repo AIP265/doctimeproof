@@ -1,16 +1,16 @@
-from pytest import raises, fixture
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric import ec
+from pytest import fixture, raises
 
 from crypto.generate_certificate import (
-    load_ca_private_key,
-    load_ca_certificate,
-    generate_ca_cert,
-    check_existing_certficate,
     CA_COMMON_NAME,
+    _check_existing_certficate,
+    _generate_ca_cert,
+    _load_certificate,
+    _load_private_key,
 )
 
 
@@ -28,26 +28,26 @@ def create_test_ca(org_name: str):
     if path.exists():
         shutil.rmtree(path)
     path.mkdir()
-    generate_ca_cert(org_name)
+    _generate_ca_cert(org_name)
 
 
 def test_private_key_type():
 
     create_test_ca("Test CA Organisation")
-    private_key = load_ca_private_key()
+    private_key = _load_private_key(Path("data/certs/ca/ca.key"))
     assert isinstance(private_key, ec.EllipticCurvePrivateKey)
 
 
 def test_certificate_type():
     create_test_ca("Test CA Organisation")
-    certificate = load_ca_certificate()
+    certificate = _load_certificate(Path("data/certs/ca/ca.crt"))
     assert isinstance(certificate, x509.Certificate)
 
 
 def test_public_key_equal():
     create_test_ca("Test CA Organisation")
-    private_key = load_ca_private_key()
-    certificate = load_ca_certificate()
+    private_key = _load_private_key(Path("data/certs/ca/ca.key"))
+    certificate = _load_certificate(Path("data/certs/ca/ca.crt"))
     assert (
         certificate.public_key().public_numbers()
         == private_key.public_key().public_numbers()
@@ -56,7 +56,7 @@ def test_public_key_equal():
 
 def test_certificate_format():
     create_test_ca("Test CA Organisation")
-    assert check_existing_certficate(
+    assert _check_existing_certficate(
         Path("data/certs/ca"), "ca", "Test CA Organisation", CA_COMMON_NAME
     )
 
@@ -71,4 +71,4 @@ def test_os_error():
         path = Path("data")
         if path.exists():
             shutil.rmtree(path)
-        generate_ca_cert("Test CA Organisation")
+        _generate_ca_cert("Test CA Organisation")

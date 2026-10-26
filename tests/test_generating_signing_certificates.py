@@ -1,12 +1,13 @@
-from pytest import raises, fixture
-from pathlib import Path
 import shutil
+from pathlib import Path
+
+from pytest import fixture, raises
+from test_generating_and_loading_ca_certificate import create_test_ca
 
 from crypto.generate_certificate import (
+    _check_existing_certficate,
     generate_signing_cert,
-    check_existing_certficate,
 )
-from test_generating_and_loading_ca_certificate import create_test_ca
 
 
 @fixture(autouse=True)
@@ -24,8 +25,8 @@ def prepare_test_certs_dir():
 
 def test_generating_signing_cert():
     prepare_test_certs_dir()
-    generate_signing_cert("Test Organisation", "Test Common Name", 0)
-    assert check_existing_certficate(
+    generate_signing_cert("Test Organisation", "Test Common Name")
+    assert _check_existing_certficate(
         Path("data/certs/sign_certs/cert0"),
         "signer",
         "Test Organisation",
@@ -36,15 +37,16 @@ def test_generating_signing_cert():
 def test_generating_signing_cert_typerror_exceptions():
     prepare_test_certs_dir()
     with raises(TypeError):
-        generate_signing_cert(464532, "Test Common Name", 0)
+        generate_signing_cert(464532, "Test Common Name")
     with raises(TypeError):
-        generate_signing_cert("Test Organisation", 213214, 0)
-    with raises(TypeError):
-        generate_signing_cert("Test Organisation", "Test Common Name", "123")
+        generate_signing_cert("Test Organisation", 213214)
 
 
-def test_generating_signing_cert_oserror_exceptions():
+def test_generates_next_certificate():
     prepare_test_certs_dir()
-    generate_signing_cert("Test Organisation", "Test Common Name", 0)
-    with raises(OSError):
-        generate_signing_cert("Test Organisation", "Test Common Name", 0)
+
+    generate_signing_cert("Test Organisation", "First")
+    generate_signing_cert("Test Organisation", "Second")
+
+    assert Path("data/certs/sign_certs/cert0/signer.crt").is_file()
+    assert Path("data/certs/sign_certs/cert1/signer.crt").is_file()

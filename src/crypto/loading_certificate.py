@@ -1,45 +1,12 @@
-from typing import TypedDict
+import re
 from datetime import datetime
 from pathlib import Path
-import re
+from typing import TypedDict
 
 from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.x509.oid import NameOID
-
-
-def load_ca_certificate() -> x509.Certificate:
-    """Загрузка данных CA сертификата
-
-    Не проверяет, что сертификат уже существует и корректен.
-
-    :returns: CA сертификат
-    :rtype: cryptography.x509.Certificate
-    """
-    with open("data/certs/ca/ca.crt", "rb") as f:
-        certificate_data = f.read()
-    certificate = x509.load_pem_x509_certificate(certificate_data)
-    return certificate
-
-
-def load_ca_private_key() -> ec.EllipticCurvePrivateKey:
-    """Загрузка приватного ключа CA сертификата
-
-    Не проверяет, что сертификат уже существует и корректен.
-
-    :returns: Приватный ключ CA сертификата
-    :rtype:
-        cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey
-    """
-    with open("data/certs/ca/ca.key", "rb") as f:
-        private_key_data = f.read()
-    private_key = serialization.load_pem_private_key(
-        private_key_data, password=None
-    )
-    if not isinstance(private_key, ec.EllipticCurvePrivateKey):
-        raise TypeError("Expected an EC private key")
-    return private_key
 
 
 class CertificateInfo(TypedDict):
@@ -83,7 +50,69 @@ def get_latest_signing_certificate_info() -> CertificateInfo:
         или тип данных у полей ``O`` или ``CN`` некорректный
     :raises OSError: Если возникла ошибка при открытии или чтении файла
     """
-    from crypto.generate_certificate import check_existing_certficate
+
+    certificate_path = _find_latest_signing_certificate()
+    info = _get_certificate_info(certificate_path)
+    return info
+
+
+def _load_certificate(certificate_path: Path) -> x509.Certificate:
+    """Загрузка данных сертификата
+
+    Не проверяет, что сертификат уже существует и корректен.
+
+    :returns: сертификат
+    :rtype: cryptography.x509.Certificate
+
+    :raises OSError: Если возникла ошибка при открытии или чтении файла
+    """
+    with open(certificate_path, "rb") as f:
+        certificate_data = f.read()
+    certificate = x509.load_pem_x509_certificate(certificate_data)
+    return certificate
+
+
+def _load_private_key(private_key_path: Path) -> ec.EllipticCurvePrivateKey:
+    """Загрузка приватного ключа сертификата
+
+    Не проверяет, что сертификат уже существует и корректен.
+
+    :param private_key_path: Путь к файлу с приватным ключом
+
+    :returns: Приватный ключ сертификата
+    :rtype:
+        cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey
+
+    :raises TypeError: Выдает, если неправильный тип данных аргумента функции
+        или неправильный формат ключа в файле
+    :raises OSError: Если возникла ошибка при открытии или чтении файла
+    """
+    if not isinstance(private_key_path, Path):
+        raise TypeError("Key path must be Path")
+    with open(private_key_path, "rb") as f:
+        private_key_data = f.read()
+    private_key = serialization.load_pem_private_key(
+        private_key_data, password=None
+    )
+    if not isinstance(private_key, ec.EllipticCurvePrivateKey):
+        raise TypeError("Expected an EC private key")
+    return private_key
+
+
+def _find_latest_signing_certificate() -> Path:
+    """Получение пути к последнему сертификату подписей
+
+    Возвращает путь к корректному сертификату подписанта с самым
+    большим номером.
+
+    :returns: Путь к сертификату (к *.crt файлу)
+    :rtype: pathlib.Path
+
+    :raises FileNotFoundError: Если директории с сертификатами нет,
+        или она пустая, или все сертификаты в ней некорректные
+
+    """
+    from crypto.generate_certificate import _check_existing_certficate
 
     signing_certs_path = Path("data/certs/sign_certs/")
     if not signing_certs_path.exists() or not signing_certs_path.is_dir():
@@ -106,21 +135,31 @@ def get_latest_signing_certificate_info() -> CertificateInfo:
 
     certificate_path = signing_certs_path
     for d, number in subdirs:
-        if check_existing_certficate(d, "signer", "", ""):
+        if _check_existing_certficate(d, "signer", "", ""):
             certificate_path = d
             break
     else:
         raise FileNotFoundError(
             "No correct certificates in data/certs/sign_certs/"
         )
+    return certificate_path / "signer.crt"
 
-    with open(certificate_path / "signer.crt", "rb") as f:
-        certificate_data = f.read()
 
-    certificate = x509.load_pem_x509_certificate(certificate_data)
-    if not isinstance(certificate, x509.Certificate):
-        raise ValueError("Incorrect certificate")
+def _get_certificate_info(certificate_path: Path) -> CertificateInfo:
+    """Получение полей сертификата
 
+    Возвращает информацию о сертификате. Необходимо использовать
+    после проверки корректности сертификата.
+
+    :param certificate_path: Путь к *.crt файлу
+
+    :raises TypeError: Выдает, если неправильный тип данных аргумента функции
+    :raises ValueError: Выдает, если неккоректные поля ``O`` или ``CN`` в
+        сертификате
+    """
+    if not isinstance(certificate_path, Path):
+        raise TypeError("Key path must be Path")
+    certificate = _load_certificate(certificate_path)
     serial_number = certificate.serial_number
     fingerprint = certificate.fingerprint(hashes.SHA256()).hex()
     expiration_date = certificate.not_valid_after_utc
