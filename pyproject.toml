@@ -17,6 +17,7 @@ pythonpath = ["src"]
 [tool.poetry]
 packages = [
     { include = "crypto", "from" = "src" },
+    { include = "backend", "from" = "src" },
 ]
 
 [tool.poetry.dependencies]
