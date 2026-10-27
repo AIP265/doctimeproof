@@ -222,7 +222,7 @@ __marimo__/
 # Папка с данными приложения
 data/
 
-.DS_Store/
+.DS_Store
 
 .vscode/
 
