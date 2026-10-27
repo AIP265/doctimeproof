@@ -27,28 +27,6 @@ def verify_select_page():
         return "You're doing something strange..."
 
 
-@web_bp.route("/verify/by-uuid")
-def verify_by_uuid_page():
-    if request.method == "GET":
-        uuid = request.args.get("uuid")
-        if uuid == "":
-            return render_template(
-                "verify_by_uuid.html", uuid="You've not set up uuid"
-            )
-
-        return render_template("verify_by_uuid.html", uuid=uuid)
-    else:
-        return "You're doing something strange..."
-
-
-@web_bp.route("/verify/by-signature")
-def verify_by_signature_page():
-    if request.method == "GET":
-        return render_template("verify_by_signature.html")
-    else:
-        return "You're doing something strange..."
-
-
 @web_bp.route("/check")
 def check_file_page():
     if request.method == "GET":

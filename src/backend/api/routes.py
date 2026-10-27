@@ -1,5 +1,6 @@
 import os
 import tempfile
+from pathlib import Path
 
 import flask
 from flask import jsonify, request, send_file
@@ -77,7 +78,7 @@ def _some_func(name: str, date_of_birth: str, path_to_file: str) -> dict:
 def get_certificate_pdf_by_uuid(uuid):
     # Call certificate generator and give to it {uuid}
     # Receive path to file with certificate
-    path_to_certificate = _cert_gen_func(uuid)
+    path_to_certificate = _cert_find_func(uuid)
 
     return send_file(
         path_to_certificate,
@@ -86,8 +87,7 @@ def get_certificate_pdf_by_uuid(uuid):
     )
 
 
-def _cert_gen_func(uuid: str) -> str:
-    return "/tmp/somefile.pdf"
+def _cert_find_func(uuid: str) -> Path: ...
 
 
 @api_bp.get("/certificate/<uuid>/signature")
@@ -101,8 +101,7 @@ def get_certificate_signature_by_uuid(uuid):
     )
 
 
-def _sign_gen_func(uuid: str) -> str:
-    return "/tmp/somefile.p7s"
+def _sign_gen_func(uuid: str) -> Path: ...
 
 
 @api_bp.post("/verify")
@@ -113,33 +112,44 @@ def verify_files_with_upload():
     cert_sign_name = secure_filename(cert_sign.filename)
 
     with tempfile.TemporaryDirectory(prefix="exist_files_check_") as tmp_dir:
-        cert_pdf.save(f"{tmp_dir}/{cert_pdf_name}")
-        cert_sign.save(f"{tmp_dir}/{cert_sign_name}")
+        cert_pdf.save(Path(tmp_dir) / cert_pdf_name)
+        cert_sign.save(Path(tmp_dir) / cert_sign_name)
 
-        responce = _check_function(
-            pdf_file=f"{tmp_dir}/{cert_pdf_name}",
-            sign_file=f"{tmp_dir}/{cert_sign_name}",
+        responce = _verify_function(
+            pdf_file=Path(tmp_dir) / cert_pdf_name,
+            sign_file=Path(tmp_dir) / cert_sign_name,
         )
 
-        # Simplified statements without solid logic
-        if responce["status"] == "accepted":
-            return jsonify(responce)
+    # Simplified statements without solid logic
+    if responce["status"] == "success":
         return jsonify(
             {
-                "status": "failed",
-                "message": "error was found here ->",
-                "result": {"empty_fields": "None"},
+                "status": "success",
+                "message": "",
+                "result": {
+                    "subject": "CN=...",
+                    "issuer": "CN=...",
+                    "serial_number": "serial_num_of_cert",
+                    "fingerprint": "fingerprint_of_cert",
+                    "issued": "yyyy-mm-dd",
+                    "expires": "yyyy-mm-dd",
+                },
             }
         )
+    return jsonify(
+        {
+            "status": "failed",
+            "message": "Error message",
+            "result": {
+                "subject": "CN=None",
+                "issuer": "CN=None",
+                "serial_number": "None",
+                "fingerprint": "None",
+                "issued": "None",
+                "expires": "None",
+            },
+        }
+    )
 
 
-def _check_function(pdf_file, sign_file):
-    return {
-        "status": "accepted|failed",
-        "message": "if needed",
-        "result": {
-            "sign_format": "format",
-            "sign_algo": "algo",
-            "another_option": "...",
-        },
-    }
+def _verify_function(pdf_file: Path, sign_file: Path) -> dict: ...
