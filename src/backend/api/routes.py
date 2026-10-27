@@ -21,14 +21,12 @@ def register() -> flask.Responce:
     возвращается её идентификатор и статус код о том, что всё было выполнено
     успешно.
 
-    responce_format = {
+    :return: Объект в формате:
+    {
         "status": "success|failed",
         "message": "Error message if needed",
         "certificate_id": "uuid_of_certificate"
     }
-
-    :return: Объект, хранящий информацию о статусе запроса, сообщения
-    об ошибках и идентификатор справки
     :rtype: flask.Responce
     """
 
@@ -56,13 +54,16 @@ def _some_func(name: str, date_of_birth: str, path_to_file: str) -> dict: ...
 
 @api_bp.get("/certificate/<uuid>/pdf")
 def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
-    """_summary_
+    """Выдача pdf-файла справкой
 
-    :param uuid: _description_
+    Выдаётся pdf-файл справки c соответствующим uuid.
+
+    :param uuid: Идентификатор справки
     :type uuid: str
-    :return: _description_
+    :return: Файл в формате pdf
     :rtype: flask.Response
     """
+
     path_to_certificate = _cert_find_func(uuid)
 
     return send_file(
@@ -76,13 +77,21 @@ def _cert_find_func(uuid: str) -> Path: ...
 
 
 @api_bp.get("/certificate/<uuid>/signature")
-def get_certificate_signature_by_uuid(uuid):
-    # Call sign generator and give to it {uuid}
-    # Receive path to file with sign
+def get_certificate_signature_by_uuid(uuid: str) -> flask.Response:
+    """Выдача файла подписи
+
+    Выдаётся файл подписи справки с соответствующим uuid.
+
+    :param uuid: Идентификатор справки
+    :type uuid: str
+    :return: Файл в формате p7s
+    :rtype: flask.Response
+    """
+
     path_to_sign = _sign_gen_func(uuid)
 
     return send_file(
-        path_to_sign, as_attachment=True, download_name=f"Sign for {uuid}.pdf"
+        path_to_sign, as_attachment=True, download_name=f"Sign for {uuid}.p7s"
     )
 
 
@@ -90,7 +99,30 @@ def _sign_gen_func(uuid: str) -> Path: ...
 
 
 @api_bp.post("/verify")
-def verify_files_with_upload():
+def verify_files_with_upload() -> flask.Response:
+    """Проверка справки по подписи
+
+    Пользователь отправляет файл справки в формате pdf и файл подписи
+    в формате p7s. Файлы проверяются на корректность подписи. В случае
+    успешной проверки - возвращается информация о подписи, в случае
+    не пройленной проверки - сообщение об ошибке.
+
+    :return: Объект в формате:
+    {
+        "status": "success",
+        "message": "Error message if needed",
+        "result": {
+            "subject": "CN=...",
+            "issuer": "CN=...",
+            "serial_number": "serial_num_of_cert",
+            "fingerprint": "fingerprint_of_cert",
+            "issued": "yyyy-mm-dd",
+            "expires": "yyyy-mm-dd",
+        },
+    }
+    :rtype: flask.Response
+    """
+
     cert_pdf = request.files["cert_pdf"]
     cert_pdf_name = secure_filename(cert_pdf.filename)
     cert_sign = request.files["cert_sign"]
@@ -105,36 +137,9 @@ def verify_files_with_upload():
             sign_file=Path(tmp_dir) / cert_sign_name,
         )
 
-    # Simplified statements without solid logic
     if responce["status"] == "success":
-        return jsonify(
-            {
-                "status": "success",
-                "message": "",
-                "result": {
-                    "subject": "CN=...",
-                    "issuer": "CN=...",
-                    "serial_number": "serial_num_of_cert",
-                    "fingerprint": "fingerprint_of_cert",
-                    "issued": "yyyy-mm-dd",
-                    "expires": "yyyy-mm-dd",
-                },
-            }
-        )
-    return jsonify(
-        {
-            "status": "failed",
-            "message": "Error message",
-            "result": {
-                "subject": "CN=None",
-                "issuer": "CN=None",
-                "serial_number": "None",
-                "fingerprint": "None",
-                "issued": "None",
-                "expires": "None",
-            },
-        }
-    )
+        return jsonify(responce)
+    return jsonify(responce)
 
 
 def _verify_function(pdf_file: Path, sign_file: Path) -> dict: ...
