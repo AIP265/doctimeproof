@@ -14,16 +14,22 @@ def register() -> flask.Responce:
     """Регистрация нового файла
 
     Выполняется попытка создании справки для нового файла. Для этого из
-    запроса извлекаются: имя польователя и его дата рождения - идентификаторы
+    запроса извлекаются: имя пользователя и его дата рождения - идентификаторы
     данного пользователя и файл, который требуется подписать. В случае
     возникновения ошибки на любом этапе процедуры подписи, возвращается ответ
     с сообщением об этой ошибке. В случае успешного процесса подписи
     возвращается её идентификатор и статус код о том, что всё было выполнено
     успешно.
 
+    responce_format = {
+        "status": "success|failed",
+        "message": "Error message if needed",
+        "certificate_id": "uuid_of_certificate"
+    }
+
     :return: Объект, хранящий информацию о статусе запроса, сообщения
     об ошибках и идентификатор справки
-    :rtype: Responce
+    :rtype: flask.Responce
     """
 
     name = request.form.get("name")
@@ -39,45 +45,24 @@ def register() -> flask.Responce:
 
         result = _some_func(name, date_of_birth, temp_file.name)
 
-    # responce = {
-    #     "status": "success|failed",
-    #     "message": "Error message if needed",
-    #     "certificate_id": "uuid_of_certificate"
-    # }
-
     if result["status"] == "success":
-        return jsonify(
-            {
-                "status": "success",
-                "message": "",
-                "certificate_id": result["certificate_id"],
-            }
-        )
+        return jsonify(result)
 
-    return jsonify(
-        {
-            "status": "failed",
-            "message": result["message"],
-            "certificate_id": "",
-        }
-    )
+    return jsonify(result)
 
 
-def _some_func(name: str, date_of_birth: str, path_to_file: str) -> dict:
-    # функция - заглушка. по факту это
-    # набор последовательно вызванных функций
-    # Возвращает результат {
-    #           "status": "success|failed",
-    #           "message": "error message if needed",
-    #           "certificate_id": "id"
-    # }
-    ...
+def _some_func(name: str, date_of_birth: str, path_to_file: str) -> dict: ...
 
 
 @api_bp.get("/certificate/<uuid>/pdf")
-def get_certificate_pdf_by_uuid(uuid):
-    # Call certificate generator and give to it {uuid}
-    # Receive path to file with certificate
+def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
+    """_summary_
+
+    :param uuid: _description_
+    :type uuid: str
+    :return: _description_
+    :rtype: flask.Response
+    """
     path_to_certificate = _cert_find_func(uuid)
 
     return send_file(
