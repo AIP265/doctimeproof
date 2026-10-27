@@ -1,6 +1,7 @@
 import os
 import tempfile
 
+import flask
 from flask import jsonify, request, send_file
 from werkzeug.utils import secure_filename
 
@@ -8,7 +9,22 @@ from backend.api import api_bp
 
 
 @api_bp.post("/register")
-def register():
+def register() -> flask.Responce:
+    """Регистрация нового файла
+
+    Выполняется попытка создании справки для нового файла. Для этого из
+    запроса извлекаются: имя польователя и его дата рождения - идентификаторы
+    данного пользователя и файл, который требуется подписать. В случае
+    возникновения ошибки на любом этапе процедуры подписи, возвращается ответ
+    с сообщением об этой ошибке. В случае успешного процесса подписи
+    возвращается её идентификатор и статус код о том, что всё было выполнено
+    успешно.
+
+    :return: Объект, хранящий информацию о статусе запроса, сообщения
+    об ошибках и идентификатор справки
+    :rtype: Responce
+    """
+
     name = request.form.get("name")
     date_of_birth = request.form.get("date_of_birth")
 
