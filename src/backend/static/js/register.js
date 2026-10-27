@@ -17,7 +17,7 @@ form.onsubmit = function (event) {
 
     const fd = new FormData(form);
 
-    const response = fetch('/api/v1/register', {
+    fetch('/api/v1/register', {
         method: 'POST',
         body: fd,
     }).then((response) => response.json()).then((resp) => {
