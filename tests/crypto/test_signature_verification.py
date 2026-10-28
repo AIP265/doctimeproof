@@ -33,18 +33,22 @@ def test_normal_verification():
     assert verify_signature(file_path, signature_path) == (
         True,
         "Верификация успешна",
+        cert_info,
     )
     assert verify_signature(other_file, signature_path) == (
         False,
         "Хэш файла не совпадает с хэшом в подписи",
+        None,
     )
     assert verify_signature(file_path, other_signature) == (
         False,
         "Некорректная подпись",
+        None,
     )
     assert verify_signature(other_signature, other_file) == (
         False,
         "Некорректная подпись",
+        None,
     )
 
 
@@ -89,6 +93,7 @@ def test_wrong_ca_verification():
     assert verify_signature(file_path, signature_path) == (
         False,
         "Подпись выдана некорректным сертификатом",
+        None,
     )
 
 
@@ -119,8 +124,10 @@ def test_wrong_hash_in_signature():
     assert verify_signature(file_path, wrong_signature) == (
         False,
         "Хэш файла не совпадает с хэшом в подписи",
+        None,
     )
     assert verify_signature(wrong_file, wrong_signature) == (
         False,
         "Некорректная подпись",
+        None,
     )

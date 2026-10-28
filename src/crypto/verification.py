@@ -37,7 +37,10 @@ def verify_signature(
         - ``Хэш файла не совпадает с хэшом в подписи``
         - ``Подпись выдана некорректным сертификатом``
         - ``Верификация успешна``
-    :rtype: tuple[bool, str]
+
+        Третье значение - Информация о сертификате подписанта, которым
+        создана подпись
+    :rtype: tuple[bool, str, CertificateInfo]
 
     :raises TypeError: Если какой-то из принятых аргументов неправильного
         типа
@@ -78,7 +81,7 @@ def verify_signature(
             return (False, "Некорректная подпись", None)
 
         signers = signed_data["signer_infos"]
-        if len(signers) != 1 or not isinstance(signers, cms.SignerInfos):
+        if not isinstance(signers, cms.SignerInfos) or len(signers) != 1:
             return (False, "Некорректная подпись", None)
 
         signer = signers[0]
