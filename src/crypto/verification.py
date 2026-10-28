@@ -57,6 +57,9 @@ def verify_signature(
             return (False, "Некорректная подпись")
 
         signed_data = container["content"]
+        if not isinstance(signed_data, cms.SignedData):
+            return (False, "Некорректная подпись")
+
         content = signed_data["encap_content_info"]
 
         if content["content_type"].native != "data":
@@ -113,7 +116,7 @@ def verify_signature(
 
         try:
             signer_certificate.verify_directly_issued_by(ca_certificate)
-        except InvalidSignature:
+        except (InvalidSignature, ValueError):
             return (False, "Подпись выдана некорректным сертификатом")
 
         signed_attributes = signer["signed_attrs"]
