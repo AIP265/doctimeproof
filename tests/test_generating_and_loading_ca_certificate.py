@@ -2,6 +2,7 @@ import shutil
 from pathlib import Path
 
 from cryptography import x509
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pytest import fixture, raises
 
@@ -11,6 +12,7 @@ from crypto.generate_certificate import (
     _generate_ca_cert,
     _load_certificate,
     _load_private_key,
+    generate_certificates,
 )
 
 
@@ -72,3 +74,71 @@ def test_os_error():
         if path.exists():
             shutil.rmtree(path)
         _generate_ca_cert("Test CA Organisation")
+
+
+def test_signer_authority_key_identifier():
+    generate_certificates("Test Organization", "Test Signer")
+
+    ca = _load_certificate(Path("data/certs/ca/ca.crt"))
+    signer = _load_certificate(Path("data/certs/sign_certs/cert0/signer.crt"))
+
+    actual = signer.extensions.get_extension_for_class(
+        x509.AuthorityKeyIdentifier
+    ).value
+
+    expected = x509.AuthorityKeyIdentifier.from_issuer_public_key(
+        ca.public_key()
+    )
+
+    assert actual.key_identifier == expected.key_identifier
+
+
+def test_signer_keys_match():
+    generate_certificates("Test Organization", "Test Signer")
+
+    signer = _load_certificate(Path("data/certs/sign_certs/cert0/signer.crt"))
+
+    private_key = serialization.load_pem_private_key(
+        (Path("data/certs/sign_certs/cert0/signer.key")).read_bytes(),
+        password=None,
+    )
+    public_key = serialization.load_pem_public_key(
+        (Path("data/certs/sign_certs/cert0/signer.pub")).read_bytes()
+    )
+
+    assert (
+        signer.public_key().public_numbers()
+        == private_key.public_key().public_numbers()
+        == public_key.public_numbers()
+    )
+
+
+def test_regenerates_corrupted_ca():
+    generate_certificates("Test Organization", "Old Signer")
+
+    old_ca_bytes = (Path("data/certs/ca/ca.crt")).read_bytes()
+    old_signer_bytes = (
+        Path("data/certs/sign_certs/cert0/signer.crt")
+    ).read_bytes()
+
+    (Path("data/certs/ca/ca.crt")).write_bytes(b"corrupted certificate")
+
+    generate_certificates("Test Organization", "New Signer")
+
+    assert (Path("data/certs/ca/ca.crt")).read_bytes() != old_ca_bytes
+    assert (
+        Path("data/certs/sign_certs/cert0/signer.crt")
+    ).read_bytes() != old_signer_bytes
+
+    new_ca = _load_certificate(Path("data/certs/ca/ca.crt"))
+    new_signer = _load_certificate(
+        Path("data/certs/sign_certs/cert0/signer.crt")
+    )
+    new_signer.verify_directly_issued_by(new_ca)
+
+    assert _check_existing_certficate(
+        Path("data/certs/sign_certs/cert0"),
+        "signer",
+        "Test Organization",
+        "New Signer",
+    )
