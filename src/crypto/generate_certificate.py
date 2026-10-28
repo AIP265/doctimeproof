@@ -195,7 +195,8 @@ def generate_signing_cert(organization_name: str, common_name: str) -> None:
     :raises FileExistsError: Выдается, если директория certN c
         этим N уже существует
     :raises TypeError: Выдается, если тип данных хотя бы одного
-        из аргументов некорректный
+        из аргументов некорректный или некорректный формат
+        публичного ключа в сертификате
     """
     if not isinstance(organization_name, str):
         raise TypeError("Organisation name must be string")
@@ -261,10 +262,13 @@ def generate_signing_cert(organization_name: str, common_name: str) -> None:
     builder = builder.add_extension(
         x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False
     )
+
+    cert_public_key = ca_certificate.public_key()
+    if not isinstance(cert_public_key, ec.EllipticCurvePublicKey):
+        raise TypeError("Incorrect public key type")
+
     builder = builder.add_extension(
-        x509.AuthorityKeyIdentifier.from_issuer_public_key(
-            ca_certificate.public_key()
-        ),
+        x509.AuthorityKeyIdentifier.from_issuer_public_key(cert_public_key),
         critical=False,
     )
     signer_certificate = builder.sign(
@@ -325,7 +329,8 @@ def _check_existing_certficate(
 
     :raises ValueError: Выдает, если ``cert_type`` не равен ``ca`` или
         ``signer``
-    :raise TypeError: Выдает, если тип данных имен не строковый
+    :raise TypeError: Выдает, если тип данных имен не строковый или
+        в сертификате некорректный формат публичного ключа
     """
 
     if cert_type not in ("ca", "signer"):
@@ -365,11 +370,13 @@ def _check_existing_certficate(
     except Exception:
         return False
 
+    cert_public_key = certificate.public_key()
+    if not isinstance(cert_public_key, ec.EllipticCurvePublicKey):
+        return False
     if (
         not public_key.public_numbers()
         == private_key.public_key().public_numbers()
-        or not certificate.public_key().public_numbers()
-        == public_key.public_numbers()
+        or not cert_public_key.public_numbers() == public_key.public_numbers()
     ):
         return False
 
