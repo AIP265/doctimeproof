@@ -1,13 +1,18 @@
 import hmac
+import tempfile
 from pathlib import Path
 
 from asn1crypto import cms
 from cryptography import x509
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from crypto.loading_certificate import CertificateInfo, _load_certificate
+from crypto.loading_certificate import (
+    CertificateInfo,
+    _get_certificate_info,
+    _load_certificate,
+)
 from db.hashing import calculate_hash
 
 
@@ -158,4 +163,12 @@ def verify_signature(
     except (ValueError, KeyError, InvalidSignature):
         return (False, "Некорректная подпись", None)
 
-    return (True, "Верификация успешна", None)
+    with tempfile.TemporaryDirectory() as directory:
+        certificate_data = signer_certificate.public_bytes(
+            serialization.Encoding.PEM
+        )
+        cert_path = Path(directory) / "cert.crt"
+        cert_path.write_bytes(certificate_data)
+        cert_info = _get_certificate_info(cert_path)
+
+    return (True, "Верификация успешна", cert_info)
