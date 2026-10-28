@@ -31,7 +31,10 @@ def register() -> flask.Responce:
     """
 
     name = request.form.get("name")
-    date_of_birth = request.form.get("date_of_birth")
+    surname = request.form.get("surname")
+    patronymic = request.form.get("patronymic")
+
+    date_of_birth = request.form.get("dob")
 
     uploaded_file = request.files["file"]
     filename = secure_filename(uploaded_file.filename)
@@ -41,7 +44,9 @@ def register() -> flask.Responce:
     ) as temp_file:
         uploaded_file.save(temp_file.name)
 
-        result = _some_func(name, date_of_birth, temp_file.name)
+        result = _some_func(
+            f"{surname} {name} {patronymic}", date_of_birth, temp_file.name
+        )
 
     if result["status"] == "success":
         return jsonify(result)
