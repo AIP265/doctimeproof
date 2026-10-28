@@ -2,11 +2,13 @@ import shutil
 from pathlib import Path
 
 from pytest import fixture, raises
-from test_generating_and_loading_ca_certificate import create_test_ca
 
 from crypto.generate_certificate import (
     _check_existing_certficate,
     generate_signing_cert,
+)
+from tests.crypto.test_generating_and_loading_ca_certificate import (
+    create_test_ca,
 )
 
 
