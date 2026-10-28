@@ -12,6 +12,24 @@ from db.hashing import calculate_hash
 
 
 def verify_signature(report_path: Path, signature_path: Path) -> bool:
+    """Верификация PKCS#7 подписи к справке
+
+    Проверяет, что подпись корректна, выдана действительно на эту справку
+    и подписана сертификатом подписанта, который подписан CA проекта.
+    Срок действия сертификатов не проверяется.
+
+    :param report_path: Путь к файлу со справкой
+    :type report_path: Path
+    :param signature_path: Путь к файлу с PKCS#7 подписью
+    :type signature_path: Path
+
+    :return: Корректность подписи
+    :rtype: bool
+
+    :raises TypeError: Если какой-то из принятых аргументов неправильного
+        типа
+    :raises FileNotFoundError: Если файла с подписью или справкой нет
+    """
     if not isinstance(report_path, Path) or not isinstance(
         signature_path, Path
     ):
