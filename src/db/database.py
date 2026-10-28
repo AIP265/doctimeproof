@@ -1,4 +1,14 @@
 import sqlite3
+from typing import TypedDict
+
+
+class FileRecord(TypedDict):
+    id: int
+    sha256: bytes
+    full_name: str
+    date_of_birth: str
+    registered_at: int
+    reveal_fullname: int
 
 
 def init_db():
@@ -21,7 +31,7 @@ def init_db():
         connection.close()
 
 
-def find_file_by_hash(file_hash: bytes) -> dict | None:
+def find_file_by_hash(file_hash: bytes) -> FileRecord | None:
     connection = sqlite3.connect("database.sqlite3")
     try:
         cursor = connection.cursor()
@@ -41,7 +51,7 @@ def find_file_by_hash(file_hash: bytes) -> dict | None:
         connection.close()
 
 
-def get_file_by_id(file_id: int) -> dict | None:
+def get_file_by_id(file_id: int) -> FileRecord | None:
     connection = sqlite3.connect("database.sqlite3")
     try:
         cursor = connection.cursor()
