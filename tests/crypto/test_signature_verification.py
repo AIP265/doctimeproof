@@ -122,5 +122,5 @@ def test_wrong_hash_in_signature():
     )
     assert verify_signature(wrong_file, wrong_signature) == (
         False,
-        "Подпись выдана некорректным сертификатом",
+        "Некорректная подпись",
     )

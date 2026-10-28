@@ -111,7 +111,10 @@ def verify_signature(
         ca_cert_path = Path("data/certs/ca/ca.crt")
         ca_certificate = _load_certificate(ca_cert_path)
 
-        signer_certificate.verify_directly_issued_by(ca_certificate)
+        try:
+            signer_certificate.verify_directly_issued_by(ca_certificate)
+        except InvalidSignature:
+            return (False, "Подпись выдана некорректным сертификатом")
 
         signed_attributes = signer["signed_attrs"]
         if not signed_attributes.native:
@@ -145,9 +148,7 @@ def verify_signature(
             ec.ECDSA(hashes.SHA256()),
         )
 
-    except (ValueError, KeyError):
+    except (ValueError, KeyError, InvalidSignature):
         return (False, "Некорректная подпись")
-    except InvalidSignature:
-        return (False, "Подпись выдана некорректным сертификатом")
 
     return (True, "Верификация успешна")
