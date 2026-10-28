@@ -27,16 +27,16 @@ def verify_signature(
 
     :return: Кортеж, первое значение - успешность или неуспешность
         верификации. Второе значение пояснение, все пояснения:
+
         - ``Некорректная подпись``
         - ``Хэш файла не совпадает с хэшом в подписи``
         - ``Подпись выдана некорректным сертификатом``
         - ``Верификация успешна``
     :rtype: tuple[bool, str]
 
-    :raises TypeError: _description_
-    :raises FileNotFoundError: _description_
-    :raises FileNotFoundError: _description_
-    :raises ValueError: _description_
+    :raises TypeError: Если какой-то из принятых аргументов неправильного
+        типа
+    :raises FileNotFoundError: Если файла с подписью или справкой нет
     """
     if not isinstance(report_path, Path) or not isinstance(
         signature_path, Path

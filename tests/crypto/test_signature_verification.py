@@ -30,10 +30,22 @@ def test_normal_verification():
     cert_info = get_latest_signing_certificate_info()
     signature_path = get_report_signature(file_path, cert_info)
 
-    assert verify_signature(file_path, signature_path) is True
-    assert verify_signature(other_file, signature_path) is False
-    assert verify_signature(file_path, other_signature) is False
-    assert verify_signature(other_signature, other_file) is False
+    assert verify_signature(file_path, signature_path) == (
+        True,
+        "Верификация успешна",
+    )
+    assert verify_signature(other_file, signature_path) == (
+        False,
+        "Хэш файла не совпадает с хэшом в подписи",
+    )
+    assert verify_signature(file_path, other_signature) == (
+        False,
+        "Некорректная подпись",
+    )
+    assert verify_signature(other_signature, other_file) == (
+        False,
+        "Некорректная подпись",
+    )
 
 
 def test_verification_raises():
@@ -74,7 +86,10 @@ def test_wrong_ca_verification():
 
     generate_certificates("Test Organisation", "Test CN")
 
-    assert verify_signature(file_path, signature_path) is False
+    assert verify_signature(file_path, signature_path) == (
+        False,
+        "Подпись выдана некорректным сертификатом",
+    )
 
 
 def test_wrong_hash_in_signature():
@@ -101,4 +116,11 @@ def test_wrong_hash_in_signature():
     wrong_signature = Path("modified.p7s")
     wrong_signature.write_bytes(container.dump())
 
-    assert verify_signature(wrong_file, wrong_signature) is False
+    assert verify_signature(file_path, wrong_signature) == (
+        False,
+        "Хэш файла не совпадает с хэшом в подписи",
+    )
+    assert verify_signature(wrong_file, wrong_signature) == (
+        False,
+        "Подпись выдана некорректным сертификатом",
+    )
