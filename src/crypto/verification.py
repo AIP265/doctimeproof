@@ -11,7 +11,9 @@ from crypto.loading_certificate import _load_certificate
 from db.hashing import calculate_hash
 
 
-def verify_signature(report_path: Path, signature_path: Path) -> bool:
+def verify_signature(
+    report_path: Path, signature_path: Path
+) -> tuple[bool, str]:
     """Верификация PKCS#7 подписи к справке
 
     Проверяет, что подпись корректна, выдана действительно на эту справку
@@ -20,15 +22,21 @@ def verify_signature(report_path: Path, signature_path: Path) -> bool:
 
     :param report_path: Путь к файлу со справкой
     :type report_path: Path
-    :param signature_path: Путь к файлу с PKCS#7 подписью
+    :param signature_path: Путь к файлу с PKCS#7
     :type signature_path: Path
 
-    :return: Корректность подписи
-    :rtype: bool
+    :return: Кортеж, первое значение - успешность или неуспешность
+        верификации. Второе значение пояснение, все пояснения:
+        - ``Некорректная подпись``
+        - ``Хэш файла не совпадает с хэшом в подписи``
+        - ``Подпись выдана некорректным сертификатом``
+        - ``Верификация успешна``
+    :rtype: tuple[bool, str]
 
-    :raises TypeError: Если какой-то из принятых аргументов неправильного
-        типа
-    :raises FileNotFoundError: Если файла с подписью или справкой нет
+    :raises TypeError: _description_
+    :raises FileNotFoundError: _description_
+    :raises FileNotFoundError: _description_
+    :raises ValueError: _description_
     """
     if not isinstance(report_path, Path) or not isinstance(
         signature_path, Path
@@ -46,31 +54,31 @@ def verify_signature(report_path: Path, signature_path: Path) -> bool:
             signature_path.read_bytes(), strict=True
         )
         if container["content_type"].native != "signed_data":
-            return False
+            return (False, "Некорректная подпись")
 
         signed_data = container["content"]
         content = signed_data["encap_content_info"]
 
         if content["content_type"].native != "data":
-            return False
+            return (False, "Некорректная подпись")
 
         if content["content"].native is not None:
-            return False
+            return (False, "Некорректная подпись")
 
         signers = signed_data["signer_infos"]
         if len(signers) != 1:
-            return False
+            return (False, "Некорректная подпись")
 
         signer = signers[0]
         if signer["digest_algorithm"]["algorithm"].native != "sha256":
-            return False
+            return (False, "Некорректная подпись")
 
         if signer["signature_algorithm"]["algorithm"].native != "sha256_ecdsa":
-            return False
+            return (False, "Некорректная подпись")
 
         sid = signer["sid"]
         if sid.name != "issuer_and_serial_number":
-            return False
+            return (False, "Некорректная подпись")
 
         signer_id = sid.chosen
         signer_certificate = None
@@ -91,14 +99,14 @@ def verify_signature(report_path: Path, signature_path: Path) -> bool:
                 break
 
         if signer_certificate is None:
-            return False
+            return (False, "Некорректная подпись")
 
         if not isinstance(signer_certificate, x509.Certificate):
-            return False
+            return (False, "Некорректная подпись")
 
         public_key = signer_certificate.public_key()
         if not isinstance(public_key, ec.EllipticCurvePublicKey):
-            return False
+            return (False, "Некорректная подпись")
 
         ca_cert_path = Path("data/certs/ca/ca.crt")
         ca_certificate = _load_certificate(ca_cert_path)
@@ -107,7 +115,7 @@ def verify_signature(report_path: Path, signature_path: Path) -> bool:
 
         signed_attributes = signer["signed_attrs"]
         if not signed_attributes.native:
-            return False
+            return (False, "Некорректная подпись")
 
         def get_uniq_signed_attr(name: str):
             matches = [
@@ -122,14 +130,14 @@ def verify_signature(report_path: Path, signature_path: Path) -> bool:
             return matches[0]["values"][0].native
 
         if get_uniq_signed_attr("content_type") != "data":
-            return False
+            return (False, "Некорректная подпись")
 
         expected_hash = get_uniq_signed_attr("message_digest")
         if not isinstance(expected_hash, bytes):
-            return False
+            return (False, "Некорректная подпись")
 
         if not hmac.compare_digest(expected_hash, calculate_hash(report_path)):
-            return False
+            return (False, "Хэш файла не совпадает с хэшом в подписи")
 
         public_key.verify(
             signer["signature"].native,
@@ -137,7 +145,9 @@ def verify_signature(report_path: Path, signature_path: Path) -> bool:
             ec.ECDSA(hashes.SHA256()),
         )
 
-    except (ValueError, InvalidSignature, KeyError):
-        return False
+    except (ValueError, KeyError):
+        return (False, "Некорректная подпись")
+    except InvalidSignature:
+        return (False, "Подпись выдана некорректным сертификатом")
 
-    return True
+    return (True, "Верификация успешна")
