@@ -49,3 +49,25 @@ def find_file_by_hash(file_hash: bytes) -> FileRecord | None:
         }
     finally:
         connection.close()
+
+
+def get_file_by_id(file_id: int) -> FileRecord | None:
+    connection = sqlite3.connect("database.sqlite3")
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SELECT * FROM files WHERE id = ?", (file_id,))
+        row = cursor.fetchone()
+
+        if row is None:
+            return None
+
+        return {
+            "id": row[0],
+            "sha256": row[1],
+            "full_name": row[2],
+            "date_of_birth": row[3],
+            "registered_at": row[4],
+            "reveal_fullname": row[5],
+        }
+    finally:
+        connection.close()
