@@ -1,5 +1,6 @@
 import hmac
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 from asn1crypto import cms
@@ -37,6 +38,7 @@ def verify_signature(
         - ``Хэш файла не совпадает с хэшом в подписи``
         - ``Подпись выдана некорректным сертификатом``
         - ``Верификация успешна``
+        - ``Сертификат был недействительным на момент подписи``
 
         Третье значение - Информация о сертификате подписанта, которым
         создана подпись
@@ -154,6 +156,10 @@ def verify_signature(
         if not isinstance(expected_hash, bytes):
             return (False, "Некорректная подпись", None)
 
+        signing_time = get_uniq_signed_attr("signing_time")
+        if not isinstance(signing_time, datetime):
+            return (False, "Некорректная подпись", None)
+
         if not hmac.compare_digest(expected_hash, calculate_hash(report_path)):
             return (False, "Хэш файла не совпадает с хэшом в подписи", None)
 
@@ -162,6 +168,17 @@ def verify_signature(
             signed_attributes.untag().dump(),
             ec.ECDSA(hashes.SHA256()),
         )
+
+        if not (
+            signer_certificate.not_valid_before_utc
+            <= signing_time
+            <= signer_certificate.not_valid_after_utc
+        ):
+            return (
+                False,
+                "Сертификат был недействительным на момент подписи",
+                None,
+            )
 
     except (ValueError, KeyError, InvalidSignature):
         return (False, "Некорректная подпись", None)
