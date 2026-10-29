@@ -7,7 +7,9 @@ from crypto.generate_certificate import (
     _check_existing_certficate,
     generate_signing_cert,
 )
-from tests.test_generating_and_loading_ca_certificate import create_test_ca
+from tests.crypto.test_generating_and_loading_ca_certificate import (
+    create_test_ca,
+)
 
 
 @fixture(autouse=True)
