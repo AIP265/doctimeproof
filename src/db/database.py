@@ -1,4 +1,5 @@
 import sqlite3
+import time
 from typing import TypedDict
 
 
@@ -35,7 +36,15 @@ def find_file_by_hash(file_hash: bytes) -> FileRecord | None:
     connection = sqlite3.connect("database.sqlite3")
     try:
         cursor = connection.cursor()
-        cursor.execute("SELECT * FROM files WHERE sha256 = ?", (file_hash,))
+        cursor.execute(
+            """
+            SELECT id, sha256, full_name, date_of_birth,
+                   registered_at, reveal_fullname
+            FROM files
+            WHERE sha256 = ?
+            """,
+            (file_hash,),
+        )
         row = cursor.fetchone()
         if row is None:
             return None
@@ -55,7 +64,15 @@ def get_file_by_id(file_id: int) -> FileRecord | None:
     connection = sqlite3.connect("database.sqlite3")
     try:
         cursor = connection.cursor()
-        cursor.execute("SELECT * FROM files WHERE id = ?", (file_id,))
+        cursor.execute(
+            """
+            SELECT id, sha256, full_name, date_of_birth,
+                   registered_at, reveal_fullname
+            FROM files
+            WHERE id = ?
+            """,
+            (file_id,),
+        )
         row = cursor.fetchone()
 
         if row is None:
@@ -69,5 +86,40 @@ def get_file_by_id(file_id: int) -> FileRecord | None:
             "registered_at": row[4],
             "reveal_fullname": row[5],
         }
+    finally:
+        connection.close()
+
+
+def add_file(
+    file_hash: bytes,
+    full_name: str,
+    date_of_birth: str,
+    reveal_fullname: bool,
+) -> int:
+    connection = sqlite3.connect("database.sqlite3")
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            """
+            INSERT INTO files (
+                sha256,
+                full_name,
+                date_of_birth,
+                registered_at,
+                reveal_fullname
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                file_hash,
+                full_name,
+                date_of_birth,
+                int(time.time()),
+                int(reveal_fullname),
+            ),
+        )
+        file_id = cursor.lastrowid
+        connection.commit()
+        return file_id
     finally:
         connection.close()
