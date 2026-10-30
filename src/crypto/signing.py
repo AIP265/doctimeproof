@@ -1,7 +1,10 @@
 import re
 from pathlib import Path
 
+from asn1crypto import cms, tsp
+from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import pkcs7
 
 from crypto.generate_certificate import _check_existing_certficate
@@ -71,6 +74,9 @@ def _generate_file_signature(
             [pkcs7.PKCS7Options.DetachedSignature, pkcs7.PKCS7Options.Binary],
         )
     )
+    signature = _add_signing_certificate_v2(
+        signature, certificate, private_key
+    )
     return signature
 
 
@@ -122,3 +128,57 @@ def _find_signing_certificate_by_info(
         raise FileNotFoundError("This certificate doesn't exist")
 
     return certificate_path
+
+
+def _add_signing_certificate_v2(
+    signature: bytes,
+    certificate: x509.Certificate,
+    private_key: ec.EllipticCurvePrivateKey,
+) -> bytes:
+    """Добавление Signing Certificate V2
+
+    Добавляет в подпись хэш сертификата, чтобы уменьшить
+    вероятность подделки подписи. Подпись обязательно должна
+    быть подписана корректным подписантом и не иметь
+    аттрибута Signing Certificate V2. Функция это не проверяет.
+
+    :param signature: Подпись в DER формате
+    :type signature: bytes
+    :param certificate: Сертификат подписанта
+    :type certificate: x509.Certificate
+    :param private_key: Приватный ключ подписанта
+    :type private_key: ec.EllipticCurvePrivateKey
+
+    :return: Подпись с добавленным атрибутом
+    :rtype: bytes
+    """
+    container = cms.ContentInfo.load(signature)
+    signer = container["content"]["signer_infos"][0]
+
+    attrs = signer["signed_attrs"]
+    attrs.append(
+        cms.CMSAttribute(
+            {
+                "type": "signing_certificate_v2",
+                "values": [
+                    tsp.SigningCertificateV2(
+                        {
+                            "certs": [
+                                {
+                                    "hash_algorithm": {"algorithm": "sha256"},
+                                    "cert_hash": certificate.fingerprint(
+                                        hashes.SHA256()
+                                    ),
+                                }
+                            ]
+                        }
+                    )
+                ],
+            }
+        )
+    )
+    signer["signature"] = private_key.sign(
+        attrs.untag().dump(), ec.ECDSA(hashes.SHA256())
+    )
+
+    return container.dump()
