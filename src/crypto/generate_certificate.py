@@ -8,11 +8,12 @@ from cryptography import x509
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.x509.oid import NameOID
+from cryptography.x509.oid import NameOID, ObjectIdentifier
 
 from crypto.loading_certificate import _load_certificate, _load_private_key
 
 CA_COMMON_NAME = "Root CA"
+DOCUMENT_SIGNING_OID = ObjectIdentifier("1.3.6.1.5.5.7.3.36")
 
 
 def generate_certificates(organization_name: str, common_name: str) -> None:
@@ -124,7 +125,7 @@ def _generate_ca_cert(organization_name: str) -> None:
     )
 
     builder = builder.add_extension(
-        x509.BasicConstraints(ca=True, path_length=None), critical=True
+        x509.BasicConstraints(ca=True, path_length=0), critical=True
     )
 
     builder = builder.add_extension(
@@ -271,6 +272,11 @@ def generate_signing_cert(organization_name: str, common_name: str) -> None:
         x509.AuthorityKeyIdentifier.from_issuer_public_key(cert_public_key),
         critical=False,
     )
+
+    builder = builder.add_extension(
+        x509.ExtendedKeyUsage([DOCUMENT_SIGNING_OID]), critical=False
+    )
+
     signer_certificate = builder.sign(
         private_key=ca_private_key, algorithm=hashes.SHA256()
     )
@@ -303,6 +309,7 @@ def _check_existing_certficate(
     cert_type: str,
     expected_organization_name: str,
     expected_common_name: str,
+    check_future_date: bool = True,
 ) -> bool:
     """Проверяет корректность сертификата
 
@@ -373,6 +380,10 @@ def _check_existing_certficate(
     cert_public_key = certificate.public_key()
     if not isinstance(cert_public_key, ec.EllipticCurvePublicKey):
         return False
+
+    if not isinstance(cert_public_key.curve, ec.SECP256R1):
+        return False
+
     if (
         not public_key.public_numbers()
         == private_key.public_key().public_numbers()
@@ -381,10 +392,10 @@ def _check_existing_certficate(
         return False
 
     try:
-        ext = certificate.extensions.get_extension_for_class(
+        usage = certificate.extensions.get_extension_for_class(
             x509.BasicConstraints
         )
-        is_ca = ext.value.ca
+        is_ca = usage.value.ca
     except Exception:
         return False
 
@@ -398,19 +409,28 @@ def _check_existing_certficate(
             return False
     else:
         try:
+            ca_path = Path("data/certs/ca/")
+            if not _check_existing_certficate(ca_path, "ca", "", "", False):
+                return False
             certificate.verify_directly_issued_by(
-                _load_certificate(Path("data/certs/ca/ca.crt"))
+                _load_certificate(ca_path / "ca.crt")
             )
         except (InvalidSignature, ValueError, TypeError):
             return False
 
     try:
-        ext = certificate.extensions.get_extension_for_class(x509.KeyUsage)
+        usage = certificate.extensions.get_extension_for_class(
+            x509.KeyUsage
+        ).value
         if is_ca:
-            if not ext.value.key_cert_sign:
+            if not usage.key_cert_sign:
                 return False
         else:
-            if not ext.value.digital_signature:
+            if (
+                not usage.digital_signature
+                or usage.key_cert_sign
+                or usage.crl_sign
+            ):
                 return False
     except Exception:
         return False
@@ -422,35 +442,45 @@ def _check_existing_certficate(
         NameOID.COMMON_NAME
     )
 
-    if (
-        expected_organization_name
-        and expected_common_name
-        and (
-            not organization_name
-            or not common_name
-            or organization_name[0].value != expected_organization_name
-            or common_name[0].value != expected_common_name
-        )
+    if expected_organization_name and (
+        not organization_name
+        or organization_name[0].value != expected_organization_name
     ):
         return False
+
+    if expected_common_name and (
+        not common_name or common_name[0].value != expected_common_name
+    ):
+        return False
+
+    if not is_ca:
+        try:
+            eku = certificate.extensions.get_extension_for_class(
+                x509.ExtendedKeyUsage
+            ).value
+        except x509.ExtensionNotFound:
+            return False
+
+        if DOCUMENT_SIGNING_OID not in eku:
+            return False
 
     future_date = datetime.now(timezone.utc) + timedelta(365)
     current_date = datetime.now(timezone.utc)
 
-    if is_ca and (
-        not (
-            certificate.not_valid_before_utc
-            <= future_date
-            <= certificate.not_valid_after_utc
-        )
-        or not (
-            certificate.not_valid_before_utc
-            <= current_date
-            <= certificate.not_valid_after_utc
+    if (
+        is_ca
+        and check_future_date
+        and (
+            not (
+                certificate.not_valid_before_utc
+                <= future_date
+                <= certificate.not_valid_after_utc
+            )
         )
     ):
         return False
-    if not is_ca and not (
+
+    if not (
         certificate.not_valid_before_utc
         <= current_date
         <= certificate.not_valid_after_utc
