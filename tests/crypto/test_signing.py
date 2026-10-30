@@ -1,9 +1,15 @@
 from pathlib import Path
 
+from asn1crypto import cms
+from cryptography.hazmat.primitives import hashes
 from pytest import fixture, raises
 
 from crypto.generate_certificate import generate_certificates
-from crypto.loading_certificate import get_latest_signing_certificate_info
+from crypto.loading_certificate import (
+    _find_latest_signing_certificate,
+    _load_certificate,
+    get_latest_signing_certificate_info,
+)
 from crypto.signing import get_report_signature
 
 
@@ -12,14 +18,20 @@ def isolated_directory(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 
 
-def test_signing():
-    generate_certificates("Test Organization", "Test CN")
-    info = get_latest_signing_certificate_info()
+def create_signed_report():
+    generate_certificates("Test Organization", "Test Signer")
 
     report = Path("report.pdf")
-    report.write_text("test document")
+    report.write_bytes(b"Test_document")
 
-    signature_path = get_report_signature(report, info)
+    info = get_latest_signing_certificate_info()
+    signature = get_report_signature(report, info)
+
+    return report, signature, info
+
+
+def test_signing():
+    report, signature_path, _ = create_signed_report()
 
     try:
         assert signature_path.is_file()
@@ -52,3 +64,27 @@ def test_signing_oserror():
     with raises(OSError):
         signature_path = get_report_signature(report, info)
         signature_path.unlink()
+
+
+def test_signature_contains_certificate_hash():
+    _, signature_path, _ = create_signed_report()
+
+    certificate = _load_certificate(_find_latest_signing_certificate())
+
+    container = cms.ContentInfo.load(signature_path.read_bytes())
+    signer = container["content"]["signer_infos"][0]
+
+    matches = []
+    for attr in signer["signed_attrs"]:
+        if attr["type"].native == "signing_certificate_v2":
+            matches.append(attr)
+
+    assert len(matches) == 1
+    assert len(matches[0]["values"]) == 1
+
+    cert_hash = matches[0]["values"][0]["certs"][0]
+
+    assert cert_hash["hash_algorithm"]["algorithm"].native == "sha256"
+    assert cert_hash["cert_hash"].native == certificate.fingerprint(
+        hashes.SHA256()
+    )
