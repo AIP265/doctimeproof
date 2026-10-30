@@ -31,8 +31,10 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
 
     :param organization_name: Имя организации, указывается в поле ``O`` у
         всех сертификатов
+    :type organization_name: str
     :param common_name: Имя подписанта, указывается в поле ``CN`` в
         сертификатах для подписей
+    :type common_name: str
 
     :raises TypeError: Выдается, если тип данных у входных параметров
         не строковый
@@ -84,14 +86,15 @@ def generate_certificates(organization_name: str, common_name: str) -> None:
 
 
 def _generate_ca_cert(organization_name: str) -> None:
-    """Создание CA сертификат
+    """Создание CA сертификатa
 
-    Сертификат, публичный и привытный ключи сохраняются в директорию
+    Сертификат, публичный и приватный ключи сохраняются в директорию
     ``data/certs/ca/``. Сертификат выпускается с алгоритмом ECDSA P-256 с
     хэш-функцией SHA-256. Время действия сертификата - 3650 дней.
     Требует заранее созданной директории ``data/certs/ca``.
 
     :param organization_name: Записывается в поле ``O`` в сертификате.
+    :type organization_name: str
 
     :raises OSError: Выдается, если невозможно создать файл или записать
         в него
@@ -182,14 +185,16 @@ def _generate_ca_cert(organization_name: str) -> None:
 def generate_signing_cert(organization_name: str, common_name: str) -> None:
     """Создание сертификата для подписей
 
-    Создает директорию в формата ``data/certs/sign_certs/certN``, где
+    Создает директорию в формате ``data/certs/sign_certs/certN``, где
     N это номер директории. Сертификат с алгоритмом ECDSA P-256 с
     хэш-функцией SHA-256. Подписывается CA сертификатом.
     Требует заранее созданной директории ``data/certs/sign_certs``
     Срок действия сертификата - 365 дней
 
     :param organization_name: Записывается в поле ``O`` в сертификате
+    :type organization_name: str
     :param common_name: Записывается в поле ``CN`` в сертификате
+    :type common_name: str
 
     :raises OSError: Выдается, если невозможно создать файл или
         записать в него
@@ -323,21 +328,30 @@ def _check_existing_certficate(
       - Для сертификатов подписантов проверяет, что они подписаны CA
       - Проверяет правильность полей ``O`` и ``CN``
       - Для CA сертификата проверяет, что он действителен на данный момент
-        и будет действителен через год
+        и будет действителен через год (второй пункт проверяется только
+        если в соответствующий аргумент передано ``True``)
       - Для сертификата подписанта проверяет, что он действителен на данный
         момент
 
     :param cert_path: Путь к директории с файлами сертификата
+    :type cert_path: Path
     :param cert_type: Тип сертификата: ``ca`` или ``signer``
+    :type cert_type: str
     :param expected_organization_name: Ожидаемое значение в поле ``O``
+    :type expected_organization_name: str
     :param expected_common_name: Ожидаемое значение в поле ``CN``
-
-    :returns: ``True``, если все проверки пройдены, иначе ``False``
+    :type expected_common_name: str
+    :param check_future_date: Проверять ли будет ли действителен
+        этот сертификат через 365 дней (для проверки CA
+        сертификатов), по умолчанию ``True``
+    :type check_future_date: bool, optional
 
     :raises ValueError: Выдает, если ``cert_type`` не равен ``ca`` или
         ``signer``
-    :raise TypeError: Выдает, если тип данных имен не строковый или
-        в сертификате некорректный формат публичного ключа
+    :raise TypeError: Выдает, если тип данных имен не строковый
+
+    :return: ``True``, если все проверки пройдены, иначе ``False``
+    :rtype: bool
     """
 
     if cert_type not in ("ca", "signer"):

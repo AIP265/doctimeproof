@@ -3,6 +3,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+from asn1crypto import tsp  # noqa: F401
 from asn1crypto import cms
 from cryptography import x509
 from cryptography.exceptions import InvalidSignature
@@ -24,12 +25,23 @@ def verify_signature(
 
     Проверяет, что подпись корректна, выдана действительно на эту справку
     и подписана сертификатом подписанта, который подписан CA проекта.
-    Срок действия сертификатов не проверяется.
+
+    У подписи должен быть 1 подписант. Поддерживается алгоритм ECDSA/SHA-256
+    и DER формат хранения подписи. Также обязательно проверяются поля
+    ``signing_time`` и ``signingCertificateV2``, также проверяется
+    был ли сертификат действующим в момент подписания
 
     :param report_path: Путь к файлу со справкой
     :type report_path: Path
     :param signature_path: Путь к файлу с PKCS#7
     :type signature_path: Path
+
+    :raises TypeError: Если какой-то из принятых аргументов неправильного
+        типа
+    :raises FileNotFoundError: Если файла с подписью или справкой нет, а
+        также при отсутствии CA сертификата
+    :raises OSError: Если возникает ошибка при чтении или работе с
+        файлами
 
     :return: Кортеж, первое значение - успешность или неуспешность
         верификации. Второе значение пояснение, все пояснения:
@@ -41,12 +53,9 @@ def verify_signature(
         - ``Сертификат был недействительным на момент подписи``
 
         Третье значение - Информация о сертификате подписанта, которым
-        создана подпись
-    :rtype: tuple[bool, str, CertificateInfo]
-
-    :raises TypeError: Если какой-то из принятых аргументов неправильного
-        типа
-    :raises FileNotFoundError: Если файла с подписью или справкой нет
+        создана подпись, если первое значение ``False``, то последнее -
+        ``None``
+    :rtype: tuple[bool, str, CertificateInfo | None]
     """
 
     INCORRECT_SIGNATURE = (False, "Некорректная подпись", None)

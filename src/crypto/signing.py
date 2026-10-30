@@ -26,16 +26,20 @@ def get_report_signature(
     расширения p7s.
 
     :param report_path: Путь к справке, которую нужно подписать
+    :type report_path: Path
     :param certificate_info: Информация о сертификате, которым
         необходимо подписать справку
+    :type certificate_info: CertificateInfo
 
-    :returns: Путь к файлу с подписью справки
+    :return: Путь к файлу с подписью справки
+    :rtype: Path
 
     :raises OSError: Выдает, если возникает ошибка при открытии или чтении
-        файла
-    :raises FileNotFoundError: Если директории с сертификами
+        файла, а также при ошибке в записи в файл
+    :raises FileNotFoundError: Если директории с сертификатами
             не существует, или там нет корректных сертификатов
     """
+
     signature = _generate_file_signature(report_path, certificate_info)
     signature_path = report_path.with_name(report_path.name + ".p7s")
     signature_path.write_bytes(signature)
@@ -52,12 +56,16 @@ def _generate_file_signature(
     данных в файле.
 
     :param file_path: Путь к файлу
+    :type file_path: Path
     :param certificate_info: Информация о требуемом сертификате
-
-    :returns: PKCS#7 подпись в формате DER
+    :type certificate_info: CertificateInfo
+    :return: PKCS#7 подпись в формате DER
+    :rtype: bytes
 
     :raises OSError: Выдает, если возникает ошибка при открытии или чтении
         файла
+    :raises FileNotFoundError: Если директории с сертификатами
+        не существует, или там нет корректных сертификатов
     """
     certificate_path = _find_signing_certificate_by_info(certificate_info)
 
@@ -85,16 +93,18 @@ def _find_signing_certificate_by_info(
 ) -> Path:
     """Нахождение сертификата для подписи по известным данным
 
-    Перебирает все сертификаты в ``certs/sign_certs/``, проверяет
-    их корректность и сравнивает fingerpring с fingerprint из
+    Перебирает все сертификаты в ``data/certs/sign_certs/``, проверяет
+    их корректность и сравнивает fingerprint с fingerprint из
     принимаемого аргумента
 
     :param certificate_info: Информация о сертификате
+    :type certificate_info: CertificateInfo
 
-    :returns: Путь к директории с сертификатом
+    :raises FileNotFoundError: Если директории с сертификатами
+        не существует, или там нет корректных сертификатов
 
-    :raises FileNotFoundError: Если директории с сертификами
-        не сузествует, или там нет корректных сертификатов
+    :return: Путь к директории с сертификатом
+    :rtype: Path
     """
 
     signing_certs_path = Path("data/certs/sign_certs/")
@@ -137,10 +147,10 @@ def _add_signing_certificate_v2(
 ) -> bytes:
     """Добавление Signing Certificate V2
 
-    Добавляет в подпись хэш сертификата, чтобы уменьшить
-    вероятность подделки подписи. Подпись обязательно должна
+    Добавляет в подпись подписанный атрибут с SHA-256 хэшом
+    сертификата и заново вычисляет подпись. Подпись обязательно должна
     быть подписана корректным подписантом и не иметь
-    аттрибута Signing Certificate V2. Функция это не проверяет.
+    атрибута Signing Certificate V2. Функция это не проверяет.
 
     :param signature: Подпись в DER формате
     :type signature: bytes
