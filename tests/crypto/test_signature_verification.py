@@ -15,20 +15,26 @@ def isolated_directory(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 
 
+def create_signed_report():
+    generate_certificates("Test Organization", "Test Signer")
+
+    report = Path("report.pdf")
+    report.write_bytes(b"Test_document")
+
+    info = get_latest_signing_certificate_info()
+    signature = get_report_signature(report, info)
+
+    return report, signature, info
+
+
 def test_normal_verification():
-    generate_certificates("Test Organisation", "Test CN")
-
-    file_path = Path("test.pdf")
-    file_path.write_bytes(b"123")
-
     other_file = Path("wrong_report.pdf")
     other_file.write_bytes(b"234")
 
     other_signature = Path("wrong_signature.p7s")
     other_signature.write_bytes(b"234")
 
-    cert_info = get_latest_signing_certificate_info()
-    signature_path = get_report_signature(file_path, cert_info)
+    file_path, signature_path, cert_info = create_signed_report()
 
     assert verify_signature(file_path, signature_path) == (
         True,
@@ -53,13 +59,7 @@ def test_normal_verification():
 
 
 def test_verification_raises():
-    generate_certificates("Test Organisation", "Test CN")
-
-    file_path = Path("test.pdf")
-    file_path.write_bytes(b"123")
-
-    cert_info = get_latest_signing_certificate_info()
-    signature_path = get_report_signature(file_path, cert_info)
+    file_path, signature_path, _ = create_signed_report()
 
     with raises(TypeError):
         verify_signature("123", signature_path)
@@ -77,13 +77,7 @@ def test_verification_raises():
 
 
 def test_wrong_ca_verification():
-    generate_certificates("Test Organisation", "Test CN")
-
-    file_path = Path("test.pdf")
-    file_path.write_bytes(b"123")
-
-    cert_info = get_latest_signing_certificate_info()
-    signature_path = get_report_signature(file_path, cert_info)
+    file_path, signature_path, _ = create_signed_report()
 
     ca_path = Path("data/certs/ca/ca.crt")
     ca_path.unlink()
@@ -98,13 +92,7 @@ def test_wrong_ca_verification():
 
 
 def test_wrong_hash_in_signature():
-    generate_certificates("Test Organisation", "Test CN")
-
-    file_path = Path("test.pdf")
-    file_path.write_bytes(b"123")
-
-    cert_info = get_latest_signing_certificate_info()
-    signature_path = get_report_signature(file_path, cert_info)
+    file_path, signature_path, _ = create_signed_report()
 
     wrong_file = Path("wrong.pdf")
     wrong_file.write_bytes(b"345")
@@ -130,4 +118,35 @@ def test_wrong_hash_in_signature():
         False,
         "Некорректная подпись",
         None,
+    )
+
+
+def test_changed_signature():
+    report_path, signature_path, _ = create_signed_report()
+
+    container = cms.ContentInfo.load(signature_path.read_bytes())
+    signer = container["content"]["signer_infos"][0]
+    original = signer["signature"].native
+
+    signer["signature"] = bytes([(original[0] + 3) % 256]) + original[1:]
+    signature_path.write_bytes(container.dump())
+
+    assert verify_signature(report_path, signature_path) == (
+        False,
+        "Некорректная подпись",
+        None,
+    )
+
+
+def test_old_signature_after_new_cert():
+    report_path, signature_path, old_info = create_signed_report()
+
+    generate_certificates("Test Organization", "Test CN")
+    new_info = get_latest_signing_certificate_info()
+
+    assert new_info["fingerprint"] != old_info["fingerprint"]
+    assert verify_signature(report_path, signature_path) == (
+        True,
+        "Верификация успешна",
+        old_info,
     )
