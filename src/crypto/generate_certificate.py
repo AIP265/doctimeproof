@@ -10,11 +10,9 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID, ObjectIdentifier
 
+from crypto.crypto_config import load_config, save_config
 from crypto.loading_certificate import _load_certificate, _load_private_key
 
-CA_COMMON_NAME = "Root CA"
-SIGNING_COMMON_NAME = "Signing certificate"
-ORGANIZATION_NAME = "ООО Тмыв денег"
 DOCUMENT_SIGNING_OID = ObjectIdentifier("1.3.6.1.5.5.7.3.36")
 
 
@@ -49,7 +47,6 @@ def generate_certificates(
         запись и исполнение для каталога существующего CA сертификата
     :raises OSError: Выдается, при ошибке при создании или открытии файла
     """
-    global CA_COMMON_NAME, SIGNING_COMMON_NAME, ORGANIZATION_NAME
 
     if not Path("data").exists() or not Path("data").is_dir():
         Path("data").mkdir()
@@ -65,9 +62,7 @@ def generate_certificates(
     ):
         raise TypeError("Expected string names")
 
-    ORGANIZATION_NAME = organization_name
-    CA_COMMON_NAME = ca_common_name
-    SIGNING_COMMON_NAME = signing_common_name
+    save_config(organization_name, ca_common_name, signing_common_name)
 
     subdirectories = [d.name for d in certs_path.iterdir() if d.is_dir()]
     if "ca" in subdirectories:
@@ -108,14 +103,17 @@ def _generate_ca_cert() -> None:
     :raises OSError: Выдается, если невозможно создать файл или записать
         в него
     """
+    config = load_config()
 
     private_key = ec.generate_private_key(ec.SECP256R1())
     public_key = private_key.public_key()
 
     name = x509.Name(
         [
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, ORGANIZATION_NAME),
-            x509.NameAttribute(NameOID.COMMON_NAME, CA_COMMON_NAME),
+            x509.NameAttribute(
+                NameOID.ORGANIZATION_NAME, config["organization_name"]
+            ),
+            x509.NameAttribute(NameOID.COMMON_NAME, config["ca_common_name"]),
         ]
     )
 
@@ -203,6 +201,8 @@ def generate_signing_cert() -> None:
         публичного ключа в сертификате
     """
 
+    config = load_config()
+
     sign_certs_path = Path("data/certs/sign_certs/")
     sign_subdirs = [d.name for d in sign_certs_path.iterdir() if d.is_dir()]
     number = -1
@@ -223,8 +223,12 @@ def generate_signing_cert() -> None:
 
     name = x509.Name(
         [
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, ORGANIZATION_NAME),
-            x509.NameAttribute(NameOID.COMMON_NAME, SIGNING_COMMON_NAME),
+            x509.NameAttribute(
+                NameOID.ORGANIZATION_NAME, config["organization_name"]
+            ),
+            x509.NameAttribute(
+                NameOID.COMMON_NAME, config["signing_common_name"]
+            ),
         ]
     )
 
@@ -344,6 +348,8 @@ def _check_existing_certficate(
     :rtype: bool
     """
 
+    config = load_config()
+
     if cert_type not in ("ca", "signer"):
         raise ValueError("cert_type must be 'ca' or 'signer'")
 
@@ -443,14 +449,14 @@ def _check_existing_certficate(
 
     if (
         not organization_name
-        or organization_name[0].value != ORGANIZATION_NAME
+        or organization_name[0].value != config["organization_name"]
     ):
         return False
 
     if is_ca:
-        expected_common_name = CA_COMMON_NAME
+        expected_common_name = config["ca_common_name"]
     else:
-        expected_common_name = SIGNING_COMMON_NAME
+        expected_common_name = config["signing_common_name"]
 
     if expected_common_name and (
         not common_name or common_name[0].value != expected_common_name
