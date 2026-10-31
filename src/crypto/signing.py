@@ -128,7 +128,7 @@ def _find_signing_certificate_by_info(
     certificate_path = signing_certs_path
     for d, number in subdirs:
         if (
-            _check_existing_certficate(d, "signer", "", "")
+            _check_existing_certficate(d, "signer")
             and _get_certificate_info(d / "signer.crt")["fingerprint"]
             == certificate_info["fingerprint"]
         ):
