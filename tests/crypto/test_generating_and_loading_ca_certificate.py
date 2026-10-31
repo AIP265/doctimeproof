@@ -4,10 +4,9 @@ from pathlib import Path
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from pytest import fixture, raises
+from pytest import raises
 
 from crypto.generate_certificate import (
-    CA_COMMON_NAME,
     _check_existing_certficate,
     _generate_ca_cert,
     _load_certificate,
@@ -16,12 +15,7 @@ from crypto.generate_certificate import (
 )
 
 
-@fixture(autouse=True)
-def isolated_directory(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-
-
-def create_test_ca(org_name: str):
+def create_test_ca():
     path = Path("data")
     path.mkdir(exist_ok=True)
     path = path / "certs"
@@ -30,24 +24,24 @@ def create_test_ca(org_name: str):
     if path.exists():
         shutil.rmtree(path)
     path.mkdir()
-    _generate_ca_cert(org_name)
+    _generate_ca_cert()
 
 
 def test_private_key_type():
 
-    create_test_ca("Test CA Organisation")
+    create_test_ca()
     private_key = _load_private_key(Path("data/certs/ca/ca.key"))
     assert isinstance(private_key, ec.EllipticCurvePrivateKey)
 
 
 def test_certificate_type():
-    create_test_ca("Test CA Organisation")
+    create_test_ca()
     certificate = _load_certificate(Path("data/certs/ca/ca.crt"))
     assert isinstance(certificate, x509.Certificate)
 
 
 def test_public_key_equal():
-    create_test_ca("Test CA Organisation")
+    create_test_ca()
     private_key = _load_private_key(Path("data/certs/ca/ca.key"))
     certificate = _load_certificate(Path("data/certs/ca/ca.crt"))
     assert (
@@ -57,15 +51,8 @@ def test_public_key_equal():
 
 
 def test_certificate_format():
-    create_test_ca("Test CA Organisation")
-    assert _check_existing_certficate(
-        Path("data/certs/ca"), "ca", "Test CA Organisation", CA_COMMON_NAME
-    )
-
-
-def test_organisation_name_type_error():
-    with raises(TypeError):
-        create_test_ca(321731)
+    create_test_ca()
+    assert _check_existing_certficate(Path("data/certs/ca"), "ca")
 
 
 def test_os_error():
@@ -73,11 +60,11 @@ def test_os_error():
         path = Path("data")
         if path.exists():
             shutil.rmtree(path)
-        _generate_ca_cert("Test CA Organisation")
+        _generate_ca_cert()
 
 
 def test_signer_authority_key_identifier():
-    generate_certificates("Test Organization", "Test Signer")
+    generate_certificates("Test Organization", "Test CA", "Test Signer")
 
     ca = _load_certificate(Path("data/certs/ca/ca.crt"))
     signer = _load_certificate(Path("data/certs/sign_certs/cert0/signer.crt"))
@@ -94,7 +81,7 @@ def test_signer_authority_key_identifier():
 
 
 def test_signer_keys_match():
-    generate_certificates("Test Organization", "Test Signer")
+    generate_certificates("Test Organization", "Test CA", "Test Signer")
 
     signer = _load_certificate(Path("data/certs/sign_certs/cert0/signer.crt"))
 
@@ -114,7 +101,7 @@ def test_signer_keys_match():
 
 
 def test_regenerates_corrupted_ca():
-    generate_certificates("Test Organization", "Old Signer")
+    generate_certificates("Test Organization", "Test CA", "Old Signer")
 
     old_ca_bytes = (Path("data/certs/ca/ca.crt")).read_bytes()
     old_signer_bytes = (
@@ -123,7 +110,7 @@ def test_regenerates_corrupted_ca():
 
     (Path("data/certs/ca/ca.crt")).write_bytes(b"corrupted certificate")
 
-    generate_certificates("Test Organization", "New Signer")
+    generate_certificates("Test Organization", "Test CA", "New Signer")
 
     assert (Path("data/certs/ca/ca.crt")).read_bytes() != old_ca_bytes
     assert (
@@ -139,6 +126,4 @@ def test_regenerates_corrupted_ca():
     assert _check_existing_certficate(
         Path("data/certs/sign_certs/cert0"),
         "signer",
-        "Test Organization",
-        "New Signer",
     )
