@@ -39,13 +39,18 @@ def register() -> flask.Responce:
     uploaded_file = request.files["file"]
     filename = secure_filename(uploaded_file.filename)
 
+    reveal_fullname_check = request.form.get("revealFullname") == "yes"
+
     with tempfile.NamedTemporaryFile(
         mode="w+b", suffix=os.path.splitext(filename)[1]
     ) as temp_file:
         uploaded_file.save(temp_file.name)
 
         result = _some_func(
-            f"{surname} {name} {patronymic}", date_of_birth, temp_file.name
+            f"{surname} {name} {patronymic}",
+            date_of_birth,
+            temp_file.name,
+            reveal_fullname_check,
         )
 
     if result["status"] == "success":
