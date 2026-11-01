@@ -10,9 +10,8 @@ from backend.api import api_bp
 from backend.checkers import register_filename_check
 
 
-# TODO Change rtype
 @api_bp.post("/register")
-def register() -> flask.Responce:
+def register() -> flask.Response:
     """Регистрация нового файла
 
     Выполняется попытка создании справки для нового файла. Для этого из
