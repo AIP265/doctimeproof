@@ -14,7 +14,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from crypto.loading_certificate import CertificateInfo
+from crypto.getting_cert_info import CertificateInfo
 
 from .temp_storage import _get_named_storage_file
 
@@ -56,9 +56,7 @@ esig_title = ParagraphStyle(
 )
 
 
-def create_certificate(
-    file_id: int, is_anonymous: bool = False
-) -> str:
+def create_certificate(file_id: int, is_anonymous: bool = False) -> str:
     """Создаёт новую справку, получает UUID для неё, сохраняет PDF и подпись.
 
     :param is_anonymous: True, если справка должна быть анонимной
@@ -160,7 +158,7 @@ def _return_esig_label(certificate_info: CertificateInfo) -> Table:
     iss_str = certificate_info["issue_date"].strftime("%d.%m.%Y")
     exp_str = certificate_info["expiration_date"].strftime("%d.%m.%Y")
     serial = certificate_info["serial_number"]
-    common_name = certificate_info["common_name"]
+    common_name = certificate_info["subject"]
     table = Table(
         [
             [Paragraph(esig_title_text, esig_title)],

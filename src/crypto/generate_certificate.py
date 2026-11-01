@@ -99,7 +99,7 @@ def generate_certificates(
     sign_certs_path = certs_path / "sign_certs"
     sign_certs_path.mkdir(exist_ok=True)
 
-    generate_signing_cert()
+    _generate_signing_cert()
 
 
 def _generate_ca_cert() -> None:
@@ -198,7 +198,7 @@ def _generate_ca_cert() -> None:
         f.write(public_key_data)
 
 
-def generate_signing_cert() -> None:
+def _generate_signing_cert() -> None:
     """Создание сертификата для подписей
 
     Создает директорию в формате ``data/certs/sign_certs/certN``, где
@@ -209,8 +209,6 @@ def generate_signing_cert() -> None:
 
     :raises OSError: Выдается, если невозможно создать файл или
         записать в него
-    :raises FileExistsError: Выдается, если директория certN c
-        этим N уже существует
     :raises TypeError: Выдается, если некорректный формат
         публичного ключа в сертификате
     :raises ConfigError: При ошибке чтения конфигурационного файла
