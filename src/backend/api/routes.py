@@ -8,6 +8,7 @@ from werkzeug.utils import secure_filename
 
 from backend.api import api_bp
 from backend.checkers import register_filename_check
+from docgen.creator import create_certificate
 
 
 @api_bp.post("/register")
@@ -16,11 +17,12 @@ def register() -> flask.Response:
 
     Выполняется попытка создании справки для нового файла. Для этого из
     запроса извлекаются: имя пользователя и его дата рождения - идентификаторы
-    данного пользователя и файл, который требуется подписать. В случае
-    возникновения ошибки на любом этапе процедуры подписи, возвращается ответ
-    с сообщением об этой ошибке. В случае успешного процесса подписи
-    возвращается её идентификатор и статус код о том, что всё было выполнено
-    успешно.
+    данного пользователя, файл, который требуется подписать, и флаг, желает ли
+    пользователь показывать эти данные всем обладателям такого же файла в
+    будущем. В случае возникновения ошибки на любом этапе процедуры подписи,
+    возвращается ответ с сообщением об этой ошибке. В случае успешного процесса
+    подписи возвращается её идентификатор и статус код о том, что всё было
+    выполнено успешно.
 
     :return: Объект в формате:
     {
@@ -55,25 +57,38 @@ def register() -> flask.Response:
             }
         )
 
+    # Working with file
     with tempfile.NamedTemporaryFile(
         mode="w+b", suffix=os.path.splitext(filename)[1]
     ) as temp_file:
         uploaded_file.save(temp_file.name)
 
-        result = _some_func(
-            f"{surname} {name} {patronymic}",
+        result = _calculate_hash_and_search_in_bd(
+            f"{surname} {name} {patronymic}".strip(),
             date_of_birth,
             temp_file.name,
-            reveal_fullname_check,
         )
 
-    if result["status"] == "success":
-        return jsonify(result)
+    if result["status"] != "ok":
+        return jsonify(
+            {
+                "status": "failed",
+                "message": result["message"],
+                "certificate_id": None,
+            }
+        )
 
-    return jsonify(result)
+    # Certificate generating
+    uuid = create_certificate(result["id"], not reveal_fullname_check)
+
+    return jsonify(
+        {"status": "success", "message": "", "certificate_id": uuid}
+    )
 
 
-def _some_func(name: str, date_of_birth: str, path_to_file: str) -> dict: ...
+def _calculate_hash_and_search_in_bd(
+    fullname: str, date_of_birth: str, path_to_file: str
+) -> dict: ...
 
 
 @api_bp.get("/certificate/<uuid>/pdf")
