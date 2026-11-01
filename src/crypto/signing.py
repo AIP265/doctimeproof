@@ -8,12 +8,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import pkcs7
 
 from crypto.generate_certificate import _check_existing_certficate
-from crypto.loading_certificate import (
-    CertificateInfo,
-    _get_certificate_info,
-    _load_certificate,
-    _load_private_key,
-)
+from crypto.getting_cert_info import CertificateInfo, _get_certificate_info
+from crypto.loading_certificate import _load_certificate, _load_private_key
 
 
 def get_report_signature(

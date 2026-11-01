@@ -10,11 +10,8 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from crypto.loading_certificate import (
-    CertificateInfo,
-    _get_certificate_info,
-    _load_certificate,
-)
+from crypto.getting_cert_info import CertificateInfo, _get_certificate_info
+from crypto.loading_certificate import _load_certificate
 from db.hashing import calculate_hash
 
 
