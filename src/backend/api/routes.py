@@ -40,7 +40,7 @@ def register() -> flask.Responce:
     filename = secure_filename(uploaded_file.filename)
 
     with tempfile.NamedTemporaryFile(
-        mode="w+r", suffix=os.path.splitext(filename)[1]
+        mode="w+b", suffix=os.path.splitext(filename)[1]
     ) as temp_file:
         uploaded_file.save(temp_file.name)
 
