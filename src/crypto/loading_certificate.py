@@ -18,8 +18,11 @@ class CertificateInfo(TypedDict):
     :vartype serial_number: int
     :ivar fingerprint: Fingerprint сертификата в SHA-256 в hex формате
     :vartype fingerprint: str
-    :ivar common_name: Значение поля ``CN`` в сертификате
-    :vartype common_name: str
+    :ivar subject: Значение поля ``CN`` в сертификате
+    :vartype subject: str
+    :ivar issuer: Значение поля ``CN`` в сертификате, которым подписан
+        данный сертификат
+    :vartype issuer: str
     :ivar organization_name: Значение поля ``O`` в сертификате
     :vartype organization_name: str
     :ivar issue_date: Дата начала действия сертификата UTC
@@ -30,7 +33,8 @@ class CertificateInfo(TypedDict):
 
     serial_number: int
     fingerprint: str
-    common_name: str
+    subject: str
+    issuer: str
     organization_name: str
     issue_date: datetime
     expiration_date: datetime
@@ -53,6 +57,7 @@ def get_latest_signing_certificate_info() -> CertificateInfo:
     :raises ValueError: Если формат сертификата после открытия некорректный
         или тип данных у полей ``O`` или ``CN`` некорректный
     :raises OSError: Если возникла ошибка при открытии или чтении файла
+    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
 
     certificate_path = _find_latest_signing_certificate()
@@ -120,6 +125,7 @@ def _find_latest_signing_certificate() -> Path:
 
     :raises FileNotFoundError: Если директории с сертификатами нет,
         или она пустая, или все сертификаты в ней некорректные
+    :raises ConfigError: При ошибке чтения конфигурационного файла
 
     """
     from crypto.generate_certificate import _check_existing_certficate
@@ -145,7 +151,7 @@ def _find_latest_signing_certificate() -> Path:
 
     certificate_path = signing_certs_path
     for d, number in subdirs:
-        if _check_existing_certficate(d, "signer", "", ""):
+        if _check_existing_certficate(d, "signer"):
             certificate_path = d
             break
     else:
@@ -197,10 +203,19 @@ def _get_certificate_info(certificate_path: Path) -> CertificateInfo:
     else:
         organization_name = ""
 
+    issuer_cn = certificate.issuer.get_attributes_for_oid(NameOID.COMMON_NAME)
+    if issuer_cn:
+        issuer_common_name = issuer_cn[0].value
+        if not isinstance(issuer_common_name, str):
+            raise ValueError("Incorrect Common Name type")
+    else:
+        issuer_common_name = ""
+
     return {
         "serial_number": serial_number,
         "fingerprint": fingerprint,
-        "common_name": common_name,
+        "subject": common_name,
+        "issuer": issuer_common_name,
         "issue_date": issue_date,
         "expiration_date": expiration_date,
         "organization_name": organization_name,

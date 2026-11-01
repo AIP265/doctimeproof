@@ -37,7 +37,8 @@ def get_report_signature(
     :raises OSError: Выдает, если возникает ошибка при открытии или чтении
         файла, а также при ошибке в записи в файл
     :raises FileNotFoundError: Если директории с сертификатами
-            не существует, или там нет корректных сертификатов
+        не существует, или там нет корректных сертификатов
+    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
 
     signature = _generate_file_signature(report_path, certificate_info)
@@ -66,6 +67,7 @@ def _generate_file_signature(
         файла
     :raises FileNotFoundError: Если директории с сертификатами
         не существует, или там нет корректных сертификатов
+    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
     certificate_path = _find_signing_certificate_by_info(certificate_info)
 
@@ -102,6 +104,7 @@ def _find_signing_certificate_by_info(
 
     :raises FileNotFoundError: Если директории с сертификатами
         не существует, или там нет корректных сертификатов
+    :raises ConfigError: При ошибке чтения конфигурационного файла
 
     :return: Путь к директории с сертификатом
     :rtype: Path
@@ -128,7 +131,7 @@ def _find_signing_certificate_by_info(
     certificate_path = signing_certs_path
     for d, number in subdirs:
         if (
-            _check_existing_certficate(d, "signer", "", "")
+            _check_existing_certficate(d, "signer")
             and _get_certificate_info(d / "signer.crt")["fingerprint"]
             == certificate_info["fingerprint"]
         ):

@@ -2,7 +2,7 @@ from pathlib import Path
 
 from asn1crypto import cms
 from cryptography.hazmat.primitives import hashes
-from pytest import fixture, raises
+from pytest import raises
 
 from crypto.generate_certificate import generate_certificates
 from crypto.loading_certificate import (
@@ -13,13 +13,8 @@ from crypto.loading_certificate import (
 from crypto.signing import get_report_signature
 
 
-@fixture(autouse=True)
-def isolated_directory(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-
-
 def create_signed_report():
-    generate_certificates("Test Organization", "Test Signer")
+    generate_certificates("Test Organization", "Test CA", "Test Signer")
 
     report = Path("report.pdf")
     report.write_bytes(b"Test_document")
@@ -43,7 +38,7 @@ def test_signing():
 
 
 def test_signing_filenotfounderror():
-    generate_certificates("Test Organization", "Test CN")
+    generate_certificates("Test Organization", "Test CA", "Test CN")
     info = get_latest_signing_certificate_info()
     info["fingerprint"] = "0" * 64
 
@@ -56,7 +51,7 @@ def test_signing_filenotfounderror():
 
 
 def test_signing_oserror():
-    generate_certificates("Test Organization", "Test CN")
+    generate_certificates("Test Organization", "Test CA", "Test CN")
     info = get_latest_signing_certificate_info()
 
     report = Path("report.pdf")

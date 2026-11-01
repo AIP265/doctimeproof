@@ -1,0 +1,5 @@
+{
+    "organization_name": "Название организации",
+    "ca_common_name": "Root CA",
+    "signing_common_name": "Signing certificate"
+}

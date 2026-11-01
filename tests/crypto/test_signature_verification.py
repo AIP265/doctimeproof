@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from asn1crypto import cms
-from pytest import fixture, raises
+from pytest import raises
 
 from crypto.generate_certificate import generate_certificates
 from crypto.loading_certificate import get_latest_signing_certificate_info
@@ -10,13 +10,8 @@ from crypto.verification import verify_signature
 from db.hashing import calculate_hash
 
 
-@fixture(autouse=True)
-def isolated_directory(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-
-
 def create_signed_report():
-    generate_certificates("Test Organization", "Test Signer")
+    generate_certificates("Test Organization", "Test CA", "Test Signer")
 
     report = Path("report.pdf")
     report.write_bytes(b"Test_document")
@@ -82,7 +77,7 @@ def test_wrong_ca_verification():
     ca_path = Path("data/certs/ca/ca.crt")
     ca_path.unlink()
 
-    generate_certificates("Test Organisation", "Test CN")
+    generate_certificates("Test Organisation", "Test CA", "Test CN")
 
     assert verify_signature(file_path, signature_path) == (
         False,
@@ -141,7 +136,7 @@ def test_changed_signature():
 def test_old_signature_after_new_cert():
     report_path, signature_path, old_info = create_signed_report()
 
-    generate_certificates("Test Organization", "Test CN")
+    generate_certificates("Test Organization", "Test CA", "Test CN")
     new_info = get_latest_signing_certificate_info()
 
     assert new_info["fingerprint"] != old_info["fingerprint"]
@@ -149,4 +144,76 @@ def test_old_signature_after_new_cert():
         True,
         "Верификация успешна",
         old_info,
+    )
+
+
+def test_rejects_wrong_certificate_hash():
+    report_path, signature_path, _ = create_signed_report()
+
+    container = cms.ContentInfo.load(signature_path.read_bytes())
+    signer = container["content"]["signer_infos"][0]
+
+    for attr in signer["signed_attrs"]:
+        if attr["type"].native == "signing_certificate_v2":
+            cert_id = attr["values"][0]["certs"][0]
+            original = cert_id["cert_hash"].native
+
+            cert_id["cert_hash"] = (
+                bytes([(original[0] + 3) % 256]) + original[1:]
+            )
+            break
+
+    signature_path.write_bytes(container.dump())
+
+    valid, message, info = verify_signature(report_path, signature_path)
+
+    assert valid is False
+    assert message == "Подпись выдана некорректным сертификатом"
+    assert info is None
+
+
+def test_rejects_missing_certificate_attribute():
+    report_path, signature_path, _ = create_signed_report()
+
+    container = cms.ContentInfo.load(signature_path.read_bytes())
+    signer = container["content"]["signer_infos"][0]
+
+    signer["signed_attrs"] = cms.CMSAttributes(
+        [
+            attr
+            for attr in signer["signed_attrs"]
+            if attr["type"].native != "signing_certificate_v2"
+        ]
+    )
+
+    signature_path.write_bytes(container.dump())
+
+    assert verify_signature(report_path, signature_path) == (
+        False,
+        "Некорректная подпись",
+        None,
+    )
+
+
+def test_rejects_duplicate_certificate_attribute():
+    report_path, signature_path, _ = create_signed_report()
+
+    container = cms.ContentInfo.load(signature_path.read_bytes())
+    signer = container["content"]["signer_infos"][0]
+    attrs = signer["signed_attrs"]
+
+    for attr in attrs:
+        if attr["type"].native == "signing_certificate_v2":
+            duplicate = cms.CMSAttribute.load(attr.dump())
+            break
+    else:
+        raise AssertionError("signingCertificateV2 отсутствует")
+
+    attrs.append(duplicate)
+    signature_path.write_bytes(container.dump())
+
+    assert verify_signature(report_path, signature_path) == (
+        False,
+        "Некорректная подпись",
+        None,
     )
