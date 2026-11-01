@@ -7,8 +7,10 @@ from flask import jsonify, request, send_file
 from werkzeug.utils import secure_filename
 
 from backend.api import api_bp
+from backend.checkers import register_filename_check
 
 
+# TODO Change rtype
 @api_bp.post("/register")
 def register() -> flask.Responce:
     """Регистрация нового файла
@@ -30,6 +32,7 @@ def register() -> flask.Responce:
     :rtype: flask.Responce
     """
 
+    # Get all fields from frontend form
     name = request.form.get("name")
     surname = request.form.get("surname")
     patronymic = request.form.get("patronymic")
@@ -40,6 +43,18 @@ def register() -> flask.Responce:
     filename = secure_filename(uploaded_file.filename)
 
     reveal_fullname_check = request.form.get("revealFullname") == "yes"
+
+    # Uploading file check
+    filename_status = register_filename_check(filename)
+
+    if filename_status["status"] != "ok":
+        return jsonify(
+            {
+                "status": "failed",
+                "message": filename_status["message"],
+                "certificate_id": None,
+            }
+        )
 
     with tempfile.NamedTemporaryFile(
         mode="w+b", suffix=os.path.splitext(filename)[1]
