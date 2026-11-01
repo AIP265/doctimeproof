@@ -93,7 +93,7 @@ def _calculate_hash_and_search_in_bd(
 
 @api_bp.get("/certificate/<uuid>/pdf")
 def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
-    """Выдача pdf-файла справкой
+    """Выдача pdf-файла справки
 
     Выдаётся pdf-файл справки c соответствующим uuid.
 
