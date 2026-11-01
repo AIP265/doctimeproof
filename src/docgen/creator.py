@@ -58,16 +58,15 @@ esig_title = ParagraphStyle(
 
 def create_certificate(
     file_id: int, is_anonymous: bool = False
-) -> tuple[str, str]:
-    """Создаёт новую справку, получает UUID для неё, формирует и возвращает
-    пути до PDF-файла справки и подписи к ней
+) -> str:
+    """Создаёт новую справку, получает UUID для неё, сохраняет PDF и подпись.
 
     :param is_anonymous: True, если справка должна быть анонимной
     :type is_anonymous: bool
     :param file_id: ID записи о файле в БД
     :type file_id: int
-    :return: Путь до PDF и путь до справки
-    :rtype: tuple[str,str]
+    :return: UUID справки
+    :rtype: str
     """
     ...
 
