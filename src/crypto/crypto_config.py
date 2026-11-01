@@ -5,6 +5,12 @@ from typing import TypedDict
 CONFIG_PATH = Path(__file__).with_name("crypto_config.json")
 
 
+class ConfigError(OSError):
+    """Ошибка чтения или проверки конфигурации криптомодуля."""
+
+    pass
+
+
 class ConfigDict(TypedDict):
     """Тип данных для информации из
     конфигурационного файла

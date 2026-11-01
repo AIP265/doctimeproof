@@ -57,6 +57,7 @@ def get_latest_signing_certificate_info() -> CertificateInfo:
     :raises ValueError: Если формат сертификата после открытия некорректный
         или тип данных у полей ``O`` или ``CN`` некорректный
     :raises OSError: Если возникла ошибка при открытии или чтении файла
+    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
 
     certificate_path = _find_latest_signing_certificate()
@@ -124,6 +125,7 @@ def _find_latest_signing_certificate() -> Path:
 
     :raises FileNotFoundError: Если директории с сертификатами нет,
         или она пустая, или все сертификаты в ней некорректные
+    :raises ConfigError: При ошибке чтения конфигурационного файла
 
     """
     from crypto.generate_certificate import _check_existing_certficate

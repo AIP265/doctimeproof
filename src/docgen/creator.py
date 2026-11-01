@@ -161,7 +161,7 @@ def _return_esig_label(certificate_info: CertificateInfo) -> Table:
     iss_str = certificate_info["issue_date"].strftime("%d.%m.%Y")
     exp_str = certificate_info["expiration_date"].strftime("%d.%m.%Y")
     serial = certificate_info["serial_number"]
-    common_name = certificate_info["subject"]
+    common_name = certificate_info["common_name"]
     table = Table(
         [
             [Paragraph(esig_title_text, esig_title)],
