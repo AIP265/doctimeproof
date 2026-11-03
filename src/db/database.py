@@ -135,7 +135,6 @@ def add_and_check_in_db(
     reveal_fullname: bool,
 ) -> dict:
     hash = calculate_hash(path_to_file)
-    init_db()
     connection = sqlite3.connect("database.sqlite3")
     cursor = connection.cursor()
     if cursor.execute(
