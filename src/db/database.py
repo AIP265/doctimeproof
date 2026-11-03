@@ -1,6 +1,9 @@
 import sqlite3
 import time
+from pathlib import Path
 from typing import TypedDict
+
+from .hashing import calculate_hash
 
 
 class FileRecord(TypedDict):
@@ -123,3 +126,36 @@ def add_file(
         return file_id
     finally:
         connection.close()
+
+
+def add_and_check_in_db(
+    full_name: str,
+    date_of_birth: str,
+    path_to_file: Path,
+    reveal_fullname: bool,
+) -> dict:
+    hash = calculate_hash(path_to_file)
+    init_db()
+    connection = sqlite3.connect("database.sqlite3")
+    cursor = connection.cursor()
+    if cursor.execute(
+        "SELECT sha256 FROM files WHERE sha256 = ?", (hash,)
+    ).fetchone():
+        raw = cursor.execute(
+            "SELECT id FROM files WHERE sha256 = ?", (hash,)
+        ).fetchone()
+        connection.close()
+        return {
+            "status": "failed",
+            "message": "Файл уже существует",
+            "id": raw[0],
+        }
+    else:
+        file_id = add_file(
+            hash,
+            full_name,
+            date_of_birth,
+            reveal_fullname,
+        )
+        connection.close()
+        return {"status": "ok", "message": "Файл был добавлен", "id": file_id}
