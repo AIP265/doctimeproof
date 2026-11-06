@@ -88,11 +88,6 @@ def register() -> flask.Response:
     )
 
 
-def _calculate_hash_and_search_in_bd(
-    fullname: str, date_of_birth: str, path_to_file: str
-) -> dict: ...
-
-
 @api_bp.get("/certificate/<uuid>/pdf")
 def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
     """Выдача pdf-файла справки
