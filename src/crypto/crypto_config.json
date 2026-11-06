@@ -1,5 +1,5 @@
 {
-    "organization_name": "Название организации",
-    "ca_common_name": "Root CA",
-    "signing_common_name": "Signing certificate"
+    "organization_name": "ООО ТМЫВ",
+    "ca_common_name": "ООО ТМЫВ CA",
+    "signing_common_name": "ООО ТМЫВ - Cert"
 }

@@ -1,5 +1,6 @@
 from datetime import datetime
-from uuid import UUID
+from pathlib import Path
+from uuid import UUID, uuid4
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
@@ -14,7 +15,12 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from crypto.getting_cert_info import CertificateInfo
+from crypto.getting_cert_info import (
+    CertificateInfo,
+    get_latest_signing_certificate_info,
+)
+from crypto.signing import get_report_signature
+from db.database import get_file_by_id
 
 from .temp_storage import _get_named_storage_file
 
@@ -27,6 +33,7 @@ base = ParagraphStyle(
 )
 
 center = ParagraphStyle("center", parent=base, alignment=TA_CENTER)
+right = ParagraphStyle("right", parent=base, alignment=TA_RIGHT)
 
 title = ParagraphStyle(
     "title",
@@ -65,8 +72,26 @@ def create_certificate(file_id: int, is_anonymous: bool = False) -> str:
     :type file_id: int
     :return: UUID справки
     :rtype: str
+    :raises KeyError: Если запись о файле не найдена в БД по ID
     """
-    ...
+    file = get_file_by_id(file_id)
+    if file is None:
+        raise KeyError("Запись о файле с указанным ID в БД не найдена.")
+    cert_uuid = uuid4()  # TODO: заменить на добавление в БД записи о справке
+    reveal_name = not is_anonymous or file["reveal_fullname"] == 1
+    register_timestamp = datetime.fromtimestamp(file["registered_at"])
+    date_of_birth = datetime.strptime(file["date_of_birth"], "%Y-%m-%d")
+    esig_cert_info = get_latest_signing_certificate_info()
+    cert_path = _generate_certificate(
+        str(cert_uuid),
+        file["sha256"],
+        register_timestamp,
+        file["full_name"] if reveal_name else None,
+        date_of_birth if reveal_name else None,
+        esig_cert_info,
+    )
+    get_report_signature(cert_path, esig_cert_info)
+    return cert_uuid
 
 
 def _generate_certificate(
@@ -76,7 +101,7 @@ def _generate_certificate(
     full_name: str | None = None,
     date_of_birth: datetime | None = None,
     certificate_info: CertificateInfo | None = None,
-) -> str:
+) -> Path:
     """Генерирует PDF справки о регистрации файла
 
     :param uuid: UUID справки
@@ -90,11 +115,11 @@ def _generate_certificate(
     :param date_of_birth: Дата рождения автора файла (None для анонимной)
     :type date_of_birth: datetime | None, optional
     :return: Путь до созданного PDF-файла
-    :rtype: str
+    :rtype: Path
     """
     filepath = _get_named_storage_file(str(uuid) + ".pdf")
     doc = SimpleDocTemplate(
-        filepath,
+        str(filepath),
         pagesize=A4,
         leftMargin=30 * mm,
         rightMargin=15 * mm,
@@ -118,6 +143,8 @@ def _generate_certificate(
             spaceBefore=10,
         ),
         Paragraph("СПРАВКА<br/>о регистрации файла", title),
+        Paragraph(now.strftime("%d.%m.%Y"), right),
+        Paragraph(f"UUID: {uuid}", right),
         Paragraph(
             "Выдана в том, что по состоянию на "
             + f"<b>{now.strftime('%H:%M (%Z) %d.%m.%Y')}</b>"
@@ -134,7 +161,7 @@ def _generate_certificate(
             Paragraph(
                 "Автор, указанный при загрузке"
                 + f" файла: <b>{full_name}</b>"
-                + f"(дата рождения: <b>{dob_str}</b>).",
+                + f" (дата рождения: <b>{dob_str}</b>).",
                 base,
             )
         )

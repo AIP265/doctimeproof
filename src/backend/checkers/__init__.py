@@ -26,9 +26,8 @@ def register_filename_check(filename: str) -> dict:
     if not (suffixes[0] in supported_formats):
         return {
             "status": "failed",
-            "message": f"File must have one of this extensions: {
-                supported_formats
-            }",
+            "message": "File must have one of this extensions: "
+            + str(supported_formats),
         }
 
     return {"status": "ok", "message": ""}
