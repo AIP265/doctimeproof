@@ -227,3 +227,5 @@ data/
 .vscode/
 
 local/
+
+config.toml
