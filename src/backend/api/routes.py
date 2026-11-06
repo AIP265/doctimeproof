@@ -8,6 +8,7 @@ from werkzeug.utils import secure_filename
 
 from backend.api import api_bp
 from backend.checkers import register_filename_check
+from db.database import add_and_check_in_db
 from docgen.creator import create_certificate
 
 
@@ -63,10 +64,11 @@ def register() -> flask.Response:
     ) as temp_file:
         uploaded_file.save(temp_file.name)
 
-        result = _calculate_hash_and_search_in_bd(
+        result = add_and_check_in_db(
             f"{surname} {name} {patronymic}".strip(),
             date_of_birth,
-            temp_file.name,
+            Path(temp_file.name),
+            reveal_fullname=reveal_fullname_check,
         )
 
     if result["status"] != "ok":
@@ -84,11 +86,6 @@ def register() -> flask.Response:
     return jsonify(
         {"status": "success", "message": "", "certificate_id": uuid}
     )
-
-
-def _calculate_hash_and_search_in_bd(
-    fullname: str, date_of_birth: str, path_to_file: str
-) -> dict: ...
 
 
 @api_bp.get("/certificate/<uuid>/pdf")
