@@ -16,7 +16,8 @@ class FileRecord(TypedDict):
 
 
 def init_db():
-    connection = sqlite3.connect("database.sqlite3")
+    Path("data").mkdir(exist_ok=True)
+    connection = sqlite3.connect("data/database.sqlite3")
     try:
         connection.execute(
             """
@@ -36,7 +37,7 @@ def init_db():
 
 
 def find_file_by_hash(file_hash: bytes) -> FileRecord | None:
-    connection = sqlite3.connect("database.sqlite3")
+    connection = sqlite3.connect("data/database.sqlite3")
     try:
         cursor = connection.cursor()
         cursor.execute(
@@ -64,7 +65,7 @@ def find_file_by_hash(file_hash: bytes) -> FileRecord | None:
 
 
 def get_file_by_id(file_id: int) -> FileRecord | None:
-    connection = sqlite3.connect("database.sqlite3")
+    connection = sqlite3.connect("data/database.sqlite3")
     try:
         cursor = connection.cursor()
         cursor.execute(
@@ -99,7 +100,7 @@ def add_file(
     date_of_birth: str,
     reveal_fullname: bool,
 ) -> int:
-    connection = sqlite3.connect("database.sqlite3")
+    connection = sqlite3.connect("data/database.sqlite3")
     try:
         cursor = connection.cursor()
         cursor.execute(
@@ -135,7 +136,7 @@ def add_and_check_in_db(
     reveal_fullname: bool,
 ) -> dict:
     hash = calculate_hash(path_to_file)
-    connection = sqlite3.connect("database.sqlite3")
+    connection = sqlite3.connect("data/database.sqlite3")
     cursor = connection.cursor()
     if cursor.execute(
         "SELECT sha256 FROM files WHERE sha256 = ?", (hash,)
