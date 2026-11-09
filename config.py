@@ -1,5 +1,6 @@
 import sys
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
 
 import tomli_w
@@ -41,6 +42,13 @@ class CertificateConfig(BaseModel):
     signing_common_name: str = Field(
         description="Имя (CN) конечного сертификата подписи"
     )
+
+
+@dataclass
+class CertificateFullConfig:
+    ca_common_name: str
+    signing_common_name: str
+    organization_name: str
 
 
 class Config(BaseModel):
@@ -137,7 +145,6 @@ def _interactive_config() -> Config:
     )
 
 
-# TODO:добавить понятные сообщения об ошибках
 def _load_config() -> Config:
     try:
         config = _read_config()
@@ -157,6 +164,21 @@ def _load_config() -> Config:
         config = _interactive_config()
         _write_config(config)
     return config
+
+
+def get_full_certificate_config() -> CertificateFullConfig:
+    """Возвращает полную конфигурацию для генерации
+    сертификатов ЭП (название организации, CN CA, CN конечного)
+
+    :return: Полная конфигурация для сертификатов ЭП
+    :rtype: CertificateFullConfig
+    """
+    global config
+    return CertificateFullConfig(
+        organization_name=config.general.organization_name,
+        ca_common_name=config.certificate.ca_common_name,
+        signing_common_name=config.certificate.signing_common_name,
+    )
 
 
 config = _load_config()
