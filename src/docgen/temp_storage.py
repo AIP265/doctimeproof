@@ -23,4 +23,5 @@ def get_base_storage_dir() -> Path:
     :return: Адрес хранилища
     :rtype: Path
     """
+    os.makedirs(BASE_STORAGE_DIR, exist_ok=True)
     return BASE_STORAGE_DIR
