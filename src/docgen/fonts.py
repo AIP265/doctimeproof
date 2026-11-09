@@ -1,11 +1,10 @@
-from pathlib import Path
-
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-FONT_DIR = Path(__file__).resolve().parent / "fonts"
-PDF_REGULAR_FONT = FONT_DIR / "DejaVuSans.ttf"
-PDF_BOLD_FONT = FONT_DIR / "DejaVuSans-Bold.ttf"
+from config import config
+
+PDF_REGULAR_FONT = config.fonts.base_dir / config.fonts.regular_font
+PDF_BOLD_FONT = config.fonts.base_dir / config.fonts.bold_font
 
 
 def _register_fonts() -> None:
