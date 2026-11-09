@@ -7,6 +7,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import pkcs7
 
+from config import config
 from crypto.generate_certificate import _check_existing_certficate
 from crypto.getting_cert_info import CertificateInfo, _get_certificate_info
 from crypto.loading_certificate import _load_certificate, _load_private_key
@@ -34,7 +35,6 @@ def get_report_signature(
         файла, а также при ошибке в записи в файл
     :raises FileNotFoundError: Если директории с сертификатами
         не существует, или там нет корректных сертификатов
-    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
 
     signature = _generate_file_signature(report_path, certificate_info)
@@ -63,7 +63,6 @@ def _generate_file_signature(
         файла
     :raises FileNotFoundError: Если директории с сертификатами
         не существует, или там нет корректных сертификатов
-    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
     certificate_path = _find_signing_certificate_by_info(certificate_info)
 
@@ -91,7 +90,7 @@ def _find_signing_certificate_by_info(
 ) -> Path:
     """Нахождение сертификата для подписи по известным данным
 
-    Перебирает все сертификаты в ``data/certs/sign_certs/``, проверяет
+    Перебирает все сертификаты в ``certs/sign_certs/``, проверяет
     их корректность и сравнивает fingerprint с fingerprint из
     принимаемого аргумента
 
@@ -100,13 +99,12 @@ def _find_signing_certificate_by_info(
 
     :raises FileNotFoundError: Если директории с сертификатами
         не существует, или там нет корректных сертификатов
-    :raises ConfigError: При ошибке чтения конфигурационного файла
 
     :return: Путь к директории с сертификатом
     :rtype: Path
     """
 
-    signing_certs_path = Path("data/certs/sign_certs/")
+    signing_certs_path = config.general.data_folder / Path("certs/sign_certs/")
     if not signing_certs_path.exists() or not signing_certs_path.is_dir():
         raise FileNotFoundError(
             "Signing certificate directorty doesn't exists"
