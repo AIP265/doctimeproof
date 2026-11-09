@@ -8,7 +8,7 @@ from werkzeug.utils import secure_filename
 
 from backend.api import api_bp
 from backend.checkers import register_filename_check
-from db.database import add_and_check_in_db
+from db.database import add_and_check_in_db, get_file_by_id
 from docgen.creator import create_certificate
 
 
@@ -179,3 +179,12 @@ def verify_files_with_upload() -> flask.Response:
 
 
 def _verify_function(pdf_file: Path, sign_file: Path) -> dict: ...
+
+
+@api_bp.get("/certificate/<uuid>")
+def find_certificate(uuid: str) -> flask.Response:
+    return jsonify(_find_request_to_db_handler(uuid))
+
+
+def _find_request_to_db_handler(uuid: str) -> dict:
+    return get_file_by_id(int(uuid))
