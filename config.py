@@ -173,7 +173,6 @@ def get_full_certificate_config() -> CertificateFullConfig:
     :return: Полная конфигурация для сертификатов ЭП
     :rtype: CertificateFullConfig
     """
-    global config
     return CertificateFullConfig(
         organization_name=config.general.organization_name,
         ca_common_name=config.certificate.ca_common_name,
