@@ -187,7 +187,19 @@ def find_certificate(uuid: str) -> flask.Response:
 
 
 def _find_request_to_db_handler(uuid: str) -> dict:
-    return _get_certificate_by_uuid(uuid)
+    responce = _get_certificate_by_uuid(uuid)
+
+    if responce["status"] == "ok":
+        return {
+            "status": "success",
+            "result": {
+                "timestamp": responce["timestamp"],
+                "uuid": uuid,
+                "file": responce["file"],
+            },
+        }
+    else:
+        return {"status": "failed", "message": responce["error"]}
 
 
 def _get_certificate_by_uuid(uuid: str) -> dict: ...
