@@ -3,3 +3,4 @@ cryptography==50.0.2
 pycparser==3.12
 reportlab==5.1.0
 tomli-w==1.2.0
+pydantic==2.14.2
