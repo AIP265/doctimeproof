@@ -1,58 +1,64 @@
 import sys
 import tomllib
-from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import tomli_w
+from pydantic import BaseModel, Field
 
 CONFIG_PATH = Path(__file__).parent / "config.toml"
 
 
-@dataclass
-class GeneralConfig:
-    organization_name: str
-    data_folder: str = "data/"
+class GeneralConfig(BaseModel):
+    organization_name: str = Field(description="Название организации")
+    data_folder: Path = Field(
+        default=Path("data/"),
+        description="Папка для сохранения данных (относительно корня проекта)",
+    )
 
 
-@dataclass
-class FontsConfig:
-    base_dir: str = "fonts/"
-    regular_font: str = "DejaVuSans.ttf"
-    bold_font: str = "DejaVuSans-Bold.ttf"
+class FontsConfig(BaseModel):
+    base_dir: Path = Field(
+        default=Path("fonts/"),
+        description="Папка с шрифтами для справки (относительно папки docgen)",
+    )
+    regular_font: str = Field(
+        default="DejaVuSans.ttf", description="Файл основного (regular) шрифта"
+    )
+    bold_font: str = Field(
+        default="DejaVuSans-Bold.ttf", description="Файл жирного шрифта"
+    )
 
 
-@dataclass
-class ServerConfig:
-    host: str = "127.0.0.1"
-    port: int = 5000
+class ServerConfig(BaseModel):
+    host: str = Field(default="127.0.0.1", description="Хост сервера")
+    port: int = Field(default=5000, description="Порт сервера", gt=0, lt=65536)
 
 
-@dataclass
-class CertificateConfig:
-    ca_common_name: str
-    signing_common_name: str
+class CertificateConfig(BaseModel):
+    ca_common_name: str = Field(
+        description="Имя (CN) корневого сертификата подписи"
+    )
+    signing_common_name: str = Field(
+        description="Имя (CN) конечного сертификата подписи"
+    )
 
 
-@dataclass
-class Config:
+class Config(BaseModel):
     general: GeneralConfig
     fonts: FontsConfig
     server: ServerConfig
+    certificate: CertificateConfig
 
 
 def _read_config() -> Config:
     with open(CONFIG_PATH, "rb") as f:
         data = tomllib.load(f)
-    return Config(
-        GeneralConfig(**data["general"]),
-        FontsConfig(**data["fonts"]),
-        ServerConfig(**data["server"]),
-    )
+    return Config(**data)
 
 
 def _write_config(conf: Config):
     with open(CONFIG_PATH, "wb") as f:
-        tomli_w.dump(asdict(conf), f)
+        tomli_w.dump(conf.model_dump(mode="json"), f)
 
 
 def _prompt_user(
@@ -96,6 +102,16 @@ def _interactive_config() -> Config:
     host = _prompt_user("Хост сервера", server.host)
     port = _prompt_user("Порт сервера", server.port, "int")
 
+    ca_default_cn = f"Сервис подтверждения авторства — {org_name} — Root CA"
+    cert_default_cn = f"Сервис подтверждения авторства — {org_name}"
+
+    ca_name = _prompt_user(
+        "Название (CN) корневого сертификата", ca_default_cn
+    )
+    cert_name = _prompt_user(
+        "Название (CN) конечного сертификата", cert_default_cn
+    )
+
     if data_folder is not None:
         general.data_folder = data_folder
     if fonts_folder is not None:
@@ -108,7 +124,17 @@ def _interactive_config() -> Config:
         server.host = host
     if port is not None:
         server.port = port
-    return Config(general, fonts, server)
+
+    certificate = CertificateConfig(
+        ca_common_name=(ca_name if ca_name is not None else ca_default_cn),
+        signing_common_name=(
+            cert_name if cert_name is not None else cert_default_cn
+        ),
+    )
+
+    return Config(
+        general=general, fonts=fonts, server=server, certificate=certificate
+    )
 
 
 # TODO:добавить понятные сообщения об ошибках
@@ -136,4 +162,5 @@ def _load_config() -> Config:
 config = _load_config()
 
 if __name__ == "__main__":
+    print("=== Актуальная конфигурация ===")
     print(config)
