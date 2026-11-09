@@ -3,6 +3,7 @@ from pathlib import Path
 
 from pytest import raises
 
+import config as app_config
 from crypto.generate_certificate import (
     _check_existing_certficate,
     generate_certificates,
@@ -10,28 +11,28 @@ from crypto.generate_certificate import (
 
 
 def test_simple_generating():
-    generate_certificates(
-        "Test Organization", "Test CA Common Name", "Test Common Name"
-    )
+    generate_certificates()
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs/cert0")
     assert _check_existing_certficate(ca_path, "ca")
     assert _check_existing_certficate(sign_path, "signer")
 
 
-def test_double_generating():
-    generate_certificates(
-        "Test Organization", "Test CA Common Name", "Test Common Name"
-    )
+def test_double_generating(monkeypatch):
+    generate_certificates()
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs")
 
     with open(ca_path / "ca.crt", "rb") as f:
         first_ca_hash = sha256(f.read()).hexdigest()
-
-    generate_certificates(
-        "Test Organization", "Test CA Common Name", "Test Common Name 2"
+    monkeypatch.setattr(
+        app_config.config,
+        "certificate",
+        app_config.CertificateConfig(
+            ca_common_name="Test CA", signing_common_name="New Signer"
+        ),
     )
+    generate_certificates()
 
     with open(ca_path / "ca.crt", "rb") as f:
         second_ca_hash = sha256(f.read()).hexdigest()
@@ -47,17 +48,6 @@ def test_double_generating():
     )
 
 
-def test_typeerror_exception():
-    with raises(TypeError):
-        generate_certificates(123, "Test CA Common Name", "Test Common Name")
-
-    with raises(TypeError):
-        generate_certificates("Test Organization", 123, "Test Common Name")
-
-    with raises(TypeError):
-        generate_certificates("Test Organization", "Test CA Common Name", 123)
-
-
 def test_permissionerror_exception():
 
     path = Path("data")
@@ -70,8 +60,6 @@ def test_permissionerror_exception():
     path.chmod(0o000)
 
     with raises(PermissionError):
-        generate_certificates(
-            "Test Organization", "Test CA Common Name", "Test Common Name"
-        )
+        generate_certificates()
 
     path.chmod(0o777)

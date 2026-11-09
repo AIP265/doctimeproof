@@ -5,16 +5,16 @@ from cryptography.hazmat.primitives import hashes
 from pytest import raises
 
 from crypto.generate_certificate import generate_certificates
-from crypto.loading_certificate import (
+from crypto.getting_cert_info import (
     _find_latest_signing_certificate,
-    _load_certificate,
     get_latest_signing_certificate_info,
 )
+from crypto.loading_certificate import _load_certificate
 from crypto.signing import get_report_signature
 
 
 def create_signed_report():
-    generate_certificates("Test Organization", "Test CA", "Test Signer")
+    generate_certificates()
 
     report = Path("report.pdf")
     report.write_bytes(b"Test_document")
@@ -38,7 +38,7 @@ def test_signing():
 
 
 def test_signing_filenotfounderror():
-    generate_certificates("Test Organization", "Test CA", "Test CN")
+    generate_certificates()
     info = get_latest_signing_certificate_info()
     info["fingerprint"] = "0" * 64
 
@@ -51,7 +51,7 @@ def test_signing_filenotfounderror():
 
 
 def test_signing_oserror():
-    generate_certificates("Test Organization", "Test CA", "Test CN")
+    generate_certificates()
     info = get_latest_signing_certificate_info()
 
     report = Path("report.pdf")
