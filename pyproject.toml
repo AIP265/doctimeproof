@@ -1,7 +1,7 @@
 [project]
 name = "aip-project"
 version = "1"
-requires-python = ">=3.11 <4"
+requires-python = ">=3.10 <4"
 dynamic = ["dependencies"]
 
 [build-system]
@@ -12,12 +12,13 @@ build-backend = "poetry.core.masonry.api"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 
 [tool.poetry]
 packages = [
     { include = "crypto", "from" = "src" },
     { include = "backend", "from" = "src" },
+    { include = "docgen", "from" = "src" },
 ]
 
 [tool.poetry.dependencies]
@@ -26,5 +27,5 @@ pytest = "^9.1.1"
 cryptography = "^50.0.2"
 reportlab = "^5.1.0"
 asn1crypto = "^1.5.1"
-tomli-w = "^1.2.0"
 pydantic = "^2.14.2"
+tomli-w = "^1.2.0"
