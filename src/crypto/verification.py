@@ -10,6 +10,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
+from config import config
 from crypto.getting_cert_info import CertificateInfo, _get_certificate_info
 from crypto.loading_certificate import _load_certificate
 from db.hashing import calculate_hash
@@ -134,7 +135,7 @@ def verify_signature(
         if not isinstance(public_key, ec.EllipticCurvePublicKey):
             return INCORRECT_SIGNATURE
 
-        ca_cert_path = Path("data/certs/ca/ca.crt")
+        ca_cert_path = config.general.data_folder / Path("certs/ca/ca.crt")
         ca_certificate = _load_certificate(ca_cert_path)
 
         try:
