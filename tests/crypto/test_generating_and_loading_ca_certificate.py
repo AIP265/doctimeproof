@@ -135,3 +135,35 @@ def test_regenerates_corrupted_ca(monkeypatch):
         Path("data/certs/sign_certs/cert0"),
         "signer",
     )
+
+
+def test_checking_certificate_fields(monkeypatch):
+    corrupted_names = ["", " " * 10, "a" * 65]
+    monkeypatch.setattr(
+        app_config.config,
+        "certificate",
+        app_config.CertificateConfig(
+            ca_common_name="Test CA", signing_common_name="New Signer"
+        ),
+    )
+    for name in corrupted_names:
+        with raises(ValueError):
+            monkeypatch.setattr(
+                app_config.config,
+                "certificate",
+                app_config.CertificateConfig(
+                    ca_common_name=name, signing_common_name="New Signer"
+                ),
+            )
+            generate_certificates()
+
+    for name in corrupted_names:
+        with raises(ValueError):
+            monkeypatch.setattr(
+                app_config.config,
+                "certificate",
+                app_config.CertificateConfig(
+                    ca_common_name="Test CA", signing_common_name=name
+                ),
+            )
+            generate_certificates()
