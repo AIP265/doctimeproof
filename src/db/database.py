@@ -4,6 +4,7 @@ import uuid
 from pathlib import Path
 from typing import TypedDict
 
+from . import DB_PATH
 from .hashing import calculate_hash
 
 
@@ -16,38 +17,8 @@ class FileRecord(TypedDict):
     reveal_fullname: int
 
 
-def init_db():
-    Path("data").mkdir(exist_ok=True)
-    connection = sqlite3.connect("data/database.sqlite3")
-    try:
-        connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS files (
-                id INTEGER PRIMARY KEY,
-                sha256 BLOB NOT NULL UNIQUE,
-                full_name TEXT NOT NULL,
-                date_of_birth TEXT NOT NULL,
-                registered_at INTEGER NOT NULL,
-                reveal_fullname INTEGER NOT NULL DEFAULT 0
-            );
-            """
-        )
-        connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS certificates (
-                id INTEGER NOT NULL REFERENCES files(id),
-                uuid TEXT PRIMARY KEY NOT NULL,
-                issued_at INTEGER NOT NULL
-            )
-            """
-        )
-        connection.commit()
-    finally:
-        connection.close()
-
-
-def find_file_by_hash(file_hash: bytes) -> FileRecord | None:
-    connection = sqlite3.connect("data/database.sqlite3")
+def find_file_by_hash(file_hash: bytes) -> dict | None:
+    connection = sqlite3.connect(DB_PATH)
     try:
         cursor = connection.cursor()
         cursor.execute(
@@ -75,7 +46,7 @@ def find_file_by_hash(file_hash: bytes) -> FileRecord | None:
 
 
 def get_file_by_id(file_id: int) -> dict | None:
-    connection = sqlite3.connect("data/database.sqlite3")
+    connection = sqlite3.connect(DB_PATH)
     try:
         cursor = connection.cursor()
         cursor.execute(
@@ -109,34 +80,31 @@ def add_file(
     full_name: str,
     date_of_birth: str,
     reveal_fullname: bool,
+    connection: sqlite3.Connection,
 ) -> int:
-    connection = sqlite3.connect("data/database.sqlite3")
-    try:
-        cursor = connection.cursor()
-        cursor.execute(
-            """
-            INSERT INTO files (
-                sha256,
-                full_name,
-                date_of_birth,
-                registered_at,
-                reveal_fullname
-            )
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (
-                file_hash,
-                full_name,
-                date_of_birth,
-                int(time.time()),
-                int(reveal_fullname),
-            ),
+    cursor = connection.cursor()
+    cursor.execute(
+        """
+        INSERT INTO files (
+            sha256,
+            full_name,
+            date_of_birth,
+            registered_at,
+            reveal_fullname
         )
-        file_id = cursor.lastrowid
-        connection.commit()
-        return file_id
-    finally:
-        connection.close()
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (
+            file_hash,
+            full_name,
+            date_of_birth,
+            int(time.time()),
+            int(reveal_fullname),
+        ),
+    )
+    file_id = cursor.lastrowid
+    connection.commit()
+    return file_id
 
 
 def add_and_check_in_db(
@@ -144,34 +112,28 @@ def add_and_check_in_db(
     date_of_birth: str,
     path_to_file: Path,
     reveal_fullname: bool,
-) -> dict:
+) -> int:
     hash = calculate_hash(path_to_file)
-    connection = sqlite3.connect("data/database.sqlite3")
+    connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
     if cursor.execute(
         "SELECT sha256 FROM files WHERE sha256 = ?", (hash,)
     ).fetchone():
-        raw = cursor.execute(
-            "SELECT id FROM files WHERE sha256 = ?", (hash,)
-        ).fetchone()
         connection.close()
-        return {
-            "status": "failed",
-            "message": "Файл уже существует",
-            "id": raw[0],
-        }
+        raise ValueError("Файл уже существует")
     else:
         file_id = add_file(
             hash,
             full_name,
             date_of_birth,
             reveal_fullname,
+            connection,
         )
         connection.close()
-        return {"status": "ok", "message": "Файл был добавлен", "id": file_id}
+        return file_id
 
 
-def get_uuid(cert_id: int, issued_at: int) -> dict:
+def get_uuid(cert_id: int, issued_at: int) -> str:
     # Пример вывода функции
     # {
     #     "id": 7,
@@ -185,11 +147,8 @@ def get_uuid(cert_id: int, issued_at: int) -> dict:
     # }
     file = get_file_by_id(cert_id)
     if file is None:
-        return {
-            "status": "failed",
-            "message": "Регистрация файла не найдена",
-        }
-    connection = sqlite3.connect("data/database.sqlite3")
+        raise KeyError("Регистрация файла не найдена")
+    connection = sqlite3.connect(DB_PATH)
     generated_uuid = str(uuid.uuid4())
     cursor = connection.cursor()
     connection.execute("PRAGMA foreign_keys = ON")
@@ -206,9 +165,7 @@ def get_uuid(cert_id: int, issued_at: int) -> dict:
     )
     connection.commit()
     connection.close()
-    file["uuid"] = generated_uuid
-    file["issued_at"] = issued_at
-    return file
+    return generated_uuid
 
 
 def get_certificate(uuid: str) -> dict:
@@ -224,7 +181,7 @@ def get_certificate(uuid: str) -> dict:
     #     "uuid": "550e8400-e29b-41d4-a716-446655440000",
     #     "issued_at": 1794000100,
     # }
-    connection = sqlite3.connect("data/database.sqlite3")
+    connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
     cursor.execute(
         """
@@ -237,17 +194,10 @@ def get_certificate(uuid: str) -> dict:
     row = cursor.fetchone()
     connection.close()
     if row is None:
-        return {
-            "status": "failed",
-            "message": "Справка не найдена",
-        }
+        raise KeyError("Справка не найдена")
     file = get_file_by_id(row[0])
     if file is None:
-        return {
-            "status": "failed",
-            "message": "Регистрация файла не найдена",
-        }
-    file["status"] = "ok"
+        raise KeyError("Регистрация файла не найдена")
     file["uuid"] = row[1]
     file["issued_at"] = row[2]
     if not file["reveal_fullname"]:

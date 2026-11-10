@@ -230,3 +230,4 @@ local/
 
 config.toml
 src/crypto/crypto_config.json
+.idea/
