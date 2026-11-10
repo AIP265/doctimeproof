@@ -187,6 +187,17 @@ def find_certificate(uuid: str) -> flask.Response:
 
 
 def _find_request_to_db_handler(uuid: str) -> dict:
+    """Обработка поиска файла по uuid в БД
+
+    У модуля БД запрашивается справка по UUID. Если справка существует,
+    то возвращается вся информация о владельце файла, если справки не
+    существует, возвращается ошибка.
+
+    :param uuid: UUID справки
+    :type uuid: str
+    :return: Отформатированный ответ модуля БД
+    :rtype: dict
+    """
     responce = _get_certificate_by_uuid(uuid)
 
     if responce["status"] == "ok":
