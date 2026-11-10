@@ -10,15 +10,13 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID, ObjectIdentifier
 
-from crypto.crypto_config import ConfigError, load_config, save_config
+from config import config, get_full_certificate_config
 from crypto.loading_certificate import _load_certificate, _load_private_key
 
 DOCUMENT_SIGNING_OID = ObjectIdentifier("1.3.6.1.5.5.7.3.36")
 
 
-def generate_certificates(
-    organization_name: str, ca_common_name: str, signing_common_name: str
-) -> None:
+def generate_certificates() -> None:
     """Подготовка CA и выпуск сертификата для подписей.
 
     Выполняется проверка существующего CA. В случае, если его нет, он
@@ -31,48 +29,27 @@ def generate_certificates(
     с самым большим номером и выпускается сертификат с номером директории
     на 1 больше
 
-    :param organization_name: Имя организации, указывается в поле ``O`` у
-        всех сертификатов
-    :type organization_name: str
-    :param ca_common_name: Имя CA сертификата, указывается в поле ``CN`` в
-        CA сертификате
-    :type ca_common_name: str
-    :param signing_common_name: Имя подписанта, указывается в поле ``CN`` в
-        сертификатах для подписей
-    :type signing_common_name: str
-
-    :raises TypeError: Выдается, если тип данных у входных параметров
-        не строковый
     :raises PermissionError: Выдается, если у кода нет прав на чтение,
         запись и исполнение для каталога существующего CA сертификата
     :raises OSError: Выдается, при ошибке при создании или открытии файла
-    :raises ValueError: Если ``CN`` или ``O`` больше 64 символов или значения
+    :raises ValueError: Если ``CN`` или ``O`` больше 64 байтов или значения
         пустые
-    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
 
-    if not Path("data").exists() or not Path("data").is_dir():
-        Path("data").mkdir()
+    certs_path = config.general.data_folder / Path("certs/")
+    certs_path.mkdir(parents=True, exist_ok=True)
 
-    certs_path = Path("data/certs/")
-    if not certs_path.exists() or not certs_path.is_dir():
-        certs_path.mkdir()
-
-    if (
-        not isinstance(organization_name, str)
-        or not isinstance(ca_common_name, str)
-        or not isinstance(signing_common_name, str)
-    ):
-        raise TypeError("Expected string names")
-
-    if (
-        len(ca_common_name) > 64
-        or len(signing_common_name) > 64
-        or len(organization_name) > 64
-    ):
-        raise ValueError("Common or Organization name too long")
-
-    save_config(organization_name, ca_common_name, signing_common_name)
+    certs_fields = get_full_certificate_config()
+    certs_fields = {
+        "O": certs_fields.organization_name,
+        "CA CN": certs_fields.ca_common_name,
+        "Signing CN": certs_fields.signing_common_name,
+    }
+    for name, field in certs_fields.items():
+        if not field.strip():
+            raise ValueError(f"{name} must not be empty")
+        if len(field.encode("utf-8")) > 64:
+            raise ValueError(f"{name} is longer than 64 bytes")
 
     subdirectories = [d.name for d in certs_path.iterdir() if d.is_dir()]
     if "ca" in subdirectories:
@@ -106,18 +83,15 @@ def _generate_ca_cert() -> None:
     """Создание CA сертификатa
 
     Сертификат, публичный и приватный ключи сохраняются в директорию
-    ``data/certs/ca/``. Сертификат выпускается с алгоритмом ECDSA P-256 с
+    ``certs/ca/``. Сертификат выпускается с алгоритмом ECDSA P-256 с
     хэш-функцией SHA-256. Время действия сертификата - 3650 дней.
-    Требует заранее созданной директории ``data/certs/ca``.
+    Требует заранее созданной директории ``certs/ca``.
 
     :raises OSError: Выдается, если невозможно создать файл или записать
         в него
-    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
-    try:
-        config = load_config()
-    except Exception:
-        raise ConfigError("Ошибка чтения конфига")
+
+    cert_fields = get_full_certificate_config()
 
     private_key = ec.generate_private_key(ec.SECP256R1())
     public_key = private_key.public_key()
@@ -125,9 +99,11 @@ def _generate_ca_cert() -> None:
     name = x509.Name(
         [
             x509.NameAttribute(
-                NameOID.ORGANIZATION_NAME, config["organization_name"]
+                NameOID.ORGANIZATION_NAME, cert_fields.organization_name
             ),
-            x509.NameAttribute(NameOID.COMMON_NAME, config["ca_common_name"]),
+            x509.NameAttribute(
+                NameOID.COMMON_NAME, cert_fields.ca_common_name
+            ),
         ]
     )
 
@@ -185,7 +161,7 @@ def _generate_ca_cert() -> None:
         format=serialization.PublicFormat.SubjectPublicKeyInfo,
     )
 
-    ca_path = Path("data/certs/ca/")
+    ca_path = config.general.data_folder / Path("certs/ca/")
 
     with open(ca_path / "ca.crt", "wb") as f:
         f.write(certificate_data)
@@ -201,25 +177,20 @@ def _generate_ca_cert() -> None:
 def _generate_signing_cert() -> None:
     """Создание сертификата для подписей
 
-    Создает директорию в формате ``data/certs/sign_certs/certN``, где
+    Создает директорию в формате ``certs/sign_certs/certN``, где
     N это номер директории. Сертификат с алгоритмом ECDSA P-256 с
     хэш-функцией SHA-256. Подписывается CA сертификатом.
-    Требует заранее созданной директории ``data/certs/sign_certs``
+    Требует заранее созданной директории ``certs/sign_certs``
     Срок действия сертификата - 365 дней
 
     :raises OSError: Выдается, если невозможно создать файл или
         записать в него
     :raises TypeError: Выдается, если некорректный формат
         публичного ключа в сертификате
-    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
 
-    try:
-        config = load_config()
-    except Exception:
-        raise ConfigError("Ошибка чтения конфига")
-
-    sign_certs_path = Path("data/certs/sign_certs/")
+    certs_path = config.general.data_folder / Path("certs/")
+    sign_certs_path = certs_path / Path("sign_certs/")
     sign_subdirs = [d.name for d in sign_certs_path.iterdir() if d.is_dir()]
     number = -1
     for d in sign_subdirs:
@@ -231,19 +202,21 @@ def _generate_signing_cert() -> None:
     cert_path = sign_certs_path / f"cert{number}"
     cert_path.mkdir()
 
-    ca_certificate = _load_certificate(Path("data/certs/ca/ca.crt"))
-    ca_private_key = _load_private_key(Path("data/certs/ca/ca.key"))
+    ca_certificate = _load_certificate(certs_path / Path("ca/ca.crt"))
+    ca_private_key = _load_private_key(certs_path / Path("ca/ca.key"))
 
     private_key = ec.generate_private_key(ec.SECP256R1())
     public_key = private_key.public_key()
 
+    cert_fields = get_full_certificate_config()
+
     name = x509.Name(
         [
             x509.NameAttribute(
-                NameOID.ORGANIZATION_NAME, config["organization_name"]
+                NameOID.ORGANIZATION_NAME, cert_fields.organization_name
             ),
             x509.NameAttribute(
-                NameOID.COMMON_NAME, config["signing_common_name"]
+                NameOID.COMMON_NAME, cert_fields.signing_common_name
             ),
         ]
     )
@@ -348,10 +321,6 @@ def _check_existing_certficate(
     :type cert_path: Path
     :param cert_type: Тип сертификата: ``ca`` или ``signer``
     :type cert_type: str
-    :param expected_organization_name: Ожидаемое значение в поле ``O``
-    :type expected_organization_name: str
-    :param expected_common_name: Ожидаемое значение в поле ``CN``
-    :type expected_common_name: str
     :param check_future_date: Проверять ли будет ли действителен
         этот сертификат через 365 дней (для проверки CA
         сертификатов), по умолчанию ``True``
@@ -359,16 +328,10 @@ def _check_existing_certficate(
 
     :raises ValueError: Выдает, если ``cert_type`` не равен ``ca`` или
         ``signer``
-    :raises ConfigError: При ошибке чтения конфигурационного файла
 
     :return: ``True``, если все проверки пройдены, иначе ``False``
     :rtype: bool
     """
-
-    try:
-        config = load_config()
-    except Exception:
-        raise ConfigError("Ошибка чтения конфига")
 
     if cert_type not in ("ca", "signer"):
         raise ValueError("cert_type must be 'ca' or 'signer'")
@@ -434,7 +397,7 @@ def _check_existing_certficate(
             return False
     else:
         try:
-            ca_path = Path("data/certs/ca/")
+            ca_path = config.general.data_folder / Path("certs/ca")
             if not _check_existing_certficate(ca_path, "ca", False):
                 return False
             certificate.verify_directly_issued_by(
@@ -467,16 +430,18 @@ def _check_existing_certficate(
         NameOID.COMMON_NAME
     )
 
+    cert_fields = get_full_certificate_config()
+
     if (
         not organization_name
-        or organization_name[0].value != config["organization_name"]
+        or organization_name[0].value != cert_fields.organization_name
     ):
         return False
 
     if is_ca:
-        expected_common_name = config["ca_common_name"]
+        expected_common_name = cert_fields.ca_common_name
     else:
-        expected_common_name = config["signing_common_name"]
+        expected_common_name = cert_fields.signing_common_name
 
     if expected_common_name and (
         not common_name or common_name[0].value != expected_common_name

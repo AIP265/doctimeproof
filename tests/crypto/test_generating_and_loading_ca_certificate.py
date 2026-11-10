@@ -6,6 +6,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pytest import raises
 
+import config as app_config
 from crypto.generate_certificate import (
     _check_existing_certficate,
     _generate_ca_cert,
@@ -64,7 +65,7 @@ def test_os_error():
 
 
 def test_signer_authority_key_identifier():
-    generate_certificates("Test Organization", "Test CA", "Test Signer")
+    generate_certificates()
 
     ca = _load_certificate(Path("data/certs/ca/ca.crt"))
     signer = _load_certificate(Path("data/certs/sign_certs/cert0/signer.crt"))
@@ -81,7 +82,7 @@ def test_signer_authority_key_identifier():
 
 
 def test_signer_keys_match():
-    generate_certificates("Test Organization", "Test CA", "Test Signer")
+    generate_certificates()
 
     signer = _load_certificate(Path("data/certs/sign_certs/cert0/signer.crt"))
 
@@ -100,8 +101,8 @@ def test_signer_keys_match():
     )
 
 
-def test_regenerates_corrupted_ca():
-    generate_certificates("Test Organization", "Test CA", "Old Signer")
+def test_regenerates_corrupted_ca(monkeypatch):
+    generate_certificates()
 
     old_ca_bytes = (Path("data/certs/ca/ca.crt")).read_bytes()
     old_signer_bytes = (
@@ -110,7 +111,14 @@ def test_regenerates_corrupted_ca():
 
     (Path("data/certs/ca/ca.crt")).write_bytes(b"corrupted certificate")
 
-    generate_certificates("Test Organization", "Test CA", "New Signer")
+    monkeypatch.setattr(
+        app_config.config,
+        "certificate",
+        app_config.CertificateConfig(
+            ca_common_name="Test CA", signing_common_name="New Signer"
+        ),
+    )
+    generate_certificates()
 
     assert (Path("data/certs/ca/ca.crt")).read_bytes() != old_ca_bytes
     assert (
@@ -127,3 +135,35 @@ def test_regenerates_corrupted_ca():
         Path("data/certs/sign_certs/cert0"),
         "signer",
     )
+
+
+def test_checking_certificate_fields(monkeypatch):
+    corrupted_names = ["", " " * 10, "a" * 65]
+    monkeypatch.setattr(
+        app_config.config,
+        "certificate",
+        app_config.CertificateConfig(
+            ca_common_name="Test CA", signing_common_name="New Signer"
+        ),
+    )
+    for name in corrupted_names:
+        with raises(ValueError):
+            monkeypatch.setattr(
+                app_config.config,
+                "certificate",
+                app_config.CertificateConfig(
+                    ca_common_name=name, signing_common_name="New Signer"
+                ),
+            )
+            generate_certificates()
+
+    for name in corrupted_names:
+        with raises(ValueError):
+            monkeypatch.setattr(
+                app_config.config,
+                "certificate",
+                app_config.CertificateConfig(
+                    ca_common_name="Test CA", signing_common_name=name
+                ),
+            )
+            generate_certificates()

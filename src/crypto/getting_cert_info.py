@@ -6,6 +6,7 @@ from typing import TypedDict
 from cryptography.hazmat.primitives import hashes
 from cryptography.x509.oid import NameOID
 
+from config import config
 from crypto.generate_certificate import _generate_signing_cert
 from crypto.loading_certificate import _load_certificate
 
@@ -45,7 +46,7 @@ def get_latest_signing_certificate_info() -> CertificateInfo:
     """Получение полей сертификата подписанта
 
     Возвращает данные сертификата для подписей, берет корректный
-    сертификат из ``data/certs/sign_certs`` с самым большим номером
+    сертификат из ``certs/sign_certs`` с самым большим номером
     Возвращает серийный номер, fingerprint, CN, Organization Name,
     дату начала действия сертификата и дату окончания действия
     сертификата
@@ -56,12 +57,11 @@ def get_latest_signing_certificate_info() -> CertificateInfo:
     :raises ValueError: Если формат сертификата после открытия некорректный
         или тип данных у полей ``O`` или ``CN`` некорректный
     :raises OSError: Если возникла ошибка при открытии или чтении файла
-    :raises ConfigError: При ошибке чтения конфигурационного файла
     """
     try:
         certificate_path = _find_latest_signing_certificate()
     except FileNotFoundError:
-        signing_path = Path("data/certs/sign_certs")
+        signing_path = config.general.data_folder / Path("certs/sign_certs")
         signing_path.mkdir(exist_ok=True)
 
         _generate_signing_cert()
@@ -82,12 +82,10 @@ def _find_latest_signing_certificate() -> Path:
 
     :raises FileNotFoundError: Если директории с сертификатами нет,
         или она пустая, или все сертификаты в ней некорректные
-    :raises ConfigError: При ошибке чтения конфигурационного файла
-
     """
     from crypto.generate_certificate import _check_existing_certficate
 
-    signing_certs_path = Path("data/certs/sign_certs/")
+    signing_certs_path = config.general.data_folder / Path("certs/sign_certs/")
     if not signing_certs_path.exists() or not signing_certs_path.is_dir():
         raise FileNotFoundError(
             "Signing certificate directorty doesn't exists"
@@ -100,9 +98,7 @@ def _find_latest_signing_certificate() -> Path:
             subdirs.append([d, int(number)])
 
     if not subdirs:
-        raise FileNotFoundError(
-            "No signing certificates in data/certs/sign_certs/"
-        )
+        raise FileNotFoundError("No signing certificates in certs/sign_certs/")
 
     subdirs.sort(key=lambda d: (-d[1]))
 
@@ -112,9 +108,7 @@ def _find_latest_signing_certificate() -> Path:
             certificate_path = d
             break
     else:
-        raise FileNotFoundError(
-            "No correct certificates in data/certs/sign_certs/"
-        )
+        raise FileNotFoundError("No correct certificates in certs/sign_certs/")
     return certificate_path / "signer.crt"
 
 

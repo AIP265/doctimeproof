@@ -13,10 +13,7 @@ from crypto.loading_certificate import _load_certificate
 
 def test_regular_checking():
 
-    org_name = "Test Organization"
-    cn = "Test CA Common Name"
-    sign_cn = "Test Signing Common Name"
-    generate_certificates(org_name, cn, sign_cn)
+    generate_certificates()
 
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs/cert0")
@@ -27,10 +24,7 @@ def test_regular_checking():
 
 def test_checking_exceptions():
 
-    org_name = "Test Organization"
-    cn = "Test Common Name"
-    sign_cn = "Test Signing Common Name"
-    generate_certificates(org_name, cn, sign_cn)
+    generate_certificates()
 
     ca_path = Path("data/certs/ca")
 
@@ -39,7 +33,7 @@ def test_checking_exceptions():
 
 
 def test_ca_validity_without_year_reserve(monkeypatch):
-    generate_certificates("Test Organization", "Test CA", "Test Signer")
+    generate_certificates()
 
     ca_path = Path("data/certs/ca")
     certificate = _load_certificate(ca_path / "ca.crt")

@@ -4,14 +4,14 @@ from asn1crypto import cms
 from pytest import raises
 
 from crypto.generate_certificate import generate_certificates
-from crypto.loading_certificate import get_latest_signing_certificate_info
+from crypto.getting_cert_info import get_latest_signing_certificate_info
 from crypto.signing import get_report_signature
 from crypto.verification import verify_signature
 from db.hashing import calculate_hash
 
 
 def create_signed_report():
-    generate_certificates("Test Organization", "Test CA", "Test Signer")
+    generate_certificates()
 
     report = Path("report.pdf")
     report.write_bytes(b"Test_document")
@@ -77,7 +77,7 @@ def test_wrong_ca_verification():
     ca_path = Path("data/certs/ca/ca.crt")
     ca_path.unlink()
 
-    generate_certificates("Test Organisation", "Test CA", "Test CN")
+    generate_certificates()
 
     assert verify_signature(file_path, signature_path) == (
         False,
@@ -136,7 +136,7 @@ def test_changed_signature():
 def test_old_signature_after_new_cert():
     report_path, signature_path, old_info = create_signed_report()
 
-    generate_certificates("Test Organization", "Test CA", "Test CN")
+    generate_certificates()
     new_info = get_latest_signing_certificate_info()
 
     assert new_info["fingerprint"] != old_info["fingerprint"]
