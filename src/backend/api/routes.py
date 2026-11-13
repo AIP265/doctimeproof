@@ -81,7 +81,7 @@ def register() -> flask.Response:
             )
 
     # Certificate generating
-    uuid = create_certificate(id, not reveal_fullname_check)
+    uuid = create_certificate(id, False)
 
     return jsonify(
         {"status": "success", "message": "", "certificate_id": uuid}
