@@ -1,6 +1,6 @@
 from datetime import datetime
 from pathlib import Path
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
@@ -15,12 +15,13 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from config import config
 from crypto.getting_cert_info import (
     CertificateInfo,
     get_latest_signing_certificate_info,
 )
 from crypto.signing import get_report_signature
-from db.database import get_file_by_id
+from db.database import get_file_by_id, get_uuid
 
 from .temp_storage import _get_named_storage_file
 
@@ -77,7 +78,8 @@ def create_certificate(file_id: int, is_anonymous: bool = False) -> str:
     file = get_file_by_id(file_id)
     if file is None:
         raise KeyError("Запись о файле с указанным ID в БД не найдена.")
-    cert_uuid = uuid4()  # TODO: заменить на добавление в БД записи о справке
+    issued = datetime.now().astimezone()
+    cert_uuid = get_uuid(file_id, int(issued.timestamp()))
     reveal_name = not is_anonymous or file["reveal_fullname"] == 1
     register_timestamp = datetime.fromtimestamp(file["registered_at"])
     date_of_birth = datetime.strptime(file["date_of_birth"], "%Y-%m-%d")
@@ -89,6 +91,7 @@ def create_certificate(file_id: int, is_anonymous: bool = False) -> str:
         file["full_name"] if reveal_name else None,
         date_of_birth if reveal_name else None,
         esig_cert_info,
+        issued,
     )
     get_report_signature(cert_path, esig_cert_info)
     return cert_uuid
@@ -101,6 +104,7 @@ def _generate_certificate(
     full_name: str | None = None,
     date_of_birth: datetime | None = None,
     certificate_info: CertificateInfo | None = None,
+    issued: datetime | None = None,
 ) -> Path:
     """Генерирует PDF справки о регистрации файла
 
@@ -114,6 +118,8 @@ def _generate_certificate(
     :type full_name: str | None, optional
     :param date_of_birth: Дата рождения автора файла (None для анонимной)
     :type date_of_birth: datetime | None, optional
+    :param issued: Дата выдачи справки (по умолчанию текущее время)
+    :type issued: datetime | None, optional
     :return: Путь до созданного PDF-файла
     :rtype: Path
     """
@@ -128,13 +134,18 @@ def _generate_certificate(
         title="Справка о регистрации файла",
     )
 
-    now = datetime.now().astimezone()
+    if issued is None:
+        issued = datetime.now().astimezone()
 
     register_timestamp = register_timestamp.astimezone()
     timestamp_str = register_timestamp.strftime("%d.%m.%Y в %H:%M (%Z)")
 
     story = [
-        Paragraph("Сервис подтверждения авторства документов", center),
+        Paragraph(
+            f"<b>{config.general.organization_name}</b><br/>"
+            + "Сервис подтверждения авторства документов",
+            center,
+        ),
         HRFlowable(
             width="100%",
             thickness=1,
@@ -143,11 +154,11 @@ def _generate_certificate(
             spaceBefore=10,
         ),
         Paragraph("СПРАВКА<br/>о регистрации файла", title),
-        Paragraph(now.strftime("%d.%m.%Y"), right),
+        Paragraph(issued.strftime("%d.%m.%Y"), right),
         Paragraph(f"UUID: {uuid}", right),
         Paragraph(
             "Выдана в том, что по состоянию на "
-            + f"<b>{now.strftime('%H:%M (%Z) %d.%m.%Y')}</b>"
+            + f"<b>{issued.strftime('%H:%M (%Z) %d.%m.%Y')}</b>"
             + " в базе данных Сервиса содержится запись о загрузке"
             + f" <b>{timestamp_str}</b> файла,"
             + f" имеющего хеш (SHA-256) <b>{hash.hex()}</b>.",

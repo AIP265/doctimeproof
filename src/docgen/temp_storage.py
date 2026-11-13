@@ -11,7 +11,7 @@ def _get_named_storage_file(name: str) -> Path:
     :param name: Имя файла с расширением
     :type name: str
     :return: Путь до файла в временном хранилище
-    :rtype: str
+    :rtype: Path
     """
     os.makedirs(BASE_STORAGE_DIR, exist_ok=True)
     return BASE_STORAGE_DIR / name
