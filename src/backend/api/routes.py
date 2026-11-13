@@ -64,21 +64,21 @@ def register() -> flask.Response:
     ) as temp_file:
         uploaded_file.save(temp_file.name)
 
-        result = add_and_check_in_db(
-            f"{surname} {name} {patronymic}".strip(),
-            date_of_birth,
-            Path(temp_file.name),
-            reveal_fullname=reveal_fullname_check,
-        )
-
-    if result["status"] != "ok":
-        return jsonify(
-            {
-                "status": "failed",
-                "message": result["message"],
-                "certificate_id": None,
-            }
-        )
+        try:
+            result = add_and_check_in_db(
+                f"{surname} {name} {patronymic}".strip(),
+                date_of_birth,
+                Path(temp_file.name),
+                reveal_fullname=reveal_fullname_check,
+            )
+        except ValueError as va:
+            return jsonify(
+                {
+                    "status": "failed",
+                    "message": str(va.args[0]),
+                    "certificate_id": None,
+                }
+            )
 
     # Certificate generating
     uuid = create_certificate(result["id"], not reveal_fullname_check)
