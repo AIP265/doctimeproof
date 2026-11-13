@@ -65,7 +65,7 @@ def register() -> flask.Response:
         uploaded_file.save(temp_file.name)
 
         try:
-            result = add_and_check_in_db(
+            id = add_and_check_in_db(
                 f"{surname} {name} {patronymic}".strip(),
                 date_of_birth,
                 Path(temp_file.name),
@@ -81,7 +81,7 @@ def register() -> flask.Response:
             )
 
     # Certificate generating
-    uuid = create_certificate(result["id"], not reveal_fullname_check)
+    uuid = create_certificate(id, not reveal_fullname_check)
 
     return jsonify(
         {"status": "success", "message": "", "certificate_id": uuid}
