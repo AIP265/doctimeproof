@@ -15,6 +15,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from config import config
 from crypto.getting_cert_info import (
     CertificateInfo,
     get_latest_signing_certificate_info,
@@ -140,7 +141,11 @@ def _generate_certificate(
     timestamp_str = register_timestamp.strftime("%d.%m.%Y в %H:%M (%Z)")
 
     story = [
-        Paragraph("Сервис подтверждения авторства документов", center),
+        Paragraph(
+            f"<b>{config.general.organization_name}</b><br/>"
+            + "Сервис подтверждения авторства документов",
+            center,
+        ),
         HRFlowable(
             width="100%",
             thickness=1,
