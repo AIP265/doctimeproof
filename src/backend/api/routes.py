@@ -101,11 +101,16 @@ def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
     :rtype: flask.Response
     """
 
-    return send_file(
-        get_base_storage_dir() / Path(uuid + ".pdf"),
-        as_attachment=True,
-        download_name=f"Certificate for {uuid}.pdf",
-    )
+    pdf_file = get_base_storage_dir() / Path(uuid + ".pdf")
+
+    if pdf_file.exists():
+        return send_file(
+            pdf_file,
+            as_attachment=True,
+            download_name=f"Certificate for {uuid}.pdf",
+        )
+    else:
+        return flask.Response(status=404)
 
 
 @api_bp.get("/certificate/<uuid>/signature")
@@ -120,14 +125,16 @@ def get_certificate_signature_by_uuid(uuid: str) -> flask.Response:
     :rtype: flask.Response
     """
 
-    return send_file(
-        get_base_storage_dir() / Path(uuid + ".pdf.p7s"),
-        as_attachment=True,
-        download_name=f"Sign for {uuid}.p7s",
-    )
+    sign_file = get_base_storage_dir() / Path(uuid + ".pdf.p7s")
 
-
-def _sign_gen_func(uuid: str) -> Path: ...
+    if sign_file.exists():
+        return send_file(
+            sign_file,
+            as_attachment=True,
+            download_name=f"Sign for {uuid}.pdf.p7s",
+        )
+    else:
+        return flask.Response(status=404)
 
 
 @api_bp.post("/verify")
