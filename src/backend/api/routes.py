@@ -10,6 +10,7 @@ from backend.api import api_bp
 from backend.checkers import register_filename_check
 from db.database import add_and_check_in_db
 from docgen.creator import create_certificate
+from docgen.temp_storage import get_base_storage_dir
 
 
 @api_bp.post("/register")
@@ -100,16 +101,16 @@ def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
     :rtype: flask.Response
     """
 
-    path_to_certificate = _cert_find_func(uuid)
+    pdf_file = get_base_storage_dir() / Path(uuid + ".pdf")
 
-    return send_file(
-        path_to_certificate,
-        as_attachment=True,
-        download_name=f"Certificate for {uuid}.pdf",
-    )
-
-
-def _cert_find_func(uuid: str) -> Path: ...
+    if pdf_file.exists():
+        return send_file(
+            pdf_file,
+            as_attachment=True,
+            download_name=f"Certificate for {uuid}.pdf",
+        )
+    else:
+        return flask.Response(status=404)
 
 
 @api_bp.get("/certificate/<uuid>/signature")
@@ -124,14 +125,16 @@ def get_certificate_signature_by_uuid(uuid: str) -> flask.Response:
     :rtype: flask.Response
     """
 
-    path_to_sign = _sign_gen_func(uuid)
+    sign_file = get_base_storage_dir() / Path(uuid + ".pdf.p7s")
 
-    return send_file(
-        path_to_sign, as_attachment=True, download_name=f"Sign for {uuid}.p7s"
-    )
-
-
-def _sign_gen_func(uuid: str) -> Path: ...
+    if sign_file.exists():
+        return send_file(
+            sign_file,
+            as_attachment=True,
+            download_name=f"Sign for {uuid}.pdf.p7s",
+        )
+    else:
+        return flask.Response(status=404)
 
 
 @api_bp.post("/verify")
