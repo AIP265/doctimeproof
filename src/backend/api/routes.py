@@ -192,10 +192,10 @@ def verify_files_with_upload() -> flask.Response:
             "result": {
                 "subject": cert_info["subject"],
                 "issuer": cert_info["issuer"],
-                "serial_number": cert_info["serial_number"],
+                "serial_number": str(cert_info["serial_number"]),
                 "fingerprint": cert_info["fingerprint"],
-                "issued": cert_info["issue_date"],
-                "expires": cert_info["expiration_date"],
+                "issued": int(cert_info["issue_date"].timestamp()),
+                "expires": int(cert_info["expiration_date"].timestamp()),
             },
         }
     )
