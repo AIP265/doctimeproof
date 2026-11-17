@@ -167,6 +167,23 @@ def verify_files_with_upload() -> flask.Response:
     cert_sign = request.files["esig"]
     cert_sign_name = secure_filename(cert_sign.filename)
 
+    if len(cert_pdf_name) < 4 or cert_pdf_name[-4:] != ".pdf":
+        return jsonify(
+            {
+                "status": "failed",
+                "message": "Файл справки должен быть в формате .pdf",
+                "result": None,
+            }
+        )
+    if len(cert_sign_name) < 4 or cert_sign_name[-4:] != ".p7s":
+        return jsonify(
+            {
+                "status": "failed",
+                "message": "Файл подписи должен быть в формате .p7s",
+                "result": None,
+            }
+        )
+
     with tempfile.TemporaryDirectory(prefix="exist_files_check_") as tmp_dir:
         cert_pdf_full_path = Path(tmp_dir) / cert_pdf_name
         cert_sign_full_path = Path(tmp_dir) / cert_sign_name
