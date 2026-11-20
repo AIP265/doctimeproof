@@ -1,7 +1,7 @@
 import shutil
 from pathlib import Path
 
-from crypto.checking_certificate import _check_existing_certficate
+from crypto.checking_certificate import _check_certficate
 from crypto.generate_certificate import _generate_signing_cert
 from tests.crypto.test_generating_and_loading_ca_certificate import (
     create_test_ca,
@@ -19,7 +19,7 @@ def prepare_test_certs_dir():
 def test_generating_signing_cert():
     prepare_test_certs_dir()
     _generate_signing_cert()
-    assert _check_existing_certficate(
+    assert _check_certficate(
         Path("data/certs/sign_certs/cert0"),
         "signer",
     )

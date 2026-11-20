@@ -4,7 +4,7 @@ from pathlib import Path
 from pytest import raises
 
 import crypto.checking_certificate as checking_certs
-from crypto.checking_certificate import _check_existing_certficate
+from crypto.checking_certificate import _check_certficate
 from crypto.generate_certificate import generate_certificates
 from crypto.loading_certificate import _load_certificate
 
@@ -16,8 +16,8 @@ def test_regular_checking():
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs/cert0")
 
-    assert _check_existing_certficate(ca_path, "ca")
-    assert _check_existing_certficate(sign_path, "signer")
+    assert _check_certficate(ca_path, "ca")
+    assert _check_certficate(sign_path, "signer")
 
 
 def test_checking_exceptions():
@@ -27,7 +27,7 @@ def test_checking_exceptions():
     ca_path = Path("data/certs/ca")
 
     with raises(ValueError):
-        _check_existing_certficate(ca_path, "sign")
+        _check_certficate(ca_path, "sign")
 
 
 def test_ca_validity_without_year_reserve(monkeypatch):
@@ -45,23 +45,11 @@ def test_ca_validity_without_year_reserve(monkeypatch):
 
     monkeypatch.setattr(checking_certs, "datetime", FixedDatetime)
 
-    assert (
-        _check_existing_certficate(ca_path, "ca", check_future_date=False)
-        is True
-    )
+    assert _check_certficate(ca_path, "ca", check_future_date=False) is True
 
-    assert (
-        _check_existing_certficate(ca_path, "ca", check_future_date=True)
-        is False
-    )
+    assert _check_certficate(ca_path, "ca", check_future_date=True) is False
     current_time = certificate.not_valid_after_utc + timedelta(seconds=1)
 
-    assert (
-        _check_existing_certficate(ca_path, "ca", check_future_date=False)
-        is False
-    )
+    assert _check_certficate(ca_path, "ca", check_future_date=False) is False
 
-    assert (
-        _check_existing_certficate(ca_path, "ca", check_future_date=True)
-        is False
-    )
+    assert _check_certficate(ca_path, "ca", check_future_date=True) is False

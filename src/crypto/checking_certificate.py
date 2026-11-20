@@ -13,7 +13,7 @@ from crypto.loading_certificate import _load_certificate
 DOCUMENT_SIGNING_OID = ObjectIdentifier("1.3.6.1.5.5.7.3.36")
 
 
-def _check_existing_certficate(
+def _check_certficate(
     cert_path: Path,
     cert_type: str,
     check_future_date: bool = True,
@@ -116,7 +116,7 @@ def _check_existing_certficate(
     else:
         try:
             ca_path = config.general.data_folder / Path("certs/ca")
-            if not _check_existing_certficate(ca_path, "ca", False):
+            if not _check_certficate(ca_path, "ca", False):
                 return False
             certificate.verify_directly_issued_by(
                 _load_certificate(ca_path / "ca.crt")
