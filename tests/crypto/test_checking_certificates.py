@@ -3,11 +3,9 @@ from pathlib import Path
 
 from pytest import raises
 
-import crypto.generate_certificate as gen_certs
-from crypto.generate_certificate import (
-    _check_existing_certficate,
-    generate_certificates,
-)
+import crypto.checking_certificate as checking_certs
+from crypto.checking_certificate import _check_existing_certficate
+from crypto.generate_certificate import generate_certificates
 from crypto.loading_certificate import _load_certificate
 
 
@@ -45,7 +43,7 @@ def test_ca_validity_without_year_reserve(monkeypatch):
         def now(cls, tz=None):
             return current_time.astimezone(tz)
 
-    monkeypatch.setattr(gen_certs, "datetime", FixedDatetime)
+    monkeypatch.setattr(checking_certs, "datetime", FixedDatetime)
 
     assert (
         _check_existing_certficate(ca_path, "ca", check_future_date=False)

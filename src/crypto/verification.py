@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
 from config import config
+from crypto.checking_certificate import _check_existing_certficate
 from crypto.getting_cert_info import CertificateInfo, _get_certificate_info
 from crypto.loading_certificate import _load_certificate
 from db.hashing import calculate_hash
@@ -136,6 +137,9 @@ def verify_signature(
             return INCORRECT_SIGNATURE
 
         ca_cert_path = config.general.data_folder / Path("certs/ca")
+        if not _check_existing_certficate(ca_cert_path, "ca"):
+            raise FileNotFoundError("Не найден корректный CA сертификат")
+        ca_cert_path = ca_cert_path / "ca.crt"
         ca_certificate = _load_certificate(ca_cert_path)
 
         try:

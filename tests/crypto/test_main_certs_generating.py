@@ -4,10 +4,8 @@ from pathlib import Path
 from pytest import raises
 
 import config as app_config
-from crypto.generate_certificate import (
-    _check_existing_certficate,
-    generate_certificates,
-)
+from crypto.checking_certificate import _check_existing_certficate
+from crypto.generate_certificate import generate_certificates
 
 
 def test_simple_generating():

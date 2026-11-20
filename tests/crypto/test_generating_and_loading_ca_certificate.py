@@ -7,8 +7,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from pytest import raises
 
 import config as app_config
+from crypto.checking_certificate import _check_existing_certficate
 from crypto.generate_certificate import (
-    _check_existing_certficate,
     _generate_ca_cert,
     _load_certificate,
     _load_private_key,
