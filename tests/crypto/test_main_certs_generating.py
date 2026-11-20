@@ -4,18 +4,16 @@ from pathlib import Path
 from pytest import raises
 
 import config as app_config
-from crypto.generate_certificate import (
-    _check_existing_certficate,
-    generate_certificates,
-)
+from crypto.checking_certificate import _check_certficate
+from crypto.generate_certificate import generate_certificates
 
 
 def test_simple_generating():
     generate_certificates()
     ca_path = Path("data/certs/ca")
     sign_path = Path("data/certs/sign_certs/cert0")
-    assert _check_existing_certficate(ca_path, "ca")
-    assert _check_existing_certficate(sign_path, "signer")
+    assert _check_certficate(ca_path, "ca")
+    assert _check_certficate(sign_path, "signer")
 
 
 def test_double_generating(monkeypatch):
@@ -41,8 +39,8 @@ def test_double_generating(monkeypatch):
     assert (sign_path / "cert0").exists()
     assert (sign_path / "cert1").exists()
 
-    assert _check_existing_certficate(sign_path / "cert0", "signer") is False
-    assert _check_existing_certficate(
+    assert _check_certficate(sign_path / "cert0", "signer") is False
+    assert _check_certficate(
         sign_path / "cert1",
         "signer",
     )

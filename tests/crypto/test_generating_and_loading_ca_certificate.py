@@ -7,8 +7,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from pytest import raises
 
 import config as app_config
+from crypto.checking_certificate import _check_certficate
 from crypto.generate_certificate import (
-    _check_existing_certficate,
     _generate_ca_cert,
     _load_certificate,
     _load_private_key,
@@ -53,7 +53,7 @@ def test_public_key_equal():
 
 def test_certificate_format():
     create_test_ca()
-    assert _check_existing_certficate(Path("data/certs/ca"), "ca")
+    assert _check_certficate(Path("data/certs/ca"), "ca")
 
 
 def test_os_error():
@@ -131,7 +131,7 @@ def test_regenerates_corrupted_ca(monkeypatch):
     )
     new_signer.verify_directly_issued_by(new_ca)
 
-    assert _check_existing_certficate(
+    assert _check_certficate(
         Path("data/certs/sign_certs/cert0"),
         "signer",
     )

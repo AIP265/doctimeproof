@@ -6,7 +6,7 @@ from pathlib import Path
 from asn1crypto import tsp  # noqa: F401
 from asn1crypto import cms
 from cryptography import x509
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
@@ -212,7 +212,13 @@ def verify_signature(
                 None,
             )
 
-    except (ValueError, KeyError, InvalidSignature):
+    except (
+        ValueError,
+        KeyError,
+        InvalidSignature,
+        UnsupportedAlgorithm,
+        x509.InvalidVersion,
+    ):
         return INCORRECT_SIGNATURE
 
     with tempfile.TemporaryDirectory() as directory:
