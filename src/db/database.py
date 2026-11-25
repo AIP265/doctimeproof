@@ -133,18 +133,11 @@ def add_and_check_in_db(
         return file_id
 
 
-def get_uuid(cert_id: int, issued_at: int) -> str:
-    # Пример вывода функции
-    # {
-    #     "id": 7,
-    #     "sha256": b"...",  # хеш, 32 байта
-    #     "full_name": "Иван Иванов",
-    #     "date_of_birth": "2005-08-21",
-    #     "registered_at": 1794000000,
-    #     "reveal_fullname": 0,
-    #     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-    #     "issued_at": 1794000100,
-    # }
+def get_uuid(
+    cert_id: int,
+    issued_at: int,
+    is_anonymous: bool,
+) -> str:
     file = get_file_by_id(cert_id)
     if file is None:
         raise KeyError("Регистрация файла не найдена")
@@ -157,11 +150,12 @@ def get_uuid(cert_id: int, issued_at: int) -> str:
         INSERT INTO certificates (
             id,
             uuid,
-            issued_at
+            issued_at,
+            is_anonymous
         )
-        VALUES (?,?,?)
+        VALUES (?,?,?,?)
         """,
-        (cert_id, generated_uuid, issued_at),
+        (cert_id, generated_uuid, issued_at, int(is_anonymous)),
     )
     connection.commit()
     connection.close()
@@ -169,23 +163,22 @@ def get_uuid(cert_id: int, issued_at: int) -> str:
 
 
 def get_certificate(uuid: str) -> dict:
-    # Пример вывода функции
     # {
     #     "id": 7,
-    #     "sha256": b"...",
-    #     "full_name": None,
-    #     "date_of_birth": None,
+    #     "sha256": b"...",  # 32 байта
+    #     "full_name": "Иванов Иван Иванович",
+    #     "date_of_birth": "2005-08-21",
     #     "registered_at": 1794000000,
     #     "reveal_fullname": 0,
-    #     "status": "ok",
     #     "uuid": "550e8400-e29b-41d4-a716-446655440000",
     #     "issued_at": 1794000100,
+    #     "is_anonymous": 0,
     # }
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
     cursor.execute(
         """
-        SELECT id, uuid, issued_at
+        SELECT id, uuid, issued_at, is_anonymous
         FROM certificates
         WHERE uuid = ?
         """,
@@ -200,7 +193,5 @@ def get_certificate(uuid: str) -> dict:
         raise KeyError("Регистрация файла не найдена")
     file["uuid"] = row[1]
     file["issued_at"] = row[2]
-    if not file["reveal_fullname"]:
-        file["full_name"] = None
-        file["date_of_birth"] = None
+    file["is_anonymous"] = row[3]
     return file
