@@ -27,7 +27,8 @@ def init_db():
             CREATE TABLE IF NOT EXISTS certificates (
                 id INTEGER NOT NULL REFERENCES files(id),
                 uuid TEXT PRIMARY KEY NOT NULL,
-                issued_at INTEGER NOT NULL
+                issued_at INTEGER NOT NULL,
+                is_anonymous INTEGER NOT NULL
             )
             """
         )
