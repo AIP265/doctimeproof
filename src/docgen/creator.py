@@ -79,7 +79,7 @@ def create_certificate(file_id: int, is_anonymous: bool = False) -> str:
     if file is None:
         raise KeyError("Запись о файле с указанным ID в БД не найдена.")
     issued = datetime.now().astimezone()
-    cert_uuid = get_uuid(file_id, int(issued.timestamp()))
+    cert_uuid = get_uuid(file_id, int(issued.timestamp()), is_anonymous)
     reveal_name = not is_anonymous or file["reveal_fullname"] == 1
     register_timestamp = datetime.fromtimestamp(file["registered_at"])
     date_of_birth = datetime.strptime(file["date_of_birth"], "%Y-%m-%d")
