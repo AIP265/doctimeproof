@@ -193,16 +193,16 @@ def verify_sign_by_uuid(uuid: str) -> flask.Response:
             {"status": "failed", "message": str(ke.args[0]), "result": None}
         )
 
-    if result_from_db["reveal_fullname"] == 0:
-        fullname = result_from_db["full_name"].split()
-        fullname[0] = fullname[0][0] + "***" + fullname[0][-1]
-        fullname = " ".join(fullname)
+    if result_from_db["is_anonymous"] == 1:
+        result_from_db["date_of_birth"] = None
+        result_from_db["full_name"] = None
+    else:
+        if result_from_db["reveal_fullname"] == 0:
+            fullname = result_from_db["full_name"].split()
+            fullname[0] = fullname[0][0] + "***" + fullname[0][-1]
+            fullname = " ".join(fullname)
 
-        # DoB filtering disabled
-        dob = result_from_db["date_of_birth"]
-
-        result_from_db["date_of_birth"] = dob
-        result_from_db["full_name"] = fullname
+            result_from_db["full_name"] = fullname
 
     return jsonify(
         {
