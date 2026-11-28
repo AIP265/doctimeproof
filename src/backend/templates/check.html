@@ -1,10 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Attach for sign</title>
-</head>
-<body style="text-align: center; font-family: sans-serif; margin-top: 20vh;">
-    <p>Give me a file and I'll sign it</p>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Проверка уникальности — Doctimeproof{% endblock %}
+
+{% block content %}
+<h2>Проверка уникальности</h2>
+<p>Загрузите файл, чтобы проверить его уникальность</p>
+
+<div class="card">
+    <div class="card-body">
+
+        <form id="form" class="needs-validation" novalidate>
+            <div class="mb-3">
+                    <label for="file" class="form-label">Файл</label>
+                    <input required type="file" class="form-control" name="file" id="file">
+                </div>
+            <button type="submit" class="btn btn-primary">Проверить</button>
+        </form>
+        <div id="loading" class="d-flex flex-column align-items-center justify-content-center text-center p-2 d-none">
+            <div class="spinner-border mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5>Проверяем уникальность</h5>
+            <span>Не закрывайте страницу</span>
+        </div>
+        <div id="success" class="d-flex flex-column align-items-center justify-content-center text-center p-2 d-none">
+            <div class="d-flex align-items-center justify-content-center mb-3 rounded-circle bg-success text-white flex-shrink-0"
+                style="width: 64px; height: 64px;">
+                <i class="bi bi-check-lg" style="font-size: 2rem;"></i>
+            </div>
+            <h5>Файл уникален</h5>
+            <span>В БД сервиса файл не найден</span>
+            <span>Хеш файла: <strong class="hash"></strong></span>
+        </div>
+        <div id="failed"
+            class="d-flex flex-column align-items-center justify-content-center text-center p-2 d-none">
+            <div class="d-flex align-items-center justify-content-center mb-3 rounded-circle bg-danger text-white flex-shrink-0"
+                style="width: 64px; height: 64px;">
+                <i class="bi bi-x-lg" style="font-size: 2rem;"></i>
+            </div>
+            <h5>Файл НЕ уникален</h5>
+            <span>Файл был загружен в БД сервиса ранее</span>
+            <table class="table text-start">
+                <tr>
+                    <th scope="row">ID загруженного файла</th>
+                    <td id="fid"></td>
+                </tr>
+                <tr>
+                    <th scope="row">Дата загрузки</th>
+                    <td id="timestamp"></td>
+                </tr>
+                <tr>
+                    <th scope="row">Хеш файла</th>
+                    <td class="text-break hash"></td>
+                </tr>
+                <tr id="author-row">
+                    <th scope="row">Автор</th>
+                    <td id="author"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/check.js') }}"></script>
+{% endblock %}
