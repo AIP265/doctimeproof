@@ -9,7 +9,8 @@ from werkzeug.utils import secure_filename
 from backend.api import api_bp
 from backend.checkers import register_filename_check
 from crypto.verification import verify_signature
-from db.database import add_and_check_in_db, get_certificate
+from db.database import add_and_check_in_db, find_file_by_hash, get_certificate
+from db.hashing import calculate_hash
 from docgen.creator import create_certificate
 from docgen.temp_storage import get_base_storage_dir
 
@@ -216,6 +217,50 @@ def verify_files_with_upload() -> flask.Response:
             },
         }
     )
+
+
+@api_bp.post("/check")
+def check_file_for_existence() -> flask.Response:
+    file = request.files["file"]
+    filename = secure_filename(file.filename)
+
+    with tempfile.NamedTemporaryFile(
+        mode="w+b", suffix=os.path.splitext(filename)[1]
+    ) as temp_file:
+        file.save(temp_file.name)
+
+        hash = calculate_hash(Path(temp_file.name))
+        find_resp = find_file_by_hash(hash)
+
+        if find_resp is None:
+            return jsonify(
+                {
+                    "status": "success",
+                    "unique": True,
+                    "hash": hash.hex(),
+                    "result": None,
+                }
+            )
+
+        result = {
+            "id": find_resp["id"],
+            "uploaded": find_resp["registered_at"],
+            "author": find_resp["full_name"],
+            "dob": find_resp["date_of_birth"],
+        }
+
+        if find_resp["reveal_fullname"] == 0:
+            result["author"] = ""
+            result["dob"] = ""
+
+        return jsonify(
+            {
+                "status": "success",
+                "unique": True,
+                "hash": hash.hex(),
+                "result": result,
+            }
+        )
 
 
 @api_bp.get("/certificate/<uuid>")
