@@ -218,9 +218,6 @@ def verify_files_with_upload() -> flask.Response:
     )
 
 
-def _verify_function(pdf_file: Path, sign_file: Path) -> dict: ...
-
-
 @api_bp.get("/certificate/<uuid>")
 def verify_sign_by_uuid(uuid: str) -> flask.Response:
     try:
