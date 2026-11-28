@@ -9,7 +9,7 @@ from werkzeug.utils import secure_filename
 from backend.api import api_bp
 from backend.checkers import register_filename_check
 from crypto.verification import verify_signature
-from db.database import add_and_check_in_db
+from db.database import add_and_check_in_db, get_certificate
 from docgen.creator import create_certificate
 from docgen.temp_storage import get_base_storage_dir
 
@@ -200,19 +200,43 @@ def verify_files_with_upload() -> flask.Response:
             {"status": "failed", "message": responce[1], "result": None}
         )
 
-    cert_info = responce[2]
+
+def _verify_function(pdf_file: Path, sign_file: Path) -> dict: ...
+
+
+@api_bp.get("/certificate/<uuid>")
+def verify_sign_by_uuid(uuid: str) -> flask.Response:
+    try:
+        result_from_db = get_certificate(uuid=uuid)
+    except KeyError as ke:
+        return jsonify(
+            {"status": "failed", "message": str(ke.args[0]), "result": None}
+        )
+
+    if result_from_db["is_anonymous"] == 1:
+        result_from_db["date_of_birth"] = None
+        result_from_db["full_name"] = None
+    else:
+        if result_from_db["reveal_fullname"] == 0:
+            fullname = result_from_db["full_name"].split()
+            fullname[0] = fullname[0][0] + "***" + fullname[0][-1]
+            fullname = " ".join(fullname)
+
+            result_from_db["full_name"] = fullname
 
     return jsonify(
         {
             "status": "success",
             "message": "",
             "result": {
-                "subject": cert_info["subject"],
-                "issuer": cert_info["issuer"],
-                "serial_number": str(cert_info["serial_number"]),
-                "fingerprint": cert_info["fingerprint"],
-                "issued": int(cert_info["issue_date"].timestamp()),
-                "expires": int(cert_info["expiration_date"].timestamp()),
+                "uuid": result_from_db["uuid"],
+                "timestamp": result_from_db["issued_at"],
+                "file": {
+                    "author": result_from_db["full_name"],
+                    "dob": result_from_db["date_of_birth"],
+                    "timestamp": result_from_db["registered_at"],
+                    "hash": result_from_db["sha256"].hex(),
+                },
             },
         }
     )
