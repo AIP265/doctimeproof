@@ -256,7 +256,7 @@ def check_file_for_existence() -> flask.Response:
         return jsonify(
             {
                 "status": "success",
-                "unique": True,
+                "unique": False,
                 "hash": hash.hex(),
                 "result": result,
             }
