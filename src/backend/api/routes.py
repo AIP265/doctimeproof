@@ -8,9 +8,8 @@ from werkzeug.utils import secure_filename
 
 from backend.api import api_bp
 from backend.checkers import register_filename_check
-from db.database import add_and_check_in_db, get_certificate
 from crypto.verification import verify_signature
-from db.database import add_and_check_in_db
+from db.database import add_and_check_in_db, get_certificate
 from docgen.creator import create_certificate
 from docgen.temp_storage import get_base_storage_dir
 
@@ -201,7 +200,6 @@ def verify_files_with_upload() -> flask.Response:
             {"status": "failed", "message": responce[1], "result": None}
         )
 
-    cert_info = responce[2]
 
 def _verify_function(pdf_file: Path, sign_file: Path) -> dict: ...
 
