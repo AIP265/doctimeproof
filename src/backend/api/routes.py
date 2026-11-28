@@ -9,6 +9,8 @@ from werkzeug.utils import secure_filename
 from backend.api import api_bp
 from backend.checkers import register_filename_check
 from db.database import add_and_check_in_db, get_certificate
+from crypto.verification import verify_signature
+from db.database import add_and_check_in_db
 from docgen.creator import create_certificate
 from docgen.temp_storage import get_base_storage_dir
 
@@ -81,7 +83,6 @@ def register() -> flask.Response:
                 }
             )
 
-    # Certificate generating
     uuid = create_certificate(id, False)
 
     return jsonify(
@@ -162,24 +163,45 @@ def verify_files_with_upload() -> flask.Response:
     :rtype: flask.Response
     """
 
-    cert_pdf = request.files["cert_pdf"]
+    cert_pdf = request.files["pdf"]
     cert_pdf_name = secure_filename(cert_pdf.filename)
-    cert_sign = request.files["cert_sign"]
+    cert_sign = request.files["esig"]
     cert_sign_name = secure_filename(cert_sign.filename)
 
-    with tempfile.TemporaryDirectory(prefix="exist_files_check_") as tmp_dir:
-        cert_pdf.save(Path(tmp_dir) / cert_pdf_name)
-        cert_sign.save(Path(tmp_dir) / cert_sign_name)
-
-        responce = _verify_function(
-            pdf_file=Path(tmp_dir) / cert_pdf_name,
-            sign_file=Path(tmp_dir) / cert_sign_name,
+    if len(cert_pdf_name) < 4 or cert_pdf_name[-4:] != ".pdf":
+        return jsonify(
+            {
+                "status": "failed",
+                "message": "Файл справки должен быть в формате .pdf",
+                "result": None,
+            }
+        )
+    if len(cert_sign_name) < 4 or cert_sign_name[-4:] != ".p7s":
+        return jsonify(
+            {
+                "status": "failed",
+                "message": "Файл подписи должен быть в формате .p7s",
+                "result": None,
+            }
         )
 
-    if responce["status"] == "success":
-        return jsonify(responce)
-    return jsonify(responce)
+    with tempfile.TemporaryDirectory(prefix="exist_files_check_") as tmp_dir:
+        cert_pdf_full_path = Path(tmp_dir) / cert_pdf_name
+        cert_sign_full_path = Path(tmp_dir) / cert_sign_name
 
+        cert_pdf.save(cert_pdf_full_path)
+        cert_sign.save(cert_sign_full_path)
+
+        responce = verify_signature(
+            report_path=cert_pdf_full_path, signature_path=cert_sign_full_path
+        )
+
+    if not responce[0]:
+        return jsonify(
+            {"status": "failed", "message": responce[1], "result": None}
+        )
+
+    cert_info = responce[2]
 
 def _verify_function(pdf_file: Path, sign_file: Path) -> dict: ...
 

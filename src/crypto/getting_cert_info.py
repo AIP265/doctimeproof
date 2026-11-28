@@ -7,6 +7,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.x509.oid import NameOID
 
 from config import config
+from crypto.checking_certificate import _check_certficate
 from crypto.generate_certificate import _generate_signing_cert
 from crypto.loading_certificate import _load_certificate
 
@@ -83,7 +84,6 @@ def _find_latest_signing_certificate() -> Path:
     :raises FileNotFoundError: Если директории с сертификатами нет,
         или она пустая, или все сертификаты в ней некорректные
     """
-    from crypto.generate_certificate import _check_existing_certficate
 
     signing_certs_path = config.general.data_folder / Path("certs/sign_certs/")
     if not signing_certs_path.exists() or not signing_certs_path.is_dir():
@@ -104,7 +104,7 @@ def _find_latest_signing_certificate() -> Path:
 
     certificate_path = signing_certs_path
     for d, number in subdirs:
-        if _check_existing_certficate(d, "signer"):
+        if _check_certficate(d, "signer"):
             certificate_path = d
             break
     else:
