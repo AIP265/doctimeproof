@@ -200,6 +200,23 @@ def verify_files_with_upload() -> flask.Response:
             {"status": "failed", "message": responce[1], "result": None}
         )
 
+    cert_info = responce[2]
+
+    return jsonify(
+        {
+            "status": "success",
+            "message": "",
+            "result": {
+                "subject": cert_info["subject"],
+                "issuer": cert_info["issuer"],
+                "serial_number": str(cert_info["serial_number"]),
+                "fingerprint": cert_info["fingerprint"],
+                "issued": int(cert_info["issue_date"].timestamp()),
+                "expires": int(cert_info["expiration_date"].timestamp()),
+            },
+        }
+    )
+
 
 def _verify_function(pdf_file: Path, sign_file: Path) -> dict: ...
 
