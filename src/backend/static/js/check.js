@@ -26,7 +26,7 @@ form.onsubmit = function (event) {
             success.classList.remove('d-none');
         } else if (!resp.unique) {
             document.getElementById('fid').innerText = resp.result.id;
-            document.getElementById('timestamp').innerText = new Date(resp.result.uploaded).toLocaleString();
+            document.getElementById('timestamp').innerText = new Date(resp.result.uploaded * 1000).toLocaleString();
             if (resp.result.author && resp.result.dob) {
                 document.getElementById('author').innerText = `${resp.result.author} (${new Date(resp.result.dob).toLocaleDateString()})`;
             } else {
