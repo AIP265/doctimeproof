@@ -6,7 +6,7 @@ from backend.web import web_bp
 
 @web_bp.get("/")
 def home_page() -> flask.Response:
-    """Home-page render
+    """Отправка домашней страницы
 
     :return: Home web-page
     :rtype: flask.Response
@@ -17,7 +17,7 @@ def home_page() -> flask.Response:
 
 @web_bp.get("/register")
 def register_page() -> flask.Response:
-    """Register-page render
+    """Отправка страницы регистрации
 
     :return: Register web-page
     :rtype: flask.Response
@@ -28,7 +28,7 @@ def register_page() -> flask.Response:
 
 @web_bp.get("/verify")
 def verify_select_page() -> flask.Response:
-    """Verify-page render
+    """Отправка страницы верификации
 
     :return: Verify web-page
     :rtype: flask.Response
@@ -39,7 +39,7 @@ def verify_select_page() -> flask.Response:
 
 @web_bp.get("/check")
 def check_file_page() -> flask.Response:
-    """Check-page render
+    """Отправка страницы проверки файла на уникальность
 
     :return: Check web-page
     :rtype: flask.Response
