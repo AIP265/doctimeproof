@@ -19,6 +19,13 @@ author = (
 
 extensions = ["sphinx.ext.autodoc", "sphinx.ext.viewcode", "sphinx_rtd_theme"]
 
+autodoc_default_options = {
+    "members": True,
+    "private-members": True,
+    "undoc-members": True,
+    "show-inheritance": True,
+}
+
 templates_path = ["_templates"]
 exclude_patterns = []
 
