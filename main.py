@@ -1,3 +1,5 @@
+import ipaddress
+
 from backend import initialize
 from config import config
 from crypto.generate_certificate import generate_certificates
@@ -22,7 +24,11 @@ if __name__ == "__main__":
     if len(separated_host) != 4:
         print("Адрес хоста должен быть IPv4 адресом, состоящим из 4 октетов")
         exit(1)
-    elif separated_host[0] != "127" and config.server.host != "0.0.0.0":
+    elif (
+        not isinstance(
+            ipaddress.ip_address(config.server.host), ipaddress.IPv6Address
+        )
+    ) or (separated_host[0] != "127" and config.server.host != "0.0.0.0"):
         print(
             "Сервер возможно запустить только на адресах подсети 127.0.0.0/8, "
             "на адресе 0.0.0.0 или IPv6 адресах"
