@@ -85,11 +85,9 @@ def register() -> flask.Response:
     except KeyError as ke:
         return jsonify(
             {
-                {
-                    "status": "failed",
-                    "message": str(ke.args[0]),
-                    "certificate_id": None,
-                }
+                "status": "failed",
+                "message": str(ke.args[0]),
+                "certificate_id": None,
             }
         )
 
