@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-def register_filename_check(filename: str) -> dict:
+def register_filename_check(filename: str) -> None:
     """Проверка расширения загружаемого пользователем файла
 
     Происходит проверка, соответствует ли расширение загружаемого файла
@@ -10,7 +10,7 @@ def register_filename_check(filename: str) -> dict:
     :param filename: Имя файла с расширением.
     :type filename: str
     :return: Статус о прохождении проверки и сообщение об ошибке
-    при наличии.
+        при наличии.
     :rtype: dict
     """
 
@@ -19,15 +19,11 @@ def register_filename_check(filename: str) -> dict:
     suffixes = Path(filename).suffixes
 
     if len(suffixes) != 1:
-        return {
-            "status": "failed",
-            "message": "File must have only one extension",
-        }
-    if not (suffixes[0] in supported_formats):
-        return {
-            "status": "failed",
-            "message": "File must have one of this extensions: "
-            + str(supported_formats),
-        }
+        raise TypeError("File must have only one extension")
 
-    return {"status": "ok", "message": ""}
+    if not (suffixes[0] in supported_formats):
+        raise TypeError(
+            "File must have one of this extensions: " + str(supported_formats)
+        )
+
+    return None

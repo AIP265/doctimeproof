@@ -48,13 +48,13 @@ def register() -> flask.Response:
 
     reveal_fullname_check = request.form.get("revealFullname") == "yes"
 
-    filename_status = register_filename_check(filename)
-
-    if filename_status["status"] != "ok":
+    try:
+        register_filename_check(filename)
+    except TypeError as te:
         return jsonify(
             {
                 "status": "failed",
-                "message": filename_status["message"],
+                "message": str(te.args[0]),
                 "certificate_id": None,
             }
         )
@@ -80,7 +80,18 @@ def register() -> flask.Response:
                 }
             )
 
-    uuid = create_certificate(id, False)
+    try:
+        uuid = create_certificate(id, False)
+    except KeyError as ke:
+        return jsonify(
+            {
+                {
+                    "status": "failed",
+                    "message": str(ke.args[0]),
+                    "certificate_id": None,
+                }
+            }
+        )
 
     return jsonify(
         {"status": "success", "message": "", "certificate_id": uuid}
@@ -189,9 +200,14 @@ def verify_files_with_upload() -> flask.Response:
         cert_pdf.save(cert_pdf_full_path)
         cert_sign.save(cert_sign_full_path)
 
-        responce = verify_signature(
-            report_path=cert_pdf_full_path, signature_path=cert_sign_full_path
-        )
+        try:
+            responce = verify_signature(
+                report_path=cert_pdf_full_path,
+                signature_path=cert_sign_full_path,
+            )
+        except (TypeError, FileNotFoundError, OSError) as err:
+            print(err.args[0])
+            return flask.Response(status=500)
 
     if not responce[0]:
         return jsonify(
