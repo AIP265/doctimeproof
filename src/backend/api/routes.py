@@ -50,13 +50,13 @@ def register() -> flask.Response:
     reveal_fullname_check = request.form.get("revealFullname") == "yes"
 
     # Uploading file check
-    filename_status = register_filename_check(filename)
-
-    if filename_status["status"] != "ok":
+    try:
+        register_filename_check(filename)
+    except TypeError as te:
         return jsonify(
             {
                 "status": "failed",
-                "message": filename_status["message"],
+                "message": str(te.args[0]),
                 "certificate_id": None,
             }
         )
