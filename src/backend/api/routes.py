@@ -203,9 +203,14 @@ def verify_files_with_upload() -> flask.Response:
         cert_pdf.save(cert_pdf_full_path)
         cert_sign.save(cert_sign_full_path)
 
-        responce = verify_signature(
-            report_path=cert_pdf_full_path, signature_path=cert_sign_full_path
-        )
+        try:
+            responce = verify_signature(
+                report_path=cert_pdf_full_path,
+                signature_path=cert_sign_full_path,
+            )
+        except (TypeError, FileNotFoundError, OSError) as err:
+            print(err.args[0])
+            return flask.Response(status=500)
 
     if not responce[0]:
         return jsonify(
