@@ -17,5 +17,4 @@ if __name__ == "__main__":
         print(va.args[0])
         exit(1)
 
-    # Standart Flask app.run function
     initialize().run()
