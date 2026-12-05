@@ -37,7 +37,6 @@ def register() -> flask.Response:
     :rtype: flask.Responce
     """
 
-    # Get all fields from frontend form
     name = request.form.get("name")
     surname = request.form.get("surname")
     patronymic = request.form.get("patronymic")
@@ -49,7 +48,6 @@ def register() -> flask.Response:
 
     reveal_fullname_check = request.form.get("revealFullname") == "yes"
 
-    # Uploading file check
     try:
         register_filename_check(filename)
     except TypeError as te:
@@ -61,7 +59,6 @@ def register() -> flask.Response:
             }
         )
 
-    # Working with file
     with tempfile.NamedTemporaryFile(
         mode="w+b", suffix=os.path.splitext(filename)[1]
     ) as temp_file:
@@ -237,6 +234,26 @@ def verify_files_with_upload() -> flask.Response:
 
 @api_bp.post("/check")
 def check_file_for_existence() -> flask.Response:
+    """Проверка загруженного файла на уникальность
+
+    Пользователь загружает файл и получает ответ: был ли файл, который он
+    загрузил, загружен ранее. Если был, то кем и когда.
+
+    :return: Объект формата:
+    {
+        "status": "Статус успешности выполнения проверки",
+        "unique": "Флаг, уникален ли проверяемый файл",
+        "hash": "Хэш файла",
+        "result": {
+            "id": "Идентификатор файла",
+            "uploaded": "Дата загрузки",
+            "author": "ФИО автора файла",
+            "dob": "Дата рождения автора файла"
+        }
+    }
+    :rtype: flask.Response
+    """
+
     file = request.files["file"]
     filename = secure_filename(file.filename)
 
@@ -281,6 +298,34 @@ def check_file_for_existence() -> flask.Response:
 
 @api_bp.get("/certificate/<uuid>")
 def verify_sign_by_uuid(uuid: str) -> flask.Response:
+    """Получение информации о справке по UUID
+
+    Пользователь вводит UUID справки и получает информацию о том, существует
+    ли справка с таким UUID, если существует, то возвращаются все её поля.
+    Если справка анонимная, то пользователю не возвращаются ФИО автора и его
+    дата рождения. Если при загрузке файла автор указал, что его данные не
+    нужно раскрывать, то его ФИО и дата рождения скрываются.
+
+    :param uuid: Идентификатор справки
+    :type uuid: str
+    :return: Объект формата:
+    {
+        "status": "Статус успешности получения информации",
+        "message": "Сообщение об ошибке при наличии",
+        "result": {
+            "uuid": "UUID справки",
+            "timestamp": "Дата формирования справки",
+            "file": {
+                "author": "Автор файла, к которому выдана справка",
+                "dob": "Дата рождения автора",
+                "timestamp": "Дата загрузки файла",
+                "hash": "Хэш файла",
+            },
+        },
+    }
+    :rtype: flask.Response
+    """
+
     try:
         result_from_db = get_certificate(uuid=uuid)
     except KeyError as ke:
