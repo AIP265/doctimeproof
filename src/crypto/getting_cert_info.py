@@ -16,30 +16,27 @@ class CertificateInfo(TypedDict):
     """Информация о сертификате
 
     Все ключи обязательны
-
-    :ivar serial_number: Серийный номер сертификата
-    :vartype serial_number: int
-    :ivar fingerprint: Fingerprint сертификата в SHA-256 в hex формате
-    :vartype fingerprint: str
-    :ivar subject: Значение поля ``CN`` в сертификате
-    :vartype subject: str
-    :ivar issuer: Значение поля ``CN`` в сертификате, которым подписан
-        данный сертификат
-    :vartype issuer: str
-    :ivar organization_name: Значение поля ``O`` в сертификате
-    :vartype organization_name: str
-    :ivar issue_date: Дата начала действия сертификата UTC
-    :vartype issue_date: datetime.datetime
-    :ivar expiration_date: Дата окончания действия сертификата по UTC
-    :vartype expiration_date: datetime.datetime
     """
 
+    #: Серийный номер сертификата.
     serial_number: int
+
+    #: Отпечаток сертификата в SHA-256 в шестандцатеричном формате
     fingerprint: str
+
+    #: Значение поля ``CN`` в сертификате.
     subject: str
+
+    #: Значение поля ``CN`` в сертификате издателя.
     issuer: str
+
+    #: Значение поля ``O`` в сертификате.
     organization_name: str
+
+    #: Дата начала действия сертификата UTC.
     issue_date: datetime
+
+    #: Дата окончания действия сертификата по UTC
     expiration_date: datetime
 
 
