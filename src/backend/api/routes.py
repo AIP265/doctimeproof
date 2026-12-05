@@ -83,7 +83,18 @@ def register() -> flask.Response:
                 }
             )
 
-    uuid = create_certificate(id, False)
+    try:
+        uuid = create_certificate(id, False)
+    except KeyError as ke:
+        return jsonify(
+            {
+                {
+                    "status": "failed",
+                    "message": str(ke.args[0]),
+                    "certificate_id": None,
+                }
+            }
+        )
 
     return jsonify(
         {"status": "success", "message": "", "certificate_id": uuid}
