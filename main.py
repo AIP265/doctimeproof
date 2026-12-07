@@ -20,19 +20,9 @@ if __name__ == "__main__":
         print(va.args[0])
         exit(1)
 
-    separated_host = config.server.host.split(".")
-    if len(separated_host) != 4:
-        print("Адрес хоста должен быть IPv4 адресом, состоящим из 4 октетов")
-        exit(1)
-    elif (
-        not isinstance(
-            ipaddress.ip_address(config.server.host), ipaddress.IPv6Address
-        )
-    ) or (separated_host[0] != "127" and config.server.host != "0.0.0.0"):
-        print(
-            "Сервер возможно запустить только на адресах подсети 127.0.0.0/8, "
-            "на адресе 0.0.0.0 или IPv6 адресах"
-        )
-        exit(1)
+    try:
+        host_address = ipaddress.ip_address(config.server.host)
+    except ValueError:
+        print("Адрес хоста должен быть валидным IPv4 или IPv6 адресом")
 
     initialize().run(host=config.server.host, port=config.server.port)
