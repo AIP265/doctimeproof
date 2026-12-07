@@ -4,13 +4,13 @@ from asn1crypto import cms
 from cryptography.hazmat.primitives import hashes
 from pytest import raises
 
-from crypto.generate_certificate import generate_certificates
-from crypto.getting_cert_info import (
+from doctimeproof.crypto.generate_certificate import generate_certificates
+from doctimeproof.crypto.getting_cert_info import (
     _find_latest_signing_certificate,
     get_latest_signing_certificate_info,
 )
-from crypto.loading_certificate import _load_certificate
-from crypto.signing import get_report_signature
+from doctimeproof.crypto.loading_certificate import _load_certificate
+from doctimeproof.crypto.signing import get_report_signature
 
 
 def create_signed_report():

@@ -1,7 +1,7 @@
 from flask import Flask
 
-from backend.api import api_bp
-from backend.web import web_bp
+from doctimeproof.backend.api import api_bp
+from doctimeproof.backend.web import web_bp
 
 
 def initialize() -> Flask:

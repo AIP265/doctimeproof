@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID, ObjectIdentifier
 
 from config import config, get_full_certificate_config
-from crypto.loading_certificate import _load_certificate
+from doctimeproof.crypto.loading_certificate import _load_certificate
 
 DOCUMENT_SIGNING_OID = ObjectIdentifier("1.3.6.1.5.5.7.3.36")
 

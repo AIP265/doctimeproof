@@ -11,9 +11,12 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
 from config import config
-from crypto.getting_cert_info import CertificateInfo, _get_certificate_info
-from crypto.loading_certificate import _load_certificate
-from db.hashing import calculate_hash
+from doctimeproof.crypto.getting_cert_info import (
+    CertificateInfo,
+    _get_certificate_info,
+)
+from doctimeproof.crypto.loading_certificate import _load_certificate
+from doctimeproof.db.hashing import calculate_hash
 
 
 def verify_signature(

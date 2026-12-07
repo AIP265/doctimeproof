@@ -6,13 +6,17 @@ import flask
 from flask import jsonify, request, send_file
 from werkzeug.utils import secure_filename
 
-from backend.api import api_bp
-from backend.checkers import register_filename_check
-from crypto.verification import verify_signature
-from db.database import add_and_check_in_db, find_file_by_hash, get_certificate
-from db.hashing import calculate_hash
-from docgen.creator import create_certificate
-from docgen.temp_storage import get_base_storage_dir
+from doctimeproof.backend.api import api_bp
+from doctimeproof.backend.checkers import register_filename_check
+from doctimeproof.crypto.verification import verify_signature
+from doctimeproof.db.database import (
+    add_and_check_in_db,
+    find_file_by_hash,
+    get_certificate,
+)
+from doctimeproof.db.hashing import calculate_hash
+from doctimeproof.docgen.creator import create_certificate
+from doctimeproof.docgen.temp_storage import get_base_storage_dir
 
 
 @api_bp.post("/register")

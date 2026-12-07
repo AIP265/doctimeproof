@@ -1,8 +1,8 @@
 import shutil
 from pathlib import Path
 
-from crypto.checking_certificate import _check_certficate
-from crypto.generate_certificate import _generate_signing_cert
+from doctimeproof.crypto.checking_certificate import _check_certficate
+from doctimeproof.crypto.generate_certificate import _generate_signing_cert
 from tests.crypto.test_generating_and_loading_ca_certificate import (
     create_test_ca,
 )

@@ -10,8 +10,14 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
 from config import config, get_full_certificate_config
-from crypto.checking_certificate import DOCUMENT_SIGNING_OID, _check_certficate
-from crypto.loading_certificate import _load_certificate, _load_private_key
+from doctimeproof.crypto.checking_certificate import (
+    DOCUMENT_SIGNING_OID,
+    _check_certficate,
+)
+from doctimeproof.crypto.loading_certificate import (
+    _load_certificate,
+    _load_private_key,
+)
 
 
 def generate_certificates() -> None:

@@ -2,4 +2,4 @@ from flask import Blueprint
 
 web_bp = Blueprint("web", __name__)
 
-from backend.web import routes  # noqa: E402 F401
+from doctimeproof.backend.web import routes  # noqa: E402 F401

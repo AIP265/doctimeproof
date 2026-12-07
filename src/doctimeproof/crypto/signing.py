@@ -8,9 +8,15 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import pkcs7
 
 from config import config
-from crypto.checking_certificate import _check_certficate
-from crypto.getting_cert_info import CertificateInfo, _get_certificate_info
-from crypto.loading_certificate import _load_certificate, _load_private_key
+from doctimeproof.crypto.checking_certificate import _check_certficate
+from doctimeproof.crypto.getting_cert_info import (
+    CertificateInfo,
+    _get_certificate_info,
+)
+from doctimeproof.crypto.loading_certificate import (
+    _load_certificate,
+    _load_private_key,
+)
 
 
 def get_report_signature(

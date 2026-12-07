@@ -173,6 +173,7 @@ def get_full_certificate_config() -> CertificateFullConfig:
     :return: Полная конфигурация для сертификатов ЭП
     :rtype: CertificateFullConfig
     """
+    config = _get_config()
     return CertificateFullConfig(
         organization_name=config.general.organization_name,
         ca_common_name=config.certificate.ca_common_name,
@@ -180,8 +181,19 @@ def get_full_certificate_config() -> CertificateFullConfig:
     )
 
 
-config = _load_config()
+def _get_config() -> Config:
+    global config
+    if "config" not in globals():
+        config = _load_config()
+    return config
+
+
+def __getattr__(name: str) -> Config:
+    if name == "config":
+        return _get_config()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 if __name__ == "__main__":
     print("=== Актуальная конфигурация ===")
-    print(config)
+    print(_get_config())

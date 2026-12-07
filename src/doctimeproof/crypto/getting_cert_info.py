@@ -7,9 +7,9 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.x509.oid import NameOID
 
 from config import config
-from crypto.checking_certificate import _check_certficate
-from crypto.generate_certificate import _generate_signing_cert
-from crypto.loading_certificate import _load_certificate
+from doctimeproof.crypto.checking_certificate import _check_certficate
+from doctimeproof.crypto.generate_certificate import _generate_signing_cert
+from doctimeproof.crypto.loading_certificate import _load_certificate
 
 
 class CertificateInfo(TypedDict):

@@ -5,8 +5,10 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from pytest import raises
 
-from crypto.generate_certificate import generate_certificates
-from crypto.getting_cert_info import get_latest_signing_certificate_info
+from doctimeproof.crypto.generate_certificate import generate_certificates
+from doctimeproof.crypto.getting_cert_info import (
+    get_latest_signing_certificate_info,
+)
 
 
 def test_getting_info_type():

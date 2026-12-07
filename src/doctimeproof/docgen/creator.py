@@ -16,12 +16,12 @@ from reportlab.platypus import (
 )
 
 from config import config
-from crypto.getting_cert_info import (
+from doctimeproof.crypto.getting_cert_info import (
     CertificateInfo,
     get_latest_signing_certificate_info,
 )
-from crypto.signing import get_report_signature
-from db.database import get_file_by_id, get_uuid
+from doctimeproof.crypto.signing import get_report_signature
+from doctimeproof.db.database import get_file_by_id, get_uuid
 
 from .temp_storage import _get_named_storage_file
 

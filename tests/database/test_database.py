@@ -5,8 +5,8 @@ from uuid import UUID, uuid4
 
 import pytest
 
-import db
-from db import database
+import doctimeproof.db as db
+from doctimeproof.db import database
 
 
 @pytest.fixture

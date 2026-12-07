@@ -1,9 +1,9 @@
 import ipaddress
 
-from backend import initialize
 from config import config
-from crypto.generate_certificate import generate_certificates
-from db import init_db
+from doctimeproof.backend import initialize
+from doctimeproof.crypto.generate_certificate import generate_certificates
+from doctimeproof.db import init_db
 
 if __name__ == "__main__":
     init_db()

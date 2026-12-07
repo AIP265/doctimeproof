@@ -1,7 +1,7 @@
 import flask
 from flask import render_template
 
-from backend.web import web_bp
+from doctimeproof.backend.web import web_bp
 
 
 @web_bp.get("/")
