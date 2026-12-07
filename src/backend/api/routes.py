@@ -37,7 +37,6 @@ def register() -> flask.Response:
     :rtype: flask.Responce
     """
 
-    # Get all fields from frontend form
     name = request.form.get("name")
     surname = request.form.get("surname")
     patronymic = request.form.get("patronymic")
@@ -49,19 +48,17 @@ def register() -> flask.Response:
 
     reveal_fullname_check = request.form.get("revealFullname") == "yes"
 
-    # Uploading file check
-    filename_status = register_filename_check(filename)
-
-    if filename_status["status"] != "ok":
+    try:
+        register_filename_check(filename)
+    except TypeError as te:
         return jsonify(
             {
                 "status": "failed",
-                "message": filename_status["message"],
+                "message": str(te.args[0]),
                 "certificate_id": None,
             }
         )
 
-    # Working with file
     with tempfile.NamedTemporaryFile(
         mode="w+b", suffix=os.path.splitext(filename)[1]
     ) as temp_file:
@@ -83,7 +80,16 @@ def register() -> flask.Response:
                 }
             )
 
-    uuid = create_certificate(id, False)
+    try:
+        uuid = create_certificate(id, False)
+    except KeyError as ke:
+        return jsonify(
+            {
+                "status": "failed",
+                "message": str(ke.args[0]),
+                "certificate_id": None,
+            }
+        )
 
     return jsonify(
         {"status": "success", "message": "", "certificate_id": uuid}
@@ -192,9 +198,14 @@ def verify_files_with_upload() -> flask.Response:
         cert_pdf.save(cert_pdf_full_path)
         cert_sign.save(cert_sign_full_path)
 
-        responce = verify_signature(
-            report_path=cert_pdf_full_path, signature_path=cert_sign_full_path
-        )
+        try:
+            responce = verify_signature(
+                report_path=cert_pdf_full_path,
+                signature_path=cert_sign_full_path,
+            )
+        except (TypeError, FileNotFoundError, OSError) as err:
+            print(err.args[0])
+            return flask.Response(status=500)
 
     if not responce[0]:
         return jsonify(
@@ -221,6 +232,26 @@ def verify_files_with_upload() -> flask.Response:
 
 @api_bp.post("/check")
 def check_file_for_existence() -> flask.Response:
+    """Проверка загруженного файла на уникальность
+
+    Пользователь загружает файл и получает ответ: был ли файл, который он
+    загрузил, загружен ранее. Если был, то кем и когда.
+
+    :return: Объект формата:
+    {
+        "status": "Статус успешности выполнения проверки",
+        "unique": "Флаг, уникален ли проверяемый файл",
+        "hash": "Хэш файла",
+        "result": {
+            "id": "Идентификатор файла",
+            "uploaded": "Дата загрузки",
+            "author": "ФИО автора файла",
+            "dob": "Дата рождения автора файла"
+        }
+    }
+    :rtype: flask.Response
+    """
+
     file = request.files["file"]
     filename = secure_filename(file.filename)
 
@@ -265,6 +296,34 @@ def check_file_for_existence() -> flask.Response:
 
 @api_bp.get("/certificate/<uuid>")
 def verify_sign_by_uuid(uuid: str) -> flask.Response:
+    """Получение информации о справке по UUID
+
+    Пользователь вводит UUID справки и получает информацию о том, существует
+    ли справка с таким UUID, если существует, то возвращаются все её поля.
+    Если справка анонимная, то пользователю не возвращаются ФИО автора и его
+    дата рождения. Если при загрузке файла автор указал, что его данные не
+    нужно раскрывать, то его ФИО и дата рождения скрываются.
+
+    :param uuid: Идентификатор справки
+    :type uuid: str
+    :return: Объект формата:
+    {
+        "status": "Статус успешности получения информации",
+        "message": "Сообщение об ошибке при наличии",
+        "result": {
+            "uuid": "UUID справки",
+            "timestamp": "Дата формирования справки",
+            "file": {
+                "author": "Автор файла, к которому выдана справка",
+                "dob": "Дата рождения автора",
+                "timestamp": "Дата загрузки файла",
+                "hash": "Хэш файла",
+            },
+        },
+    }
+    :rtype: flask.Response
+    """
+
     try:
         result_from_db = get_certificate(uuid=uuid)
     except KeyError as ke:

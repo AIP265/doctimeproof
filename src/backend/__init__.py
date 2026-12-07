@@ -18,6 +18,4 @@ def initialize() -> Flask:
     app.register_blueprint(web_bp)
     app.register_blueprint(api_bp, url_prefix="/api/v1")
 
-    # app.config['UPLOAD_FOLDER'] = tempfile.gettempdir() + '/doctimeproof/'
-
     return app
