@@ -26,6 +26,8 @@ autodoc_default_options = {
     "show-inheritance": True,
 }
 
+autodoc_mock_imports = ["config"]
+
 templates_path = ["_templates"]
 exclude_patterns = []
 
