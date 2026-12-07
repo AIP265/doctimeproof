@@ -75,7 +75,7 @@ def _find_latest_signing_certificate() -> Path:
     Возвращает путь к корректному сертификату подписанта с самым
     большим номером.
 
-    :returns: Путь к сертификату (к *.crt файлу)
+    :returns: Путь к сертификату (к ``*.crt`` файлу)
     :rtype: pathlib.Path
 
     :raises FileNotFoundError: Если директории с сертификатами нет,
@@ -115,7 +115,7 @@ def _get_certificate_info(certificate_path: Path) -> CertificateInfo:
     Возвращает информацию о сертификате. Необходимо использовать
     после проверки корректности сертификата.
 
-    :param certificate_path: Путь к *.crt файлу
+    :param certificate_path: Путь к ``*.crt`` файлу
     :type certificate_path: Path
 
     :raises TypeError: Выдает, если неправильный тип данных аргумента функции
