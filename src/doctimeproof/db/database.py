@@ -1,3 +1,6 @@
+"""Добавление и поиск регистраций файлов и справок в SQLite.
+"""
+
 import sqlite3
 import time
 import uuid
@@ -18,6 +21,17 @@ class FileRecord(TypedDict):
 
 
 def find_file_by_hash(file_hash: bytes) -> dict | None:
+    """Находит регистрации файла по SHA-256
+
+    :param file_hash: SHA-256 искомого файла в виде 32 байтов.
+    :type file_hash: bytes
+    :return: Словарь с полями id, sha256, full_name,
+        date_of_birth, registered_at и reveal_fullname.
+        Если запись отсутствует, возвращается None.
+    :rtype: dict | None
+    :raises sqlite3.Error: При ошибке обращения к базе данных.
+    """
+
     connection = sqlite3.connect(DB_PATH)
     try:
         cursor = connection.cursor()
@@ -46,6 +60,16 @@ def find_file_by_hash(file_hash: bytes) -> dict | None:
 
 
 def get_file_by_id(file_id: int) -> dict | None:
+    """Находит регистрацию файла по её числовому ID.
+
+    :param file_id: ID регистрации из таблицы files.
+    :type file_id: int
+    :return: Словарь с полями id, sha256, full_name,
+        date_of_birth, registered_at и reveal_fullname.
+        Если запись отсутствует, возвращается None.
+    :rtype: dict | None
+    :raises sqlite3.Error: При ошибке обращения к базе данных.
+    """
     connection = sqlite3.connect(DB_PATH)
     try:
         cursor = connection.cursor()
@@ -82,6 +106,30 @@ def add_file(
     reveal_fullname: bool,
     connection: sqlite3.Connection,
 ) -> int:
+    """Добавляет регистрацию в базу данных
+
+    Время регистрации определяется по системным часам.
+    ID новой записи создаётся SQLite автоматически.
+
+    Функция выполняет commit переданного соединения.
+    Закрытие соединения выполняет вызывающий код.
+
+    :param file_hash: SHA-256 файла в виде 32 байтов.
+    :type file_hash: bytes
+    :param full_name: ФИО автора.
+    :type full_name: str
+    :param date_of_birth: Дата рождения в формате YYYY-MM-DD.
+    :type date_of_birth: str
+    :param reveal_fullname: Согласие автора на раскрытие данных.
+    :type reveal_fullname: bool
+    :param connection: Открытое соединение с базой данных.
+    :type connection: sqlite3.Connection
+    :return: ID добавленной регистрации.
+    :rtype: int
+    :raises sqlite3.IntegrityError: При повторном хеше
+        или нарушении других ограничений таблицы.
+    :raises sqlite3.Error: При других ошибках работы с БД.
+    """
     cursor = connection.cursor()
     cursor.execute(
         """
@@ -113,6 +161,27 @@ def add_and_check_in_db(
     path_to_file: Path,
     reveal_fullname: bool,
 ) -> int:
+    """
+    Регистрирует файл с предварительной проверкой дубликата.
+
+    Вычисляет SHA-256 содержимого файла и ищет его в базе.
+    Если совпадений нет, добавляет новую регистрацию.
+
+    :param full_name: ФИО автора.
+    :type full_name: str
+    :param date_of_birth: Дата рождения в формате YYYY-MM-DD.
+    :type date_of_birth: str
+    :param path_to_file: Путь к регистрируемому файлу.
+    :type path_to_file: Path
+    :param reveal_fullname: Согласие автора на раскрытие данных.
+    :type reveal_fullname: bool
+    :return: ID новой регистрации файла.
+    :rtype: int
+    :raises ValueError: Если файл с таким хешем уже зарегистрирован.
+    :raises OSError: При ошибке чтения файла.
+    :raises sqlite3.Error: При ошибке обращения к базе данных.
+    """
+
     hash = calculate_hash(path_to_file)
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
@@ -138,6 +207,19 @@ def get_uuid(
     issued_at: int,
     is_anonymous: bool,
 ) -> str:
+    """Создаёт запись о справке и возвращает её UUID.
+
+    :param cert_id: ID регистрации файла из таблицы files.
+    :type cert_id: int
+    :param issued_at: Unix-время выдачи справки в секундах.
+    :type issued_at: int
+    :param is_anonymous: True, если справка выдана анонимно.
+    :type is_anonymous: bool
+    :return: UUID созданной справки строкой.
+    :rtype: str
+    :raises KeyError: Если регистрация файла не найдена.
+    :raises sqlite3.Error: При ошибке обращения к базе данных.
+    """
     file = get_file_by_id(cert_id)
     if file is None:
         raise KeyError("Регистрация файла не найдена")
@@ -163,17 +245,18 @@ def get_uuid(
 
 
 def get_certificate(uuid: str) -> dict:
-    # {
-    #     "id": 7,
-    #     "sha256": b"...",  # 32 байта
-    #     "full_name": "Иванов Иван Иванович",
-    #     "date_of_birth": "2005-08-21",
-    #     "registered_at": 1794000000,
-    #     "reveal_fullname": 0,
-    #     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-    #     "issued_at": 1794000100,
-    #     "is_anonymous": 0,
-    # }
+    """Возвращает сведения о справке и зарегистрированном файле по UUID
+
+    :param uuid: UUID искомой справки.
+    :type uuid: str
+    :return: Словарь с полями id, sha256, full_name,
+        date_of_birth, registered_at, reveal_fullname,
+        uuid, issued_at и is_anonymous.
+    :rtype: dict
+    :raises KeyError: Если справка или связанная регистрация
+        файла не найдена.
+    :raises sqlite3.Error: При ошибке обращения к базе данных.
+    """
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
     cursor.execute(
