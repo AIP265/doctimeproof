@@ -33,8 +33,8 @@ def _load_private_key(private_key_path: Path) -> ec.EllipticCurvePrivateKey:
     :param private_key_path: Путь к приватному ключу сертификата
     :type private_key_path: Path
 
-    :raises TypeError: Выдает, если неправильный тип данных аргумента функции
-        или неправильный тип приватного ключа
+    :raises TypeError: Выдает, если неправильный тип данных аргумента
+        функции или неправильный тип приватного ключа
     :raises OSError: Если возникла ошибка при открытии или чтении файла
     :raises ValueError: Если неверный формат ключа в файле
 

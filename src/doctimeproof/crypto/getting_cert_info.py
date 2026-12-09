@@ -55,9 +55,11 @@ def get_latest_signing_certificate_info() -> CertificateInfo:
     :returns: Данные сертификата
     :rtype: CertificateInfo
 
-    :raises ValueError: Если формат сертификата после открытия некорректный
-        или тип данных у полей ``O`` или ``CN`` некорректный
-    :raises OSError: Если возникла ошибка при открытии или чтении файла
+    :raises ValueError: Если формат сертификата после открытия
+        некорректный или тип данных у полей ``O`` или ``CN``
+        некорректный
+    :raises OSError: Если возникла ошибка при открытии или чтении
+        файла
     """
     try:
         certificate_path = _find_latest_signing_certificate()
@@ -121,9 +123,10 @@ def _get_certificate_info(certificate_path: Path) -> CertificateInfo:
     :param certificate_path: Путь к *.crt файлу
     :type certificate_path: Path
 
-    :raises TypeError: Выдает, если неправильный тип данных аргумента функции
-    :raises ValueError: Выдает, если неккоректные поля ``O`` или ``CN`` в
-        сертификате или при ошибке загрузки сертификата
+    :raises TypeError: Выдает, если неправильный тип данных аргумента
+        функции
+    :raises ValueError: Выдает, если неккоректные поля ``O`` или ``CN``
+        в сертификате или при ошибке загрузки сертификата
     :raises OSError: Выдает, если возникает ошибка при чтении файла
 
     :returns: Информация о сертификате
