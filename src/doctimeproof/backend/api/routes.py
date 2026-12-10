@@ -21,7 +21,7 @@ from doctimeproof.docgen.temp_storage import get_base_storage_dir
 
 @api_bp.post("/register")
 def register() -> flask.Response:
-    """Регистрация нового файла
+    """Регистрация нового файла.
 
     Выполняется попытка создании справки для нового файла. Для этого из
     запроса извлекаются: имя пользователя и его дата рождения - идентификаторы
@@ -40,7 +40,6 @@ def register() -> flask.Response:
     }
     :rtype: flask.Responce
     """
-
     name = request.form.get("name")
     surname = request.form.get("surname")
     patronymic = request.form.get("patronymic")
@@ -102,7 +101,7 @@ def register() -> flask.Response:
 
 @api_bp.get("/certificate/<uuid>/pdf")
 def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
-    """Выдача pdf-файла справки
+    """Выдача pdf-файла справки.
 
     Выдаётся pdf-файл справки c соответствующим uuid.
 
@@ -111,7 +110,6 @@ def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
     :return: Файл в формате pdf
     :rtype: flask.Response
     """
-
     pdf_file = get_base_storage_dir() / Path(uuid + ".pdf")
 
     if pdf_file.exists():
@@ -126,7 +124,7 @@ def get_certificate_pdf_by_uuid(uuid: str) -> flask.Response:
 
 @api_bp.get("/certificate/<uuid>/signature")
 def get_certificate_signature_by_uuid(uuid: str) -> flask.Response:
-    """Выдача файла подписи
+    """Выдача файла подписи.
 
     Выдаётся файл подписи справки с соответствующим uuid.
 
@@ -135,7 +133,6 @@ def get_certificate_signature_by_uuid(uuid: str) -> flask.Response:
     :return: Файл в формате p7s
     :rtype: flask.Response
     """
-
     sign_file = get_base_storage_dir() / Path(uuid + ".pdf.p7s")
 
     if sign_file.exists():
@@ -150,7 +147,7 @@ def get_certificate_signature_by_uuid(uuid: str) -> flask.Response:
 
 @api_bp.post("/verify")
 def verify_files_with_upload() -> flask.Response:
-    """Проверка справки по подписи
+    """Проверка справки по подписи.
 
     Пользователь отправляет файл справки в формате pdf и файл подписи
     в формате p7s. Файлы проверяются на корректность подписи. В случае
@@ -172,7 +169,6 @@ def verify_files_with_upload() -> flask.Response:
     }
     :rtype: flask.Response
     """
-
     cert_pdf = request.files["pdf"]
     cert_pdf_name = secure_filename(cert_pdf.filename)
     cert_sign = request.files["esig"]
@@ -236,26 +232,18 @@ def verify_files_with_upload() -> flask.Response:
 
 @api_bp.post("/check")
 def check_file_for_existence() -> flask.Response:
-    """Проверка загруженного файла на уникальность
+    """Проверка загруженного файла на уникальность.
 
-    Пользователь загружает файл и получает ответ: был ли файл, который он
-    загрузил, загружен ранее. Если был, то кем и когда.
+    Пользователь загружает файл и получает ответ: был ли файл, который
+    он загрузил, загружен ранее. Если был, то кем и когда.
 
-    :return: Объект формата:
-    {
-        "status": "Статус успешности выполнения проверки",
-        "unique": "Флаг, уникален ли проверяемый файл",
-        "hash": "Хэш файла",
-        "result": {
-            "id": "Идентификатор файла",
-            "uploaded": "Дата загрузки",
-            "author": "ФИО автора файла",
-            "dob": "Дата рождения автора файла"
-        }
-    }
+    :return: Объект формата: { "status": "Статус успешности выполнения
+        проверки", "unique": "Флаг, уникален ли проверяемый файл",
+        "hash": "Хэш файла", "result": { "id": "Идентификатор файла",
+        "uploaded": "Дата загрузки", "author": "ФИО автора файла",
+        "dob": "Дата рождения автора файла" } }
     :rtype: flask.Response
     """
-
     file = request.files["file"]
     filename = secure_filename(file.filename)
 
@@ -300,34 +288,25 @@ def check_file_for_existence() -> flask.Response:
 
 @api_bp.get("/certificate/<uuid>")
 def verify_sign_by_uuid(uuid: str) -> flask.Response:
-    """Получение информации о справке по UUID
+    """Получение информации о справке по UUID.
 
-    Пользователь вводит UUID справки и получает информацию о том, существует
-    ли справка с таким UUID, если существует, то возвращаются все её поля.
-    Если справка анонимная, то пользователю не возвращаются ФИО автора и его
-    дата рождения. Если при загрузке файла автор указал, что его данные не
-    нужно раскрывать, то его ФИО и дата рождения скрываются.
+    Пользователь вводит UUID справки и получает информацию о том,
+    существует ли справка с таким UUID, если существует, то возвращаются
+    все её поля. Если справка анонимная, то пользователю не возвращаются
+    ФИО автора и его дата рождения. Если при загрузке файла автор
+    указал, что его данные не нужно раскрывать, то его ФИО и дата
+    рождения скрываются.
 
     :param uuid: Идентификатор справки
     :type uuid: str
-    :return: Объект формата:
-    {
-        "status": "Статус успешности получения информации",
-        "message": "Сообщение об ошибке при наличии",
-        "result": {
-            "uuid": "UUID справки",
-            "timestamp": "Дата формирования справки",
-            "file": {
-                "author": "Автор файла, к которому выдана справка",
-                "dob": "Дата рождения автора",
-                "timestamp": "Дата загрузки файла",
-                "hash": "Хэш файла",
-            },
-        },
-    }
+    :return: Объект формата: { "status": "Статус успешности получения
+        информации", "message": "Сообщение об ошибке при наличии",
+        "result": { "uuid": "UUID справки", "timestamp": "Дата
+        формирования справки", "file": { "author": "Автор файла, к
+        которому выдана справка", "dob": "Дата рождения автора",
+        "timestamp": "Дата загрузки файла", "hash": "Хэш файла", }, }, }
     :rtype: flask.Response
     """
-
     try:
         result_from_db = get_certificate(uuid=uuid)
     except KeyError as ke:

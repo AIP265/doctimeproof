@@ -5,14 +5,14 @@ from doctimeproof.backend.web import web_bp
 
 
 def initialize() -> Flask:
-    """Инициализация сервера
+    """Инициализация сервера.
 
-    Производится создание объекта класса Flask и настройка шаблонов путей.
+    Производится создание объекта класса Flask и настройка шаблонов
+    путей.
 
     :return: Объект стандартного класса Flask
     :rtype: Flask
     """
-
     app = Flask(__name__)
 
     app.register_blueprint(web_bp)
