@@ -33,11 +33,14 @@ def register() -> flask.Response:
     выполнено успешно.
 
     :return: Объект в формате:
-    {
-        "status": "success|failed",
-        "message": "Error message if needed",
-        "certificate_id": "uuid_of_certificate"
-    }
+    .. code-block:: json
+
+        {
+            "status": "success|failed",
+            "message": "Error message if needed",
+            "certificate_id": "uuid_of_certificate"
+        }
+
     :rtype: flask.Responce
     """
     name = request.form.get("name")
@@ -155,18 +158,21 @@ def verify_files_with_upload() -> flask.Response:
     не пройленной проверки - сообщение об ошибке.
 
     :return: Объект в формате:
-    {
-        "status": "success",
-        "message": "Error message if needed",
-        "result": {
-            "subject": "CN=...",
-            "issuer": "CN=...",
-            "serial_number": "serial_num_of_cert",
-            "fingerprint": "fingerprint_of_cert",
-            "issued": "yyyy-mm-dd",
-            "expires": "yyyy-mm-dd",
-        },
-    }
+    .. code-block:: json
+
+        {
+            "status": "success",
+            "message": "Error message if needed",
+            "result": {
+                "subject": "CN=...",
+                "issuer": "CN=...",
+                "serial_number": "serial_num_of_cert",
+                "fingerprint": "fingerprint_of_cert",
+                "issued": "yyyy-mm-dd",
+                "expires": "yyyy-mm-dd",
+            },
+        }
+
     :rtype: flask.Response
     """
     cert_pdf = request.files["pdf"]
@@ -237,11 +243,20 @@ def check_file_for_existence() -> flask.Response:
     Пользователь загружает файл и получает ответ: был ли файл, который
     он загрузил, загружен ранее. Если был, то кем и когда.
 
-    :return: Объект формата: { "status": "Статус успешности выполнения
-        проверки", "unique": "Флаг, уникален ли проверяемый файл",
-        "hash": "Хэш файла", "result": { "id": "Идентификатор файла",
-        "uploaded": "Дата загрузки", "author": "ФИО автора файла",
-        "dob": "Дата рождения автора файла" } }
+    :return: Объект формата:
+    .. code-block:: json
+
+        {
+            "status": "Статус успешности выполнения проверки",
+            "unique": "Флаг, уникален ли проверяемый файл",
+            "hash": "Хэш файла",
+            "result": {
+                "id": "Идентификатор файла",
+                "uploaded": "Дата загрузки", "author": "ФИО автора файла",
+                "dob": "Дата рождения автора файла"
+            }
+        }
+
     :rtype: flask.Response
     """
     file = request.files["file"]
@@ -299,12 +314,24 @@ def verify_sign_by_uuid(uuid: str) -> flask.Response:
 
     :param uuid: Идентификатор справки
     :type uuid: str
-    :return: Объект формата: { "status": "Статус успешности получения
-        информации", "message": "Сообщение об ошибке при наличии",
-        "result": { "uuid": "UUID справки", "timestamp": "Дата
-        формирования справки", "file": { "author": "Автор файла, к
-        которому выдана справка", "dob": "Дата рождения автора",
-        "timestamp": "Дата загрузки файла", "hash": "Хэш файла", }, }, }
+    :return: Объект формата:
+    .. code-block:: json
+
+        {
+            "status": "Статус успешности получения информации",
+            "message": "Сообщение об ошибке при наличии",
+            "result": {
+                "uuid": "UUID справки",
+                "timestamp": "Датаформирования справки",
+                "file": {
+                    "author": "Автор файла, к которому выдана справка",
+                    "dob": "Дата рождения автора",
+                    "timestamp": "Дата загрузки файла",
+                    "hash": "Хэш файла",
+                },
+            },
+        }
+
     :rtype: flask.Response
     """
     try:
