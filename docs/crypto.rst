@@ -45,7 +45,7 @@ PKCS#7 в формате DER.
 Подмодули
 ----------
 
-crypto.checking\_certificate module
+Проверка сертификата
 -----------------------------------
 
 Проверка корректности сертификата
@@ -55,7 +55,7 @@ crypto.checking\_certificate module
    :show-inheritance:
    :undoc-members:
 
-crypto.generate\_certificate module
+Генерация сертификатов
 -----------------------------------
 
 Подготовка CA сертификата и сертификата подписанта
@@ -66,8 +66,8 @@ crypto.generate\_certificate module
    :show-inheritance:
    :undoc-members:
 
-crypto.getting\_cert\_info module
----------------------------------
+Получение информации о сертификате
+-------------------------------------
 
 Получение информации сертификата
 
@@ -76,7 +76,7 @@ crypto.getting\_cert\_info module
    :show-inheritance:
    :undoc-members:
 
-crypto.loading\_certificate module
+Загрузка сертификата
 ----------------------------------
 
 Загрузка сертификата из файла
@@ -86,8 +86,8 @@ crypto.loading\_certificate module
    :show-inheritance:
    :undoc-members:
 
-crypto.signing module
----------------------
+Генерация подписи файла
+-------------------------
 
 Создание PKCS#7 подписи файла
 
@@ -96,8 +96,8 @@ crypto.signing module
    :show-inheritance:
    :undoc-members:
 
-crypto.verification module
---------------------------
+Проверка подписи
+----------------------------
 
 Проверка корректности PKCS#7 подписи
 
