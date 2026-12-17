@@ -6,7 +6,7 @@ BASE_STORAGE_DIR = Path(tempfile.gettempdir()) / "doctimeproof"
 
 
 def _get_named_storage_file(name: str) -> Path:
-    """Возвращает путь до временного файла с указанным именем
+    """Возвращает путь до временного файла с указанным именем.
 
     :param name: Имя файла с расширением
     :type name: str

@@ -1,5 +1,4 @@
-"""Добавление и поиск регистраций файлов и справок в SQLite.
-"""
+"""Добавление и поиск регистраций файлов и справок в SQLite."""
 
 import sqlite3
 import time
@@ -21,17 +20,16 @@ class FileRecord(TypedDict):
 
 
 def find_file_by_hash(file_hash: bytes) -> dict | None:
-    """Находит регистрации файла по SHA-256
+    """Находит регистрации файла по SHA-256.
 
     :param file_hash: SHA-256 искомого файла в виде 32 байтов.
     :type file_hash: bytes
-    :return: Словарь с полями id, sha256, full_name,
-        date_of_birth, registered_at и reveal_fullname.
-        Если запись отсутствует, возвращается None.
+    :return: Словарь с полями id, sha256, full_name, date_of_birth,
+        registered_at и reveal_fullname. Если запись отсутствует,
+        возвращается None.
     :rtype: dict | None
     :raises sqlite3.Error: При ошибке обращения к базе данных.
     """
-
     connection = sqlite3.connect(DB_PATH)
     try:
         cursor = connection.cursor()
@@ -64,9 +62,9 @@ def get_file_by_id(file_id: int) -> dict | None:
 
     :param file_id: ID регистрации из таблицы files.
     :type file_id: int
-    :return: Словарь с полями id, sha256, full_name,
-        date_of_birth, registered_at и reveal_fullname.
-        Если запись отсутствует, возвращается None.
+    :return: Словарь с полями id, sha256, full_name, date_of_birth,
+        registered_at и reveal_fullname. Если запись отсутствует,
+        возвращается None.
     :rtype: dict | None
     :raises sqlite3.Error: При ошибке обращения к базе данных.
     """
@@ -106,13 +104,13 @@ def add_file(
     reveal_fullname: bool,
     connection: sqlite3.Connection,
 ) -> int:
-    """Добавляет регистрацию в базу данных
+    """Добавляет регистрацию в базу данных.
 
-    Время регистрации определяется по системным часам.
-    ID новой записи создаётся SQLite автоматически.
+    Время регистрации определяется по системным часам. ID новой записи
+    создаётся SQLite автоматически.
 
-    Функция выполняет commit переданного соединения.
-    Закрытие соединения выполняет вызывающий код.
+    Функция выполняет commit переданного соединения. Закрытие соединения
+    выполняет вызывающий код.
 
     :param file_hash: SHA-256 файла в виде 32 байтов.
     :type file_hash: bytes
@@ -126,8 +124,8 @@ def add_file(
     :type connection: sqlite3.Connection
     :return: ID добавленной регистрации.
     :rtype: int
-    :raises sqlite3.IntegrityError: При повторном хеше
-        или нарушении других ограничений таблицы.
+    :raises sqlite3.IntegrityError: При повторном хеше или нарушении
+        других ограничений таблицы.
     :raises sqlite3.Error: При других ошибках работы с БД.
     """
     cursor = connection.cursor()
@@ -161,11 +159,10 @@ def add_and_check_in_db(
     path_to_file: Path,
     reveal_fullname: bool,
 ) -> int:
-    """
-    Регистрирует файл с предварительной проверкой дубликата.
+    """Регистрирует файл с предварительной проверкой дубликата.
 
-    Вычисляет SHA-256 содержимого файла и ищет его в базе.
-    Если совпадений нет, добавляет новую регистрацию.
+    Вычисляет SHA-256 содержимого файла и ищет его в базе. Если
+    совпадений нет, добавляет новую регистрацию.
 
     :param full_name: ФИО автора.
     :type full_name: str
@@ -181,7 +178,6 @@ def add_and_check_in_db(
     :raises OSError: При ошибке чтения файла.
     :raises sqlite3.Error: При ошибке обращения к базе данных.
     """
-
     hash = calculate_hash(path_to_file)
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
@@ -245,16 +241,15 @@ def get_uuid(
 
 
 def get_certificate(uuid: str) -> dict:
-    """Возвращает сведения о справке и зарегистрированном файле по UUID
+    """Возвращает сведения о справке и зарегистрированном файле по UUID.
 
     :param uuid: UUID искомой справки.
     :type uuid: str
-    :return: Словарь с полями id, sha256, full_name,
-        date_of_birth, registered_at, reveal_fullname,
-        uuid, issued_at и is_anonymous.
+    :return: Словарь с полями id, sha256, full_name, date_of_birth,
+        registered_at, reveal_fullname, uuid, issued_at и is_anonymous.
     :rtype: dict
-    :raises KeyError: Если справка или связанная регистрация
-        файла не найдена.
+    :raises KeyError: Если справка или связанная регистрация файла не
+        найдена.
     :raises sqlite3.Error: При ошибке обращения к базе данных.
     """
     connection = sqlite3.connect(DB_PATH)

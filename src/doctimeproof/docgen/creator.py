@@ -106,7 +106,7 @@ def _generate_certificate(
     certificate_info: CertificateInfo | None = None,
     issued: datetime | None = None,
 ) -> Path:
-    """Генерирует PDF справки о регистрации файла
+    """Генерирует PDF справки о регистрации файла.
 
     :param uuid: UUID справки
     :type uuid: str
@@ -116,7 +116,8 @@ def _generate_certificate(
     :type register_timestamp: datetime
     :param full_name: Полные ФИО автора файла (None для анонимной)
     :type full_name: str | None, optional
-    :param date_of_birth: Дата рождения автора файла (None для анонимной)
+    :param date_of_birth: Дата рождения автора файла (None для
+        анонимной)
     :type date_of_birth: datetime | None, optional
     :param issued: Дата выдачи справки (по умолчанию текущее время)
     :type issued: datetime | None, optional
@@ -185,7 +186,7 @@ def _generate_certificate(
 
 
 def _return_esig_label(certificate_info: CertificateInfo) -> Table:
-    """Генерирует плашку об ЭП по данным сертификата
+    """Генерирует плашку об ЭП по данным сертификата.
 
     :param certificate_info: Данные сертификата ЭП
     :type certificate_info: CertificateInfo

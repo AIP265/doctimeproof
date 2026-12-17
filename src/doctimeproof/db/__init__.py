@@ -1,4 +1,4 @@
-"""Хранение регистраций файлов и сведений о справках"""
+"""Хранение регистраций файлов и сведений о справках."""
 
 import sqlite3
 
@@ -9,13 +9,13 @@ DB_PATH = DATA_FOLDER / "database.sqlite3"
 
 
 def init_db():
-    """Создание базы данных и таблиц в ней
+    """Создание базы данных и таблиц в ней.
 
     :return: None.
     :rtype: None
     :raises OSError: Если невозможно создать папку хранения.
-    :raises sqlite3.Error: Если невозможно открыть базу
-        или выполнить запрос создания таблиц.
+    :raises sqlite3.Error: Если невозможно открыть базу или выполнить
+        запрос создания таблиц.
     """
     DATA_FOLDER.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DB_PATH)

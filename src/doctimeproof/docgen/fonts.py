@@ -8,7 +8,7 @@ PDF_BOLD_FONT = config.fonts.base_dir / config.fonts.bold_font
 
 
 def _register_fonts() -> None:
-    """Регистрирует шрифты для использования в генераторе PDF
+    """Регистрирует шрифты для использования в генераторе PDF.
 
     :raises FileNotFoundError: Выдаёт ошибку, если файл шрифта не найден
     """
