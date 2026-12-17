@@ -18,7 +18,7 @@ def _check_certficate(
     cert_type: str,
     check_future_date: bool = True,
 ) -> bool:
-    """Проверка корректность сертификата.
+    """Проверяет корректность сертификата.
 
     Проверяет:
 
