@@ -40,7 +40,6 @@ def generate_certificates() -> None:
     :raises ValueError: Если ``CN`` или ``O`` больше 64 байтов или
         значения пустые
     """
-
     certs_path = config.general.data_folder / Path("certs/")
     certs_path.mkdir(parents=True, exist_ok=True)
 
@@ -85,7 +84,7 @@ def generate_certificates() -> None:
 
 
 def _generate_ca_cert() -> None:
-    """Создание CA сертификатa
+    """Создание CA сертификатa.
 
     Сертификат, публичный и приватный ключи сохраняются в директорию
     ``certs/ca/``. Сертификат выпускается с алгоритмом ECDSA P-256 с
@@ -95,7 +94,6 @@ def _generate_ca_cert() -> None:
     :raises OSError: Выдается, если невозможно создать файл или записать
         в него
     """
-
     cert_fields = get_full_certificate_config()
 
     private_key = ec.generate_private_key(ec.SECP256R1())
@@ -180,7 +178,7 @@ def _generate_ca_cert() -> None:
 
 
 def _generate_signing_cert() -> None:
-    """Создание сертификата для подписей
+    """Создание сертификата для подписей.
 
     Создает директорию в формате ``certs/sign_certs/certN``, где
     N это номер директории. Сертификат с алгоритмом ECDSA P-256 с
@@ -193,7 +191,6 @@ def _generate_signing_cert() -> None:
     :raises TypeError: Выдается, если некорректный формат
         публичного ключа в сертификате
     """
-
     certs_path = config.general.data_folder / Path("certs/")
     sign_certs_path = certs_path / Path("sign_certs/")
     sign_subdirs = [d.name for d in sign_certs_path.iterdir() if d.is_dir()]

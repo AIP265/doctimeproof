@@ -13,7 +13,7 @@ from doctimeproof.crypto.loading_certificate import _load_certificate
 
 
 class CertificateInfo(TypedDict):
-    """Информация о сертификате
+    """Информация о сертификате.
 
     Все ключи обязательны
 
@@ -44,7 +44,7 @@ class CertificateInfo(TypedDict):
 
 
 def get_latest_signing_certificate_info() -> CertificateInfo:
-    """Получение полей сертификата подписанта
+    """Получение полей сертификата подписанта.
 
     Возвращает данные сертификата для подписей, берет корректный
     сертификат из ``certs/sign_certs`` с самым большим номером
@@ -75,18 +75,16 @@ def get_latest_signing_certificate_info() -> CertificateInfo:
 
 
 def _find_latest_signing_certificate() -> Path:
-    """Получение пути к последнему сертификату подписей
+    """Получение пути к последнему сертификату подписей.
 
-    Возвращает путь к корректному сертификату подписанта с самым
-    большим номером.
+    Возвращает путь к корректному сертификату подписанта с самым большим
+    номером.
 
-    :returns: Путь к сертификату (к *.crt файлу)
+    :returns: Путь к сертификату (к ``*.crt`` файлу)
     :rtype: pathlib.Path
-
-    :raises FileNotFoundError: Если директории с сертификатами нет,
-        или она пустая, или все сертификаты в ней некорректные
+    :raises FileNotFoundError: Если директории с сертификатами нет, или
+        она пустая, или все сертификаты в ней некорректные
     """
-
     signing_certs_path = config.general.data_folder / Path("certs/sign_certs/")
     if not signing_certs_path.exists() or not signing_certs_path.is_dir():
         raise FileNotFoundError(
@@ -115,12 +113,12 @@ def _find_latest_signing_certificate() -> Path:
 
 
 def _get_certificate_info(certificate_path: Path) -> CertificateInfo:
-    """Получение полей сертификата
+    """Получение полей сертификата.
 
     Возвращает информацию о сертификате. Необходимо использовать
     после проверки корректности сертификата.
 
-    :param certificate_path: Путь к *.crt файлу
+    :param certificate_path: Путь к ``*.crt`` файлу
     :type certificate_path: Path
 
     :raises TypeError: Выдает, если неправильный тип данных аргумента

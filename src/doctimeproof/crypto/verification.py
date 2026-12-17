@@ -22,7 +22,7 @@ from doctimeproof.db.hashing import calculate_hash
 def verify_signature(
     report_path: Path, signature_path: Path
 ) -> tuple[bool, str, CertificateInfo | None]:
-    """Верификация PKCS#7 подписи к справке
+    """Верификация PKCS#7 подписи к справке.
 
     Проверяет, что подпись корректна, выдана действительно на эту
     справку и подписана сертификатом подписанта, который подписан
@@ -60,7 +60,6 @@ def verify_signature(
         ``None``
     :rtype: tuple[bool, str, CertificateInfo | None]
     """
-
     INCORRECT_SIGNATURE = (False, "Некорректная подпись", None)
 
     if not isinstance(report_path, Path) or not isinstance(

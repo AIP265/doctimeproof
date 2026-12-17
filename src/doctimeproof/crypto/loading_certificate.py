@@ -6,16 +6,14 @@ from cryptography.hazmat.primitives.asymmetric import ec
 
 
 def _load_certificate(certificate_path: Path) -> x509.Certificate:
-    """Загрузка данных сертификата
+    """Загрузка данных сертификата.
 
     Не проверяет, что сертификат уже существует и корректен.
 
     :param certificate_path: Путь к файлу сертификата
     :type certificate_path: Path
-
     :returns: сертификат
     :rtype: cryptography.x509.Certificate
-
     :raises OSError: Если возникла ошибка при открытии или чтении файла
     :raises ValueError: Если в файле некорректный формат сертификата
     """
@@ -26,7 +24,7 @@ def _load_certificate(certificate_path: Path) -> x509.Certificate:
 
 
 def _load_private_key(private_key_path: Path) -> ec.EllipticCurvePrivateKey:
-    """Загрузка приватного ключа сертификата
+    """Загрузка приватного ключа сертификата.
 
     Не проверяет, что сертификат уже существует и корректен.
 
@@ -41,7 +39,6 @@ def _load_private_key(private_key_path: Path) -> ec.EllipticCurvePrivateKey:
     :return: Приватный ключ сертификата
     :rtype: ec.EllipticCurvePrivateKey
     """
-
     if not isinstance(private_key_path, Path):
         raise TypeError("Key path must be Path")
     with open(private_key_path, "rb") as f:

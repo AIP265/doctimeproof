@@ -18,7 +18,7 @@ def _check_certficate(
     cert_type: str,
     check_future_date: bool = True,
 ) -> bool:
-    """Проверяет корректность сертификата
+    """Проверка корректность сертификата.
 
     Проверяет:
 
@@ -51,7 +51,6 @@ def _check_certficate(
     :return: ``True``, если все проверки пройдены, иначе ``False``
     :rtype: bool
     """
-
     if cert_type not in ("ca", "signer"):
         raise ValueError("cert_type must be 'ca' or 'signer'")
 

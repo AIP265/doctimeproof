@@ -22,7 +22,7 @@ from doctimeproof.crypto.loading_certificate import (
 def get_report_signature(
     report_path: Path, certificate_info: CertificateInfo
 ) -> Path:
-    """Создание цифровой подписи файла
+    """Создание цифровой подписи файла.
 
     Создает цифровую подпись данного файла. Сохраняет ее в ту же
     директорию, где лежит файл, с таким же названием с добавлением
@@ -42,7 +42,6 @@ def get_report_signature(
     :raises FileNotFoundError: Если директории с сертификатами
         не существует, или там нет корректных сертификатов
     """
-
     signature = _generate_file_signature(report_path, certificate_info)
     signature_path = report_path.with_name(report_path.name + ".p7s")
     signature_path.write_bytes(signature)
@@ -53,7 +52,7 @@ def get_report_signature(
 def _generate_file_signature(
     file_path: Path, certificate_info: CertificateInfo
 ) -> bytes:
-    """Создание подписи для файла
+    """Создание подписи для файла.
 
     Находит сертификат по ``certificate_info`` и создает PKCS#7 подпись
     данных в файле.
@@ -94,22 +93,19 @@ def _generate_file_signature(
 def _find_signing_certificate_by_info(
     certificate_info: CertificateInfo,
 ) -> Path:
-    """Нахождение сертификата для подписи по известным данным
+    """Нахождение сертификата для подписи по известным данным.
 
-    Перебирает все сертификаты в ``certs/sign_certs/``, проверяет
-    их корректность и сравнивает fingerprint с fingerprint из
-    принимаемого аргумента
+    Перебирает все сертификаты в ``certs/sign_certs/``, проверяет их
+    корректность и сравнивает fingerprint с fingerprint из принимаемого
+    аргумента
 
     :param certificate_info: Информация о сертификате
     :type certificate_info: CertificateInfo
-
-    :raises FileNotFoundError: Если директории с сертификатами
-        не существует, или там нет корректных сертификатов
-
+    :raises FileNotFoundError: Если директории с сертификатами не
+        существует, или там нет корректных сертификатов
     :return: Путь к директории с сертификатом
     :rtype: Path
     """
-
     signing_certs_path = config.general.data_folder / Path("certs/sign_certs/")
     if not signing_certs_path.exists() or not signing_certs_path.is_dir():
         raise FileNotFoundError(
@@ -148,12 +144,12 @@ def _add_signing_certificate_v2(
     certificate: x509.Certificate,
     private_key: ec.EllipticCurvePrivateKey,
 ) -> bytes:
-    """Добавление Signing Certificate V2
+    """Добавление Signing Certificate V2.
 
-    Добавляет в подпись подписанный атрибут с SHA-256 хэшом
-    сертификата и заново вычисляет подпись. Подпись обязательно должна
-    быть подписана корректным подписантом и не иметь
-    атрибута Signing Certificate V2. Функция это не проверяет.
+    Добавляет в подпись подписанный атрибут с SHA-256 хэшом сертификата
+    и заново вычисляет подпись. Подпись обязательно должна быть
+    подписана корректным подписантом и не иметь атрибута Signing
+    Certificate V2. Функция это не проверяет.
 
     :param signature: Подпись в DER формате
     :type signature: bytes
@@ -161,7 +157,6 @@ def _add_signing_certificate_v2(
     :type certificate: x509.Certificate
     :param private_key: Приватный ключ подписанта
     :type private_key: ec.EllipticCurvePrivateKey
-
     :return: Подпись с добавленным атрибутом
     :rtype: bytes
     """
