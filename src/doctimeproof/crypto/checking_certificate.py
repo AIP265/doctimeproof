@@ -45,11 +45,11 @@ def _check_certficate(
         сертификатов), по умолчанию ``True``
     :type check_future_date: bool, optional
 
-    :raises ValueError: Выдает, если ``cert_type`` не равен ``ca`` или
-        ``signer``
-
     :return: ``True``, если все проверки пройдены, иначе ``False``
     :rtype: bool
+
+    :raises ValueError: Выдает, если ``cert_type`` не равен ``ca`` или
+        ``signer``
     """
     if cert_type not in ("ca", "signer"):
         raise ValueError("cert_type must be 'ca' or 'signer'")

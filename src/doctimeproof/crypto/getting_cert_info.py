@@ -82,6 +82,7 @@ def _find_latest_signing_certificate() -> Path:
 
     :returns: Путь к сертификату (к ``*.crt`` файлу)
     :rtype: pathlib.Path
+
     :raises FileNotFoundError: Если директории с сертификатами нет, или
         она пустая, или все сертификаты в ней некорректные
     """
@@ -121,14 +122,14 @@ def _get_certificate_info(certificate_path: Path) -> CertificateInfo:
     :param certificate_path: Путь к ``*.crt`` файлу
     :type certificate_path: Path
 
+    :returns: Информация о сертификате
+    :rtype: CertificateInfo
+
     :raises TypeError: Выдает, если неправильный тип данных аргумента
         функции
     :raises ValueError: Выдает, если неккоректные поля ``O`` или ``CN``
         в сертификате или при ошибке загрузки сертификата
     :raises OSError: Выдает, если возникает ошибка при чтении файла
-
-    :returns: Информация о сертификате
-    :rtype: CertificateInfo
     """
     if not isinstance(certificate_path, Path):
         raise TypeError("Key path must be Path")

@@ -39,13 +39,6 @@ def verify_signature(
     :param signature_path: Путь к файлу с PKCS#7
     :type signature_path: Path
 
-    :raises TypeError: Если какой-то из принятых аргументов
-        неправильного типа
-    :raises FileNotFoundError: Если файла с подписью или справкой нет, а
-        также при отсутствии CA сертификата
-    :raises OSError: Если возникает ошибка при чтении или работе с
-        файлами
-
     :return: Кортеж, первое значение - успешность или неуспешность
         верификации. Второе значение пояснение, все пояснения:
 
@@ -59,6 +52,13 @@ def verify_signature(
         создана подпись, если первое значение ``False``, то последнее -
         ``None``
     :rtype: tuple[bool, str, CertificateInfo | None]
+
+    :raises TypeError: Если какой-то из принятых аргументов
+        неправильного типа
+    :raises FileNotFoundError: Если файла с подписью или справкой нет, а
+        также при отсутствии CA сертификата
+    :raises OSError: Если возникает ошибка при чтении или работе с
+        файлами
     """
     INCORRECT_SIGNATURE = (False, "Некорректная подпись", None)
 

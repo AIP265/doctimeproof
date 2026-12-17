@@ -12,8 +12,10 @@ def _load_certificate(certificate_path: Path) -> x509.Certificate:
 
     :param certificate_path: Путь к файлу сертификата
     :type certificate_path: Path
+
     :returns: сертификат
     :rtype: cryptography.x509.Certificate
+
     :raises OSError: Если возникла ошибка при открытии или чтении файла
     :raises ValueError: Если в файле некорректный формат сертификата
     """
@@ -31,13 +33,13 @@ def _load_private_key(private_key_path: Path) -> ec.EllipticCurvePrivateKey:
     :param private_key_path: Путь к приватному ключу сертификата
     :type private_key_path: Path
 
+    :return: Приватный ключ сертификата
+    :rtype: ec.EllipticCurvePrivateKey
+
     :raises TypeError: Выдает, если неправильный тип данных аргумента
         функции или неправильный тип приватного ключа
     :raises OSError: Если возникла ошибка при открытии или чтении файла
     :raises ValueError: Если неверный формат ключа в файле
-
-    :return: Приватный ключ сертификата
-    :rtype: ec.EllipticCurvePrivateKey
     """
     if not isinstance(private_key_path, Path):
         raise TypeError("Key path must be Path")
