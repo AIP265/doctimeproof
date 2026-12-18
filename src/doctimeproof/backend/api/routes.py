@@ -98,7 +98,9 @@ def register() -> flask.Response:
             }
         )
 
-    return jsonify({"status": "success", "message": "", "certificate_id": uuid})
+    return jsonify(
+        {"status": "success", "message": "", "certificate_id": uuid}
+    )
 
 
 @api_bp.get("/certificate/<uuid>/pdf")
@@ -214,7 +216,9 @@ def verify_files_with_upload() -> flask.Response:
             return flask.Response(status=500)
 
     if not responce[0]:
-        return jsonify({"status": "failed", "message": responce[1], "result": None})
+        return jsonify(
+            {"status": "failed", "message": responce[1], "result": None}
+        )
 
     cert_info = responce[2]
 
@@ -337,7 +341,9 @@ def verify_sign_by_uuid(uuid: str) -> flask.Response:
     try:
         result_from_db = get_certificate(uuid=uuid)
     except KeyError as ke:
-        return jsonify({"status": "failed", "message": str(ke.args[0]), "result": None})
+        return jsonify(
+            {"status": "failed", "message": str(ke.args[0]), "result": None}
+        )
 
     if result_from_db["is_anonymous"] == 1:
         result_from_db["date_of_birth"] = None
