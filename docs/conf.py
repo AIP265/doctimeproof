@@ -8,11 +8,11 @@
 import sys
 from pathlib import Path
 
-import config as app_config
-
 project_root = Path(__file__).resolve().parents[1]
 src = project_root / "src"
 sys.path[:0] = [str(src), str(src / "doctimeproof")]
+
+import config as app_config  # noqa: E402
 
 app_config.config = app_config.Config(
     general=app_config.GeneralConfig(organization_name="Doctimeproof"),
