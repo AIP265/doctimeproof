@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Добро пожаловать — Doctimeproof{% endblock %}
+
+{% block content %}
+<h1>Добро пожаловать в Doctimeproof!</h1>
+<p>Подтверждаем дату создания и уникальность документа</p>
+<h3>Выберите действие</h3>
+<ul class="list-group">
+
+    <a href="/register" class="list-group-item d-flex align-items-center gap-3 p-3">
+        <div class="d-flex align-items-center justify-content-center rounded-circle bg-primary text-white flex-shrink-0"
+            style="width: 64px; height: 64px;">
+            <i class="bi bi-arrow-bar-up" style="font-size: 2rem;"></i>
+        </div>
+
+        <div>
+            <h4 class="mb-1">Зарегистрировать документ</h4>
+            <span class="text-body-secondary">
+                и получить справку с меткой времени и электронной подписью
+            </span>
+        </div>
+    </a>
+
+    <a href="#" class="list-group-item d-flex align-items-center gap-3 p-3">
+        <div class="d-flex align-items-center justify-content-center rounded-circle bg-primary text-white flex-shrink-0"
+            style="width: 64px; height: 64px;">
+            <i class="bi bi-file-earmark-check" style="font-size: 2rem;"></i>
+        </div>
+        <div>
+            <h4 class="mb-1">Проверить справку</h4>
+            <span class="text-body-secondary">на подлинность по ID или подписи</span>
+        </div>
+    </a>
+
+    <a href="#" class="list-group-item d-flex align-items-center gap-3 p-3">
+        <div class="d-flex align-items-center justify-content-center rounded-circle bg-primary text-white flex-shrink-0"
+            style="width: 64px; height: 64px;">
+            <i class="bi bi-binoculars" style="font-size: 2rem;"></i>
+        </div>
+        <div>
+            <h4 class="mb-1">Проверить уникальность</h4>
+            <span class="text-body-secondary">файла по БД сервиса</span>
+        </div>
+    </a>
+</ul>
+{% endblock %}

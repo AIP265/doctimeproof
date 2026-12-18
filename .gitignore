@@ -222,4 +222,12 @@ __marimo__/
 # Папка с данными приложения
 data/
 
-.DS_Store/
+.DS_Store
+
+.vscode/
+
+local/
+
+config.toml
+src/crypto/crypto_config.json
+.idea/

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Загрузка документа — Doctimeproof{% endblock %}
+
+{% block content %}
+<h2>Проверка справки</h2>
+<p>Введите UUID справки или загрузите её с подписью, чтобы проверить настоящая она или нет</p>
+
+<div class="card">
+    <div class="card-body">
+        <div id="form">
+            <form id="form-uuid" class="needs-validation" novalidate>
+                <h4>Проверка по UUID</h4>
+                <div class="mb-3">
+                    <label for="uuid" class="form-label">UUID справки</label>
+                    <input required type="text"
+                        pattern="^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                        class="form-control" name="uuid" id="uuid">
+                </div>
+                <button type="submit" class="btn btn-primary">Проверить</button>
+            </form>
+
+            <div class="d-flex align-items-center gap-3 my-4">
+                <hr class="flex-grow-1 my-0">
+                <span class="text-secondary small">или</span>
+                <hr class="flex-grow-1 my-0">
+            </div>
+
+            <form id="form-esig" class="needs-validation" novalidate>
+                <h4>Проверка подписи</h4>
+                <div class="row mb-3">
+                    <div class="col col-12 col-md-6">
+                        <label for="pdf" class="form-label">Справка (PDF)</label>
+                        <input required type="file" class="form-control" accept="application/pdf" name="pdf" id="pdf">
+                    </div>
+                    <div class="col col-12 col-md-6">
+                        <label for="esig" class="form-label">Подпись (P7S)</label>
+                        <input required type="file" class="form-control" accept="application/pkcs7-signature"
+                            name="esig" id="esig">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Проверить</button>
+            </form>
+        </div>
+        <div id="loading" class="d-flex flex-column align-items-center justify-content-center text-center p-2 d-none">
+            <div class="spinner-border mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5>Проверяем справку</h5>
+            <span>Не закрывайте страницу</span>
+        </div>
+        <div id="failed" class="d-flex flex-column align-items-center justify-content-center text-center p-2 d-none">
+            <div class="d-flex align-items-center justify-content-center mb-3 rounded-circle bg-danger text-white flex-shrink-0"
+                style="width: 64px; height: 64px;">
+                <i class="bi bi-x-lg" style="font-size: 2rem;"></i>
+            </div>
+            <h5>Не получилось проверить справку</h5>
+            <span id="failed-msg"></span>
+        </div>
+        <div id="success-uuid"
+            class="d-flex flex-column align-items-center justify-content-center text-center p-2 d-none">
+            <div class="d-flex align-items-center justify-content-center mb-3 rounded-circle bg-success text-white flex-shrink-0"
+                style="width: 64px; height: 64px;">
+                <i class="bi bi-check-lg" style="font-size: 2rem;"></i>
+            </div>
+            <h5>Справка найдена</h5>
+            <div class="alert alert-info mt-2" role="alert">
+                Сверьте данные с оригиналом справки
+            </div>
+            <table class="table text-start">
+                <tr>
+                    <th scope="row">UUID справки</th>
+                    <td id="rid-uuid"></td>
+                </tr>
+                <tr>
+                    <th scope="row">Дата выдачи справки</th>
+                    <td id="rid-cert-timestamp"></td>
+                </tr>
+                <tr>
+                    <th scope="row">Хеш файла</th>
+                    <td id="rid-hash" class="text-break"></td>
+                </tr>
+                <tr id="rid-author-row">
+                    <th scope="row">Автор</th>
+                    <td id="rid-author"></td>
+                </tr>
+                <tr>
+                    <th scope="row">Дата регистрации файла</th>
+                    <td id="rid-timestamp"></td>
+                </tr>
+            </table>
+        </div>
+        <div id="result-esig"
+            class="d-flex flex-column align-items-center justify-content-center text-center p-2 d-none">
+            <div id="esig-success" class="d-none d-flex flex-column align-items-center">
+                <div class="d-flex align-items-center justify-content-center mb-3 rounded-circle bg-success text-white flex-shrink-0"
+                    style="width: 64px; height: 64px;">
+                    <i class="bi bi-check-lg" style="font-size: 2rem;"></i>
+                </div>
+                <h5>Подпись действительна</h5>
+            </div>
+            <div id="esig-failed" class="d-none d-flex flex-column align-items-center">
+                <div class="d-flex align-items-center justify-content-center mb-3 rounded-circle bg-danger text-white flex-shrink-0"
+                    style="width: 64px; height: 64px;">
+                    <i class="bi bi-x-lg" style="font-size: 2rem;"></i>
+                </div>
+                <h5>Подпись НЕ действительна</h5>
+                <div class="alert alert-danger mt-2" id="res-failed-msg" role="alert"></div>
+            </div>
+            <table class="table text-start">
+                <tr>
+                    <th scope="row">Владелец</th>
+                    <td id="res-subject" class="text-break"></td>
+                </tr>
+                <tr>
+                    <th scope="row">Издатель</th>
+                    <td id="res-issuer" class="text-break"></td>
+                </tr>
+                <tr>
+                    <th scope="row">Серийный номер</th>
+                    <td id="res-serial" class="text-break"></td>
+                </tr>
+                <tr>
+                    <th scope="row">Отпечаток</th>
+                    <td id="res-fingerprint" class="text-break"></td>
+                </tr>
+                <tr>
+                    <th scope="row">Срок действия</th>
+                    <td id="res-valid"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/verify.js') }}"></script>
+{% endblock %}

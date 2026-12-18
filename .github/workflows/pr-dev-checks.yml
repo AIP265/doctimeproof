@@ -1,0 +1,30 @@
+name: PR checks (flake8, changed files)
+
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - "**.py"
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  flake8:
+    name: Syntax + PEP8
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # HEAD — merge-коммит PR, HEAD^1 — база; полной истории не нужно
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      # python 3.12 уже есть на ubuntu-latest, setup-python не нужен
+      - name: Flake8 on changed files
+        run: |
+          git diff --name-only -z --diff-filter=ACMR HEAD^1 HEAD \
+            -- '*.py' ':!docs/' \
+          | xargs -0 -r pipx run flake8 \
+              --max-line-length=79 --show-source --statistics
