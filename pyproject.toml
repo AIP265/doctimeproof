@@ -12,13 +12,12 @@ build-backend = "poetry.core.masonry.api"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
-pythonpath = ["src", "."]
+pythonpath = ["src", "src/doctimeproof", "."]
 
 [tool.poetry]
 packages = [
-    { include = "crypto", "from" = "src/doctimeproof" },
-    { include = "backend", "from" = "src/doctimeproof" },
-    { include = "docgen", "from" = "src/doctimeproof" },
+    { include = "doctimeproof", from = "src" },
+    { include = "config.py", from = "src/doctimeproof" },
 ]
 
 [tool.poetry.dependencies]
