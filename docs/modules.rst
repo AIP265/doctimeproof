@@ -8,3 +8,4 @@ doctimeproof
    crypto
    db
    docgen
+   config
