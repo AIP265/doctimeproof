@@ -2,9 +2,9 @@
 
 import sqlite3
 
-from config import CONFIG_PATH, config
+from config import config
 
-DATA_FOLDER = CONFIG_PATH.parent / config.general.data_folder
+DATA_FOLDER = config.general.data_folder
 DB_PATH = DATA_FOLDER / "database.sqlite3"
 
 
@@ -20,6 +20,7 @@ def init_db():
     DATA_FOLDER.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DB_PATH)
     try:
+        connection.execute("BEGIN IMMEDIATE")
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS files (
@@ -42,6 +43,13 @@ def init_db():
             )
             """
         )
+        columns = connection.execute("PRAGMA table_info(certificates)")
+        if "is_anonymous" not in {column[1] for column in columns}:
+            # Для старых справок согласие на раскрытие данных неизвестно.
+            connection.execute(
+                "ALTER TABLE certificates ADD COLUMN "
+                "is_anonymous INTEGER NOT NULL DEFAULT 1"
+            )
         connection.commit()
     finally:
         connection.close()

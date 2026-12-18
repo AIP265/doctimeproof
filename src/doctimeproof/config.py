@@ -6,7 +6,8 @@ from pathlib import Path
 import tomli_w
 from pydantic import BaseModel, Field
 
-CONFIG_PATH = Path(__file__).parent / "config.toml"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = PROJECT_ROOT / "config.toml"
 
 
 class GeneralConfig(BaseModel):
@@ -20,7 +21,7 @@ class GeneralConfig(BaseModel):
 class FontsConfig(BaseModel):
     base_dir: Path = Field(
         default=Path("fonts/"),
-        description="Папка с шрифтами для справки (относительно папки docgen)",
+        description="Папка шрифтов относительно корня проекта",
     )
     regular_font: str = Field(
         default="DejaVuSans.ttf", description="Файл основного (regular) шрифта"
@@ -100,7 +101,7 @@ def _interactive_config() -> Config:
         "Папка для сохранения данных", general.data_folder
     )
     fonts_folder = _prompt_user(
-        "Папка со шрифтами для справки (относительно папки ./docgen/)",
+        "Папка со шрифтами для справки (относительно корня проекта)",
         fonts.base_dir,
     )
     regular_font = _prompt_user(
@@ -121,9 +122,9 @@ def _interactive_config() -> Config:
     )
 
     if data_folder is not None:
-        general.data_folder = data_folder
+        general.data_folder = Path(data_folder)
     if fonts_folder is not None:
-        fonts.base_dir = fonts_folder
+        fonts.base_dir = Path(fonts_folder)
     if regular_font is not None:
         fonts.regular_font = regular_font
     if bold_font is not None:
@@ -163,6 +164,8 @@ def _load_config() -> Config:
         )
         config = _interactive_config()
         _write_config(config)
+    config.general.data_folder = PROJECT_ROOT / config.general.data_folder
+    config.fonts.base_dir = PROJECT_ROOT / config.fonts.base_dir
     return config
 
 
