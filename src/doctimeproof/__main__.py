@@ -1,6 +1,7 @@
 import ipaddress
 
 from config import config
+
 from doctimeproof.backend import initialize
 from doctimeproof.crypto.generate_certificate import generate_certificates
 from doctimeproof.db import init_db
