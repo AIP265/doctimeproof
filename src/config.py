@@ -110,8 +110,8 @@ def _interactive_config() -> Config:
     host = _prompt_user("Хост сервера", server.host)
     port = _prompt_user("Порт сервера", server.port, "int")
 
-    ca_default_cn = f"Сервис подтверждения авторства — {org_name} — Root CA"
-    cert_default_cn = f"Сервис подтверждения авторства — {org_name}"
+    ca_default_cn = f"Doctimeproof {org_name} Root CA"
+    cert_default_cn = f"Doctimeproof {org_name}"
 
     ca_name = _prompt_user(
         "Название (CN) корневого сертификата", ca_default_cn
