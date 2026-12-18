@@ -1,0 +1,680 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Модуль криптографии &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=372fde1a"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="db package" href="db.html" />
+    <link rel="prev" title="Модуль backend.web" href="backend.web.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">doctimeproof</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="backend.html">Модуль backend</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Модуль криптографии</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id2">Назначение</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id3">Порядок использования</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id4">Хранение сертификатов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id5">Подмодули</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id6">Проверка сертификата</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.checking_certificate._check_certficate"><code class="docutils literal notranslate"><span class="pre">_check_certficate()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id7">Генерация сертификатов</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.generate_certificate._generate_ca_cert"><code class="docutils literal notranslate"><span class="pre">_generate_ca_cert()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.generate_certificate._generate_signing_cert"><code class="docutils literal notranslate"><span class="pre">_generate_signing_cert()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.generate_certificate.generate_certificates"><code class="docutils literal notranslate"><span class="pre">generate_certificates()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id8">Получение информации о сертификате</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.getting_cert_info.CertificateInfo"><code class="docutils literal notranslate"><span class="pre">CertificateInfo</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.getting_cert_info._find_latest_signing_certificate"><code class="docutils literal notranslate"><span class="pre">_find_latest_signing_certificate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.getting_cert_info._get_certificate_info"><code class="docutils literal notranslate"><span class="pre">_get_certificate_info()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.getting_cert_info.get_latest_signing_certificate_info"><code class="docutils literal notranslate"><span class="pre">get_latest_signing_certificate_info()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id9">Загрузка сертификата</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.loading_certificate._load_certificate"><code class="docutils literal notranslate"><span class="pre">_load_certificate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.loading_certificate._load_private_key"><code class="docutils literal notranslate"><span class="pre">_load_private_key()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id10">Генерация подписи файла</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.signing._add_signing_certificate_v2"><code class="docutils literal notranslate"><span class="pre">_add_signing_certificate_v2()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.signing._find_signing_certificate_by_info"><code class="docutils literal notranslate"><span class="pre">_find_signing_certificate_by_info()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.signing._generate_file_signature"><code class="docutils literal notranslate"><span class="pre">_generate_file_signature()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.signing.get_report_signature"><code class="docutils literal notranslate"><span class="pre">get_report_signature()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id11">Проверка подписи</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#crypto.verification.verify_signature"><code class="docutils literal notranslate"><span class="pre">verify_signature()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-crypto">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="db.html">db package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="docgen.html">Генерация справок</a></li>
+<li class="toctree-l2"><a class="reference internal" href="config.html">Конфигурация приложения</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">doctimeproof</a></li>
+      <li class="breadcrumb-item active">Модуль криптографии</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/crypto.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>Модуль криптографии<a class="headerlink" href="#id1" title="Ссылка на этот заголовок"></a></h1>
+<section id="id2">
+<h2>Назначение<a class="headerlink" href="#id2" title="Ссылка на этот заголовок"></a></h2>
+<p>Пакет <code class="docutils literal notranslate"><span class="pre">crypto</span></code> создает x509 сертификаты, формирует
+электронные подписи файлов и проверяет подписи справок.</p>
+<p>Для подписания используется ECDSA P-256 с SHA-256.
+Подпись сохраняется отдельно от исходного файла в контейнере
+PKCS#7 в формате DER.</p>
+</section>
+<section id="id3">
+<h2>Порядок использования<a class="headerlink" href="#id3" title="Ссылка на этот заголовок"></a></h2>
+<ol class="arabic simple">
+<li><p>Подготовить CA и сертификат подписанта с помощью
+<a class="reference internal" href="#crypto.generate_certificate.generate_certificates" title="crypto.generate_certificate.generate_certificates"><code class="xref py py-func docutils literal notranslate"><span class="pre">crypto.generate_certificate.generate_certificates()</span></code></a>.</p></li>
+<li><p>Получить сведения о последнем корректном сертификате через
+<a class="reference internal" href="#crypto.getting_cert_info.get_latest_signing_certificate_info" title="crypto.getting_cert_info.get_latest_signing_certificate_info"><code class="xref py py-func docutils literal notranslate"><span class="pre">crypto.getting_cert_info.get_latest_signing_certificate_info()</span></code></a>.</p></li>
+<li><p>Создать подпись с помощью
+<a class="reference internal" href="#crypto.signing.get_report_signature" title="crypto.signing.get_report_signature"><code class="xref py py-func docutils literal notranslate"><span class="pre">crypto.signing.get_report_signature()</span></code></a>.</p></li>
+<li><p>Проверить справку и подпись через
+<a class="reference internal" href="#crypto.verification.verify_signature" title="crypto.verification.verify_signature"><code class="xref py py-func docutils literal notranslate"><span class="pre">crypto.verification.verify_signature()</span></code></a>.</p></li>
+</ol>
+</section>
+<section id="id4">
+<h2>Хранение сертификатов<a class="headerlink" href="#id4" title="Ссылка на этот заголовок"></a></h2>
+<p>Сертификаты и ключи находятся внутри каталога,
+заданного параметром <code class="docutils literal notranslate"><span class="pre">general.data_folder</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">certs/ca/</span></code> — сертификат и ключи CA;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">certs/sign_certs/certN/</span></code> — сертификаты и ключи подписантов.</p></li>
+</ul>
+<p>Сертификаты сохраняются в формате PEM.
+Срок действия CA составляет 3650 дней, сертификата
+подписанта — 365 дней.</p>
+<div class="admonition important">
+<p class="admonition-title">Важно</p>
+<p>При пересоздании CA удаляются прежние сертификаты
+подписантов. Подписи, созданные с использованием прежнего CA,
+не пройдут проверку с новым CA.</p>
+</div>
+</section>
+<section id="id5">
+<h2>Подмодули<a class="headerlink" href="#id5" title="Ссылка на этот заголовок"></a></h2>
+</section>
+<section id="id6">
+<h2>Проверка сертификата<a class="headerlink" href="#id6" title="Ссылка на этот заголовок"></a></h2>
+<p>Проверка корректности сертификата</p>
+<dl class="py function" id="module-crypto.checking_certificate">
+<dt class="sig sig-object py" id="crypto.checking_certificate._check_certficate">
+<span class="sig-prename descclassname"><span class="pre">crypto.checking_certificate.</span></span><span class="sig-name descname"><span class="pre">_check_certficate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cert_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cert_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_future_date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="_modules/crypto/checking_certificate.html#_check_certficate"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.checking_certificate._check_certficate" title="Ссылка на это определение"></a></dt>
+<dd><p>Проверяет корректность сертификата.</p>
+<p>Проверяет:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Корректность формата данных во файле сертификата
+и файлах приватного и публичного ключей</p></li>
+<li><p>Соответствие публичного ключа в сертификате с
+публичным и приватным ключами из файлов</p></li>
+<li><p>Для CA сертификата проверяет, что он самоподписанный</p></li>
+<li><p>Для сертификатов подписантов проверяет, что они подписаны CA</p></li>
+<li><p>Проверяет правильность полей <code class="docutils literal notranslate"><span class="pre">O</span></code> и <code class="docutils literal notranslate"><span class="pre">CN</span></code></p></li>
+<li><p>Для CA сертификата проверяет, что он действителен на данный
+момент и будет действителен через год (второй пункт
+проверяется только если в соответствующий аргумент передано
+<code class="docutils literal notranslate"><span class="pre">True</span></code>)</p></li>
+<li><p>Для сертификата подписанта проверяет, что он действителен на
+данный момент</p></li>
+</ul>
+</div></blockquote>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cert_path</strong> (<em>Path</em>) – Путь к директории с файлами сертификата</p></li>
+<li><p><strong>cert_type</strong> (<em>str</em>) – Тип сертификата: <code class="docutils literal notranslate"><span class="pre">ca</span></code> или <code class="docutils literal notranslate"><span class="pre">signer</span></code></p></li>
+<li><p><strong>check_future_date</strong> (<em>bool</em><em>, </em><em>optional</em>) – Проверять ли будет ли действителен
+этот сертификат через 365 дней (для проверки CA
+сертификатов), по умолчанию <code class="docutils literal notranslate"><span class="pre">True</span></code></p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code>, если все проверки пройдены, иначе <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Выдает, если <code class="docutils literal notranslate"><span class="pre">cert_type</span></code> не равен <code class="docutils literal notranslate"><span class="pre">ca</span></code> или
+<code class="docutils literal notranslate"><span class="pre">signer</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id7">
+<h2>Генерация сертификатов<a class="headerlink" href="#id7" title="Ссылка на этот заголовок"></a></h2>
+<p>Подготовка CA сертификата и сертификата подписанта
+при запуске приложение</p>
+<dl class="py function" id="module-crypto.generate_certificate">
+<dt class="sig sig-object py" id="crypto.generate_certificate._generate_ca_cert">
+<span class="sig-prename descclassname"><span class="pre">crypto.generate_certificate.</span></span><span class="sig-name descname"><span class="pre">_generate_ca_cert</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/crypto/generate_certificate.html#_generate_ca_cert"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.generate_certificate._generate_ca_cert" title="Ссылка на это определение"></a></dt>
+<dd><p>Создание CA сертификатa.</p>
+<p>Сертификат, публичный и приватный ключи сохраняются в директорию
+<code class="docutils literal notranslate"><span class="pre">certs/ca/</span></code>. Сертификат выпускается с алгоритмом ECDSA P-256 с
+хэш-функцией SHA-256. Время действия сертификата - 3650 дней.
+Требует заранее созданной директории <code class="docutils literal notranslate"><span class="pre">certs/ca</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Исключение<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>OSError</strong> – Выдается, если невозможно создать файл или записать
+в него</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="crypto.generate_certificate._generate_signing_cert">
+<span class="sig-prename descclassname"><span class="pre">crypto.generate_certificate.</span></span><span class="sig-name descname"><span class="pre">_generate_signing_cert</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/crypto/generate_certificate.html#_generate_signing_cert"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.generate_certificate._generate_signing_cert" title="Ссылка на это определение"></a></dt>
+<dd><p>Создание сертификата для подписей.</p>
+<p>Создает директорию в формате <code class="docutils literal notranslate"><span class="pre">certs/sign_certs/certN</span></code>, где
+N это номер директории. Сертификат с алгоритмом ECDSA P-256 с
+хэш-функцией SHA-256. Подписывается CA сертификатом.
+Требует заранее созданной директории <code class="docutils literal notranslate"><span class="pre">certs/sign_certs</span></code>
+Срок действия сертификата - 365 дней</p>
+<dl class="field-list simple">
+<dt class="field-odd">Исключение<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>OSError</strong> – Выдается, если невозможно создать файл или
+записать в него</p></li>
+<li><p><strong>TypeError</strong> – Выдается, если некорректный формат
+публичного ключа в сертификате</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="crypto.generate_certificate.generate_certificates">
+<span class="sig-prename descclassname"><span class="pre">crypto.generate_certificate.</span></span><span class="sig-name descname"><span class="pre">generate_certificates</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/crypto/generate_certificate.html#generate_certificates"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.generate_certificate.generate_certificates" title="Ссылка на это определение"></a></dt>
+<dd><p>Подготовка CA и выпуск сертификата для подписей.</p>
+<p>Выполняется проверка существующего CA. В случае, если его нет, он
+некорректный или его срок действия истекает менее чем через 365
+дней, старый CA сертификат и все старые сертификаты подписантов
+удаляется и генерируется новый.</p>
+<p>Далее выполняется выпуск сертификата для подписей, они хранятся в
+директориях <code class="docutils literal notranslate"><span class="pre">cert0</span></code>, <code class="docutils literal notranslate"><span class="pre">cert1</span></code>, … Берется директория сертификата
+с самым большим номером и выпускается сертификат с номером
+директории на 1 больше</p>
+<dl class="field-list simple">
+<dt class="field-odd">Исключение<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>PermissionError</strong> – Выдается, если у кода нет прав на чтение,
+запись и исполнение для каталога существующего CA сертификата</p></li>
+<li><p><strong>OSError</strong> – Выдается, при ошибке при создании или открытии
+файла</p></li>
+<li><p><strong>ValueError</strong> – Если <code class="docutils literal notranslate"><span class="pre">CN</span></code> или <code class="docutils literal notranslate"><span class="pre">O</span></code> больше 64 байтов или
+значения пустые</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id8">
+<h2>Получение информации о сертификате<a class="headerlink" href="#id8" title="Ссылка на этот заголовок"></a></h2>
+<p>Получение информации сертификата</p>
+<dl class="py class" id="module-crypto.getting_cert_info">
+<dt class="sig sig-object py" id="crypto.getting_cert_info.CertificateInfo">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">crypto.getting_cert_info.</span></span><span class="sig-name descname"><span class="pre">CertificateInfo</span></span><a class="reference internal" href="_modules/crypto/getting_cert_info.html#CertificateInfo"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.getting_cert_info.CertificateInfo" title="Ссылка на это определение"></a></dt>
+<dd><p>Базовые классы: <code class="xref py py-class docutils literal notranslate"><span class="pre">TypedDict</span></code></p>
+<p>Информация о сертификате.</p>
+<p>Все ключи обязательны</p>
+<dl class="field-list simple">
+<dt class="field-odd">Переменные<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>serial_number</strong> (<em>int</em>) – Серийный номер сертификата</p></li>
+<li><p><strong>fingerprint</strong> (<em>str</em>) – Fingerprint сертификата в SHA-256 в hex формате</p></li>
+<li><p><strong>subject</strong> (<em>str</em>) – Значение поля <code class="docutils literal notranslate"><span class="pre">CN</span></code> в сертификате</p></li>
+<li><p><strong>issuer</strong> (<em>str</em>) – Значение поля <code class="docutils literal notranslate"><span class="pre">CN</span></code> в сертификате, которым подписан
+данный сертификат</p></li>
+<li><p><strong>organization_name</strong> (<em>str</em>) – Значение поля <code class="docutils literal notranslate"><span class="pre">O</span></code> в сертификате</p></li>
+<li><p><strong>issue_date</strong> (<em>datetime.datetime</em>) – Дата начала действия сертификата UTC</p></li>
+<li><p><strong>expiration_date</strong> (<em>datetime.datetime</em>) – Дата окончания действия сертификата по UTC</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="crypto.getting_cert_info.CertificateInfo.expiration_date">
+<span class="sig-name descname"><span class="pre">expiration_date</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">datetime</span></span><a class="headerlink" href="#crypto.getting_cert_info.CertificateInfo.expiration_date" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="crypto.getting_cert_info.CertificateInfo.fingerprint">
+<span class="sig-name descname"><span class="pre">fingerprint</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#crypto.getting_cert_info.CertificateInfo.fingerprint" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="crypto.getting_cert_info.CertificateInfo.issue_date">
+<span class="sig-name descname"><span class="pre">issue_date</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">datetime</span></span><a class="headerlink" href="#crypto.getting_cert_info.CertificateInfo.issue_date" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="crypto.getting_cert_info.CertificateInfo.issuer">
+<span class="sig-name descname"><span class="pre">issuer</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#crypto.getting_cert_info.CertificateInfo.issuer" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="crypto.getting_cert_info.CertificateInfo.organization_name">
+<span class="sig-name descname"><span class="pre">organization_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#crypto.getting_cert_info.CertificateInfo.organization_name" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="crypto.getting_cert_info.CertificateInfo.serial_number">
+<span class="sig-name descname"><span class="pre">serial_number</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#crypto.getting_cert_info.CertificateInfo.serial_number" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="crypto.getting_cert_info.CertificateInfo.subject">
+<span class="sig-name descname"><span class="pre">subject</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#crypto.getting_cert_info.CertificateInfo.subject" title="Ссылка на это определение"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="crypto.getting_cert_info._find_latest_signing_certificate">
+<span class="sig-prename descclassname"><span class="pre">crypto.getting_cert_info.</span></span><span class="sig-name descname"><span class="pre">_find_latest_signing_certificate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="reference internal" href="_modules/crypto/getting_cert_info.html#_find_latest_signing_certificate"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.getting_cert_info._find_latest_signing_certificate" title="Ссылка на это определение"></a></dt>
+<dd><p>Получение пути к последнему сертификату подписей.</p>
+<p>Возвращает путь к корректному сертификату подписанта с самым большим
+номером.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Путь к сертификату (к <code class="docutils literal notranslate"><span class="pre">*.crt</span></code> файлу)</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>pathlib.Path</p>
+</dd>
+<dt class="field-odd">Исключение<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>FileNotFoundError</strong> – Если директории с сертификатами нет, или
+она пустая, или все сертификаты в ней некорректные</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="crypto.getting_cert_info._get_certificate_info">
+<span class="sig-prename descclassname"><span class="pre">crypto.getting_cert_info.</span></span><span class="sig-name descname"><span class="pre">_get_certificate_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">certificate_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#crypto.getting_cert_info.CertificateInfo" title="crypto.getting_cert_info.CertificateInfo"><span class="pre">CertificateInfo</span></a></span></span><a class="reference internal" href="_modules/crypto/getting_cert_info.html#_get_certificate_info"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.getting_cert_info._get_certificate_info" title="Ссылка на это определение"></a></dt>
+<dd><p>Получение полей сертификата.</p>
+<p>Возвращает информацию о сертификате. Необходимо использовать
+после проверки корректности сертификата.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>certificate_path</strong> (<em>Path</em>) – Путь к <code class="docutils literal notranslate"><span class="pre">*.crt</span></code> файлу</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Информация о сертификате</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#crypto.getting_cert_info.CertificateInfo" title="crypto.getting_cert_info.CertificateInfo">CertificateInfo</a></p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – Выдает, если неправильный тип данных аргумента
+функции</p></li>
+<li><p><strong>ValueError</strong> – Выдает, если неккоректные поля <code class="docutils literal notranslate"><span class="pre">O</span></code> или <code class="docutils literal notranslate"><span class="pre">CN</span></code>
+в сертификате или при ошибке загрузки сертификата</p></li>
+<li><p><strong>OSError</strong> – Выдает, если возникает ошибка при чтении файла</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="crypto.getting_cert_info.get_latest_signing_certificate_info">
+<span class="sig-prename descclassname"><span class="pre">crypto.getting_cert_info.</span></span><span class="sig-name descname"><span class="pre">get_latest_signing_certificate_info</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#crypto.getting_cert_info.CertificateInfo" title="crypto.getting_cert_info.CertificateInfo"><span class="pre">CertificateInfo</span></a></span></span><a class="reference internal" href="_modules/crypto/getting_cert_info.html#get_latest_signing_certificate_info"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.getting_cert_info.get_latest_signing_certificate_info" title="Ссылка на это определение"></a></dt>
+<dd><p>Получение полей сертификата подписанта.</p>
+<p>Возвращает данные сертификата для подписей, берет корректный
+сертификат из <code class="docutils literal notranslate"><span class="pre">certs/sign_certs</span></code> с самым большим номером
+Возвращает серийный номер, fingerprint, CN, Organization Name,
+дату начала действия сертификата и дату окончания действия
+сертификата</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Данные сертификата</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#crypto.getting_cert_info.CertificateInfo" title="crypto.getting_cert_info.CertificateInfo">CertificateInfo</a></p>
+</dd>
+<dt class="field-odd">Исключение<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – Если формат сертификата после открытия
+некорректный или тип данных у полей <code class="docutils literal notranslate"><span class="pre">O</span></code> или <code class="docutils literal notranslate"><span class="pre">CN</span></code>
+некорректный</p></li>
+<li><p><strong>OSError</strong> – Если возникла ошибка при открытии или чтении
+файла</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id9">
+<h2>Загрузка сертификата<a class="headerlink" href="#id9" title="Ссылка на этот заголовок"></a></h2>
+<p>Загрузка сертификата из файла</p>
+<dl class="py function" id="module-crypto.loading_certificate">
+<dt class="sig sig-object py" id="crypto.loading_certificate._load_certificate">
+<span class="sig-prename descclassname"><span class="pre">crypto.loading_certificate.</span></span><span class="sig-name descname"><span class="pre">_load_certificate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">certificate_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Certificate</span></span></span><a class="reference internal" href="_modules/crypto/loading_certificate.html#_load_certificate"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.loading_certificate._load_certificate" title="Ссылка на это определение"></a></dt>
+<dd><p>Загрузка данных сертификата.</p>
+<p>Не проверяет, что сертификат уже существует и корректен.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>certificate_path</strong> (<em>Path</em>) – Путь к файлу сертификата</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>сертификат</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>cryptography.x509.Certificate</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>OSError</strong> – Если возникла ошибка при открытии или чтении файла</p></li>
+<li><p><strong>ValueError</strong> – Если в файле некорректный формат сертификата</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="crypto.loading_certificate._load_private_key">
+<span class="sig-prename descclassname"><span class="pre">crypto.loading_certificate.</span></span><span class="sig-name descname"><span class="pre">_load_private_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">private_key_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">EllipticCurvePrivateKey</span></span></span><a class="reference internal" href="_modules/crypto/loading_certificate.html#_load_private_key"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.loading_certificate._load_private_key" title="Ссылка на это определение"></a></dt>
+<dd><p>Загрузка приватного ключа сертификата.</p>
+<p>Не проверяет, что сертификат уже существует и корректен.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>private_key_path</strong> (<em>Path</em>) – Путь к приватному ключу сертификата</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Приватный ключ сертификата</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ec.EllipticCurvePrivateKey</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – Выдает, если неправильный тип данных аргумента
+функции или неправильный тип приватного ключа</p></li>
+<li><p><strong>OSError</strong> – Если возникла ошибка при открытии или чтении файла</p></li>
+<li><p><strong>ValueError</strong> – Если неверный формат ключа в файле</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id10">
+<h2>Генерация подписи файла<a class="headerlink" href="#id10" title="Ссылка на этот заголовок"></a></h2>
+<p>Создание PKCS#7 подписи файла</p>
+<dl class="py function" id="module-crypto.signing">
+<dt class="sig sig-object py" id="crypto.signing._add_signing_certificate_v2">
+<span class="sig-prename descclassname"><span class="pre">crypto.signing.</span></span><span class="sig-name descname"><span class="pre">_add_signing_certificate_v2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">signature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">certificate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Certificate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">private_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">EllipticCurvePrivateKey</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="reference internal" href="_modules/crypto/signing.html#_add_signing_certificate_v2"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.signing._add_signing_certificate_v2" title="Ссылка на это определение"></a></dt>
+<dd><p>Добавление Signing Certificate V2.</p>
+<p>Добавляет в подпись подписанный атрибут с SHA-256 хэшом сертификата
+и заново вычисляет подпись. Подпись обязательно должна быть
+подписана корректным подписантом и не иметь атрибута Signing
+Certificate V2. Функция это не проверяет.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>signature</strong> (<em>bytes</em>) – Подпись в DER формате</p></li>
+<li><p><strong>certificate</strong> (<em>x509.Certificate</em>) – Сертификат подписанта</p></li>
+<li><p><strong>private_key</strong> (<em>ec.EllipticCurvePrivateKey</em>) – Приватный ключ подписанта</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Подпись с добавленным атрибутом</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="crypto.signing._find_signing_certificate_by_info">
+<span class="sig-prename descclassname"><span class="pre">crypto.signing.</span></span><span class="sig-name descname"><span class="pre">_find_signing_certificate_by_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">certificate_info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CertificateInfo</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="reference internal" href="_modules/crypto/signing.html#_find_signing_certificate_by_info"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.signing._find_signing_certificate_by_info" title="Ссылка на это определение"></a></dt>
+<dd><p>Нахождение сертификата для подписи по известным данным.</p>
+<p>Перебирает все сертификаты в <code class="docutils literal notranslate"><span class="pre">certs/sign_certs/</span></code>, проверяет их
+корректность и сравнивает fingerprint с fingerprint из принимаемого
+аргумента</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>certificate_info</strong> (<a class="reference internal" href="#crypto.getting_cert_info.CertificateInfo" title="crypto.getting_cert_info.CertificateInfo"><em>CertificateInfo</em></a>) – Информация о сертификате</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>FileNotFoundError</strong> – Если директории с сертификатами не
+существует, или там нет корректных сертификатов</p>
+</dd>
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Путь к директории с сертификатом</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>Path</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="crypto.signing._generate_file_signature">
+<span class="sig-prename descclassname"><span class="pre">crypto.signing.</span></span><span class="sig-name descname"><span class="pre">_generate_file_signature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">certificate_info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CertificateInfo</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="reference internal" href="_modules/crypto/signing.html#_generate_file_signature"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.signing._generate_file_signature" title="Ссылка на это определение"></a></dt>
+<dd><p>Создание подписи для файла.</p>
+<p>Находит сертификат по <code class="docutils literal notranslate"><span class="pre">certificate_info</span></code> и создает PKCS#7 подпись
+данных в файле.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>file_path</strong> (<em>Path</em>) – Путь к файлу</p></li>
+<li><p><strong>certificate_info</strong> (<a class="reference internal" href="#crypto.getting_cert_info.CertificateInfo" title="crypto.getting_cert_info.CertificateInfo"><em>CertificateInfo</em></a>) – Информация о требуемом сертификате</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>PKCS#7 подпись в формате DER</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bytes</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>OSError</strong> – Выдает, если возникает ошибка при открытии или
+чтении файла</p></li>
+<li><p><strong>FileNotFoundError</strong> – Если директории с сертификатами
+не существует, или там нет корректных сертификатов</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="crypto.signing.get_report_signature">
+<span class="sig-prename descclassname"><span class="pre">crypto.signing.</span></span><span class="sig-name descname"><span class="pre">get_report_signature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">certificate_info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CertificateInfo</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="reference internal" href="_modules/crypto/signing.html#get_report_signature"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.signing.get_report_signature" title="Ссылка на это определение"></a></dt>
+<dd><p>Создание цифровой подписи файла.</p>
+<p>Создает цифровую подпись данного файла. Сохраняет ее в ту же
+директорию, где лежит файл, с таким же названием с добавлением
+расширения p7s.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>report_path</strong> (<em>Path</em>) – Путь к справке, которую нужно подписать</p></li>
+<li><p><strong>certificate_info</strong> (<a class="reference internal" href="#crypto.getting_cert_info.CertificateInfo" title="crypto.getting_cert_info.CertificateInfo"><em>CertificateInfo</em></a>) – Информация о сертификате, которым
+необходимо подписать справку</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Путь к файлу с подписью справки</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Path</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>OSError</strong> – Выдает, если возникает ошибка при открытии или
+чтении файла, а также при ошибке в записи в файл</p></li>
+<li><p><strong>FileNotFoundError</strong> – Если директории с сертификатами
+не существует, или там нет корректных сертификатов</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id11">
+<h2>Проверка подписи<a class="headerlink" href="#id11" title="Ссылка на этот заголовок"></a></h2>
+<p>Проверка корректности PKCS#7 подписи</p>
+<dl class="py function" id="module-crypto.verification">
+<dt class="sig sig-object py" id="crypto.verification.verify_signature">
+<span class="sig-prename descclassname"><span class="pre">crypto.verification.</span></span><span class="sig-name descname"><span class="pre">verify_signature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">signature_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">CertificateInfo</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/crypto/verification.html#verify_signature"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#crypto.verification.verify_signature" title="Ссылка на это определение"></a></dt>
+<dd><p>Верификация PKCS#7 подписи к справке.</p>
+<p>Проверяет, что подпись корректна, выдана действительно на эту
+справку и подписана сертификатом подписанта, который подписан
+CA проекта.</p>
+<p>У подписи должен быть 1 подписант. Поддерживается алгоритм
+ECDSA/SHA-256 и DER формат хранения подписи. Также
+обязательно проверяются поля <code class="docutils literal notranslate"><span class="pre">signing_time</span></code> и
+<code class="docutils literal notranslate"><span class="pre">signingCertificateV2</span></code>, также проверяется
+был ли сертификат действующим в момент подписания</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>report_path</strong> (<em>Path</em>) – Путь к файлу со справкой</p></li>
+<li><p><strong>signature_path</strong> (<em>Path</em>) – Путь к файлу с PKCS#7</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>Кортеж, первое значение - успешность или неуспешность
+верификации. Второе значение пояснение, все пояснения:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Некорректная</span> <span class="pre">подпись</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Хэш</span> <span class="pre">файла</span> <span class="pre">не</span> <span class="pre">совпадает</span> <span class="pre">с</span> <span class="pre">хэшом</span> <span class="pre">в</span> <span class="pre">подписи</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Подпись</span> <span class="pre">выдана</span> <span class="pre">некорректным</span> <span class="pre">сертификатом</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Верификация</span> <span class="pre">успешна</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Сертификат</span> <span class="pre">был</span> <span class="pre">недействительным</span> <span class="pre">на</span> <span class="pre">момент</span> <span class="pre">подписи</span></code></p></li>
+</ul>
+<p>Третье значение - Информация о сертификате подписанта, которым
+создана подпись, если первое значение <code class="docutils literal notranslate"><span class="pre">False</span></code>, то последнее -
+<code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[bool, str, <a class="reference internal" href="#crypto.getting_cert_info.CertificateInfo" title="crypto.getting_cert_info.CertificateInfo">CertificateInfo</a> | None]</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – Если какой-то из принятых аргументов
+неправильного типа</p></li>
+<li><p><strong>FileNotFoundError</strong> – Если файла с подписью или справкой нет, а
+также при отсутствии CA сертификата</p></li>
+<li><p><strong>OSError</strong> – Если возникает ошибка при чтении или работе с
+файлами</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-crypto">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-crypto" title="Ссылка на этот заголовок"></a></h2>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="backend.web.html" class="btn btn-neutral float-left" title="Модуль backend.web" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="db.html" class="btn btn-neutral float-right" title="db package" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

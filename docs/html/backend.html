@@ -1,0 +1,217 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Модуль backend &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=372fde1a"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Модуль backend.api" href="backend.api.html" />
+    <link rel="prev" title="doctimeproof" href="modules.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">doctimeproof</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Модуль backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id1">Инициализация приложения</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id2">Подмодули</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="backend.api.html">Модуль backend.api</a></li>
+<li class="toctree-l4"><a class="reference internal" href="backend.checkers.html">Модуль backend.checkers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="backend.web.html">Модуль backend.web</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-backend">Module contents</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#backend.initialize"><code class="docutils literal notranslate"><span class="pre">initialize()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="crypto.html">Модуль криптографии</a></li>
+<li class="toctree-l2"><a class="reference internal" href="db.html">db package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="docgen.html">Генерация справок</a></li>
+<li class="toctree-l2"><a class="reference internal" href="config.html">Конфигурация приложения</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">doctimeproof</a></li>
+      <li class="breadcrumb-item active">Модуль backend</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/backend.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="backend">
+<h1>Модуль backend<a class="headerlink" href="#backend" title="Ссылка на этот заголовок"></a></h1>
+<p>Пакет <code class="docutils literal notranslate"><span class="pre">backend</span></code> содержит Flask-приложение сервиса, web-страницы и API
+для работы с документами, справками и электронными подписями.</p>
+<section id="id1">
+<h2>Инициализация приложения<a class="headerlink" href="#id1" title="Ссылка на этот заголовок"></a></h2>
+<p>Фабрика <a class="reference internal" href="#backend.initialize" title="backend.initialize"><code class="xref py py-func docutils literal notranslate"><span class="pre">backend.initialize()</span></code></a> создаёт объект <code class="xref py py-class docutils literal notranslate"><span class="pre">flask.Flask</span></code> и
+регистрирует два blueprint-а:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">web</span></code> — пользовательские страницы без префикса;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">api</span></code> — API с префиксом <code class="docutils literal notranslate"><span class="pre">/api/v1</span></code>.</p></li>
+</ul>
+<p>Пример запуска приложения:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">initialize</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">initialize</span><span class="p">()</span>
+<span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="id2">
+<h2>Подмодули<a class="headerlink" href="#id2" title="Ссылка на этот заголовок"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="backend.api.html">Модуль backend.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="backend.api.html#id1">Формат обмена</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backend.api.html#id2">Маршруты</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#id3">Регистрация документа</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#id4">Получение файлов справки</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#id5">Проверка справки и подписи</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#id6">Проверка уникальности файла</a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#uuid">Получение справки по UUID</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="backend.api.html#module-backend.api.routes">Документация обработчиков</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#backend.api.routes.check_file_for_existence"><code class="docutils literal notranslate"><span class="pre">check_file_for_existence()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#backend.api.routes.get_certificate_pdf_by_uuid"><code class="docutils literal notranslate"><span class="pre">get_certificate_pdf_by_uuid()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#backend.api.routes.get_certificate_signature_by_uuid"><code class="docutils literal notranslate"><span class="pre">get_certificate_signature_by_uuid()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#backend.api.routes.register"><code class="docutils literal notranslate"><span class="pre">register()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#backend.api.routes.verify_files_with_upload"><code class="docutils literal notranslate"><span class="pre">verify_files_with_upload()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.api.html#backend.api.routes.verify_sign_by_uuid"><code class="docutils literal notranslate"><span class="pre">verify_sign_by_uuid()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="backend.api.html#module-backend.api">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="backend.checkers.html">Модуль backend.checkers</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="backend.checkers.html#id1">Проверка имени файла</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backend.checkers.html#module-backend.checkers">Module contents</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backend.checkers.html#backend.checkers.register_filename_check"><code class="docutils literal notranslate"><span class="pre">register_filename_check()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="backend.web.html">Модуль backend.web</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="backend.web.html#id1">Страницы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="backend.web.html#module-backend.web.routes">Документация обработчиков</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="backend.web.html#backend.web.routes.check_file_page"><code class="docutils literal notranslate"><span class="pre">check_file_page()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.web.html#backend.web.routes.home_page"><code class="docutils literal notranslate"><span class="pre">home_page()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.web.html#backend.web.routes.register_page"><code class="docutils literal notranslate"><span class="pre">register_page()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="backend.web.html#backend.web.routes.verify_select_page"><code class="docutils literal notranslate"><span class="pre">verify_select_page()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="backend.web.html#module-backend.web">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="module-backend">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-backend" title="Ссылка на этот заголовок"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="backend.initialize">
+<span class="sig-prename descclassname"><span class="pre">backend.</span></span><span class="sig-name descname"><span class="pre">initialize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Flask</span></span></span><a class="reference internal" href="_modules/backend.html#initialize"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#backend.initialize" title="Ссылка на это определение"></a></dt>
+<dd><p>Инициализация сервера.</p>
+<p>Производится создание объекта класса Flask и настройка шаблонов
+путей.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Объект стандартного класса Flask</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>Flask</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="modules.html" class="btn btn-neutral float-left" title="doctimeproof" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="backend.api.html" class="btn btn-neutral float-right" title="Модуль backend.api" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

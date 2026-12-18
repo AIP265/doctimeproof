@@ -1,0 +1,367 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Модуль backend.api &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=372fde1a"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Модуль backend.checkers" href="backend.checkers.html" />
+    <link rel="prev" title="Модуль backend" href="backend.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">doctimeproof</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="backend.html">Модуль backend</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="backend.html#id1">Инициализация приложения</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="backend.html#id2">Подмодули</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Модуль backend.api</a></li>
+<li class="toctree-l4"><a class="reference internal" href="backend.checkers.html">Модуль backend.checkers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="backend.web.html">Модуль backend.web</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="backend.html#module-backend">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="crypto.html">Модуль криптографии</a></li>
+<li class="toctree-l2"><a class="reference internal" href="db.html">db package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="docgen.html">Генерация справок</a></li>
+<li class="toctree-l2"><a class="reference internal" href="config.html">Конфигурация приложения</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">doctimeproof</a></li>
+          <li class="breadcrumb-item"><a href="backend.html">Модуль backend</a></li>
+      <li class="breadcrumb-item active">Модуль backend.api</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/backend.api.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="backend-api">
+<h1>Модуль backend.api<a class="headerlink" href="#backend-api" title="Ссылка на этот заголовок"></a></h1>
+<p>Пакет <code class="docutils literal notranslate"><span class="pre">backend.api</span></code> объявляет Flask blueprint <code class="docutils literal notranslate"><span class="pre">api</span></code>. При регистрации
+приложения он подключается с префиксом <code class="docutils literal notranslate"><span class="pre">/api/v1</span></code>.</p>
+<section id="id1">
+<h2>Формат обмена<a class="headerlink" href="#id1" title="Ссылка на этот заголовок"></a></h2>
+<p>Методы, которые возвращают данные, формируют JSON-ответы. Ответы операций
+регистрации и проверки содержат поле <code class="docutils literal notranslate"><span class="pre">status</span></code> со значением <code class="docutils literal notranslate"><span class="pre">success</span></code> или
+<code class="docutils literal notranslate"><span class="pre">failed</span></code>. При ошибке текст причины передаётся в поле <code class="docutils literal notranslate"><span class="pre">message</span></code>.</p>
+<p>Загрузка файлов выполняется через <code class="docutils literal notranslate"><span class="pre">multipart/form-data</span></code>. Имена полей формы:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">register</span></code> — <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">surname</span></code>, <code class="docutils literal notranslate"><span class="pre">patronymic</span></code>, <code class="docutils literal notranslate"><span class="pre">dob</span></code>, <code class="docutils literal notranslate"><span class="pre">file</span></code> и
+необязательное <code class="docutils literal notranslate"><span class="pre">revealFullname</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verify</span></code> — <code class="docutils literal notranslate"><span class="pre">pdf</span></code> и <code class="docutils literal notranslate"><span class="pre">esig</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">check</span></code> — <code class="docutils literal notranslate"><span class="pre">file</span></code>.</p></li>
+</ul>
+</section>
+<section id="id2">
+<h2>Маршруты<a class="headerlink" href="#id2" title="Ссылка на этот заголовок"></a></h2>
+<section id="id3">
+<h3>Регистрация документа<a class="headerlink" href="#id3" title="Ссылка на этот заголовок"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/register</span></code> принимает документ и данные автора. После проверки
+расширения и регистрации файла возвращает идентификатор созданной справки:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"success"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"certificate_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Для регистрации поддерживаются файлы <code class="docutils literal notranslate"><span class="pre">.txt</span></code>, <code class="docutils literal notranslate"><span class="pre">.pdf</span></code> и <code class="docutils literal notranslate"><span class="pre">.docx</span></code>.</p>
+</section>
+<section id="id4">
+<h3>Получение файлов справки<a class="headerlink" href="#id4" title="Ссылка на этот заголовок"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/certificate/&lt;uuid&gt;/pdf</span></code> — скачать PDF-справку;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/certificate/&lt;uuid&gt;/signature</span></code> — скачать файл подписи
+<code class="docutils literal notranslate"><span class="pre">.pdf.p7s</span></code>.</p></li>
+</ul>
+<p>Если соответствующий файл отсутствует в хранилище, возвращается HTTP 404.</p>
+</section>
+<section id="id5">
+<h3>Проверка справки и подписи<a class="headerlink" href="#id5" title="Ссылка на этот заголовок"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/verify</span></code> проверяет PDF и файл подписи <code class="docutils literal notranslate"><span class="pre">.p7s</span></code>. При успешной
+проверке результат содержит владельца и издателя сертификата, серийный номер,
+отпечаток и границы срока действия подписи. При неуспешной криптографической
+проверке возвращается <code class="docutils literal notranslate"><span class="pre">status:</span> <span class="pre">failed</span></code> и сообщение из проверяющего модуля.</p>
+</section>
+<section id="id6">
+<h3>Проверка уникальности файла<a class="headerlink" href="#id6" title="Ссылка на этот заголовок"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/check</span></code> вычисляет SHA-256 загруженного файла и ищет совпадение
+в хранилище. Для нового файла возвращается <code class="docutils literal notranslate"><span class="pre">unique:</span> <span class="pre">true</span></code>. Для уже
+зарегистрированного файла возвращается <code class="docutils literal notranslate"><span class="pre">unique:</span> <span class="pre">false</span></code> и сведения о записи.
+ФИО и дата рождения скрываются, если автор не разрешил их раскрывать.</p>
+</section>
+<section id="uuid">
+<h3>Получение справки по UUID<a class="headerlink" href="#uuid" title="Ссылка на этот заголовок"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/certificate/&lt;uuid&gt;</span></code> возвращает данные справки и связанного
+файла. Для анонимной справки сведения об авторе и дате рождения имеют значение
+<code class="docutils literal notranslate"><span class="pre">null</span></code>. Если UUID не найден, возвращается ответ со статусом <code class="docutils literal notranslate"><span class="pre">failed</span></code>.</p>
+</section>
+</section>
+<section id="module-backend.api.routes">
+<span id="id7"></span><h2>Документация обработчиков<a class="headerlink" href="#module-backend.api.routes" title="Ссылка на этот заголовок"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="backend.api.routes.check_file_for_existence">
+<span class="sig-prename descclassname"><span class="pre">backend.api.routes.</span></span><span class="sig-name descname"><span class="pre">check_file_for_existence</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Response</span></span></span><a class="reference internal" href="_modules/backend/api/routes.html#check_file_for_existence"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#backend.api.routes.check_file_for_existence" title="Ссылка на это определение"></a></dt>
+<dd><p>Проверка загруженного файла на уникальность.</p>
+<p>Пользователь загружает файл и получает ответ: был ли файл, который
+он загрузил, загружен ранее. Если был, то кем и когда.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Объект формата:</p>
+</dd>
+</dl>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Статус успешности выполнения проверки"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"unique"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Флаг, уникален ли проверяемый файл"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Хэш файла"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"result"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Идентификатор файла"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"uploaded"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Дата загрузки"</span><span class="p">,</span><span class="w"> </span><span class="nt">"author"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ФИО автора файла"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"dob"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Дата рождения автора файла"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="backend.api.routes.get_certificate_pdf_by_uuid">
+<span class="sig-prename descclassname"><span class="pre">backend.api.routes.</span></span><span class="sig-name descname"><span class="pre">get_certificate_pdf_by_uuid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">uuid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Response</span></span></span><a class="reference internal" href="_modules/backend/api/routes.html#get_certificate_pdf_by_uuid"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#backend.api.routes.get_certificate_pdf_by_uuid" title="Ссылка на это определение"></a></dt>
+<dd><p>Выдача pdf-файла справки.</p>
+<p>Выдаётся pdf-файл справки c соответствующим uuid.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>uuid</strong> (<em>str</em>) – Идентификатор справки</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Файл в формате pdf</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="backend.api.routes.get_certificate_signature_by_uuid">
+<span class="sig-prename descclassname"><span class="pre">backend.api.routes.</span></span><span class="sig-name descname"><span class="pre">get_certificate_signature_by_uuid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">uuid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Response</span></span></span><a class="reference internal" href="_modules/backend/api/routes.html#get_certificate_signature_by_uuid"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#backend.api.routes.get_certificate_signature_by_uuid" title="Ссылка на это определение"></a></dt>
+<dd><p>Выдача файла подписи.</p>
+<p>Выдаётся файл подписи справки с соответствующим uuid.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>uuid</strong> (<em>str</em>) – Идентификатор справки</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Файл в формате p7s</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="backend.api.routes.register">
+<span class="sig-prename descclassname"><span class="pre">backend.api.routes.</span></span><span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Response</span></span></span><a class="reference internal" href="_modules/backend/api/routes.html#register"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#backend.api.routes.register" title="Ссылка на это определение"></a></dt>
+<dd><p>Регистрация нового файла.</p>
+<p>Выполняется попытка создании справки для нового файла. Для этого из
+запроса извлекаются: имя пользователя и его дата рождения - идентификаторы
+данного пользователя, файл, который требуется подписать, и флаг, желает ли
+пользователь показывать эти данные всем обладателям такого же файла в
+будущем. В случае возникновения ошибки на любом этапе процедуры подписи,
+возвращается ответ с сообщением об этой ошибке. В случае успешного процесса
+подписи возвращается её идентификатор и статус код о том, что всё было
+выполнено успешно.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Объект в формате:</p>
+</dd>
+</dl>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"success|failed"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Error message if needed"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"certificate_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"uuid_of_certificate"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Responce</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="backend.api.routes.verify_files_with_upload">
+<span class="sig-prename descclassname"><span class="pre">backend.api.routes.</span></span><span class="sig-name descname"><span class="pre">verify_files_with_upload</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Response</span></span></span><a class="reference internal" href="_modules/backend/api/routes.html#verify_files_with_upload"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#backend.api.routes.verify_files_with_upload" title="Ссылка на это определение"></a></dt>
+<dd><p>Проверка справки по подписи.</p>
+<p>Пользователь отправляет файл справки в формате pdf и файл подписи
+в формате p7s. Файлы проверяются на корректность подписи. В случае
+успешной проверки - возвращается информация о подписи, в случае
+не пройленной проверки - сообщение об ошибке.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Объект в формате:</p>
+</dd>
+</dl>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"success"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Error message if needed"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"result"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"subject"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CN=..."</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"issuer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CN=..."</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"serial_number"</span><span class="p">:</span><span class="w"> </span><span class="s2">"serial_num_of_cert"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fingerprint_of_cert"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"issued"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yyyy-mm-dd"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"expires"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yyyy-mm-dd"</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="backend.api.routes.verify_sign_by_uuid">
+<span class="sig-prename descclassname"><span class="pre">backend.api.routes.</span></span><span class="sig-name descname"><span class="pre">verify_sign_by_uuid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">uuid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Response</span></span></span><a class="reference internal" href="_modules/backend/api/routes.html#verify_sign_by_uuid"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#backend.api.routes.verify_sign_by_uuid" title="Ссылка на это определение"></a></dt>
+<dd><p>Получение информации о справке по UUID.</p>
+<p>Пользователь вводит UUID справки и получает информацию о том,
+существует ли справка с таким UUID, если существует, то возвращаются
+все её поля. Если справка анонимная, то пользователю не возвращаются
+ФИО автора и его дата рождения. Если при загрузке файла автор
+указал, что его данные не нужно раскрывать, то его ФИО и дата
+рождения скрываются.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>uuid</strong> (<em>str</em>) – Идентификатор справки</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Объект формата:</p>
+</dd>
+</dl>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Статус успешности получения информации"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Сообщение об ошибке при наличии"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"result"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"uuid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UUID справки"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Датаформирования справки"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"file"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"author"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Автор файла, к которому выдана справка"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"dob"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Дата рождения автора"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Дата загрузки файла"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Хэш файла"</span><span class="p">,</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-backend.api">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-backend.api" title="Ссылка на этот заголовок"></a></h2>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="backend.html" class="btn btn-neutral float-left" title="Модуль backend" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="backend.checkers.html" class="btn btn-neutral float-right" title="Модуль backend.checkers" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

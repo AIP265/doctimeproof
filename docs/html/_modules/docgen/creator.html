@@ -1,0 +1,340 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>docgen.creator &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=372fde1a"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/translations.js?v=cd1d70c9"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">doctimeproof</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Код модуля</a></li>
+      <li class="breadcrumb-item active">docgen.creator</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Исходный код docgen.creator</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">reportlab.lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">colors</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">reportlab.lib.enums</span><span class="w"> </span><span class="kn">import</span> <span class="n">TA_CENTER</span><span class="p">,</span> <span class="n">TA_RIGHT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">reportlab.lib.pagesizes</span><span class="w"> </span><span class="kn">import</span> <span class="n">A4</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">reportlab.lib.styles</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParagraphStyle</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">reportlab.lib.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">mm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">reportlab.platypus</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">HRFlowable</span><span class="p">,</span>
+    <span class="n">Paragraph</span><span class="p">,</span>
+    <span class="n">SimpleDocTemplate</span><span class="p">,</span>
+    <span class="n">Table</span><span class="p">,</span>
+    <span class="n">TableStyle</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">config</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.getting_cert_info</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CertificateInfo</span><span class="p">,</span>
+    <span class="n">get_latest_signing_certificate_info</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.signing</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_report_signature</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.db.database</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_file_by_id</span><span class="p">,</span> <span class="n">get_uuid</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.temp_storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_named_storage_file</span>
+
+<span class="n">base</span> <span class="o">=</span> <span class="n">ParagraphStyle</span><span class="p">(</span>
+    <span class="s2">"base"</span><span class="p">,</span>
+    <span class="n">fontName</span><span class="o">=</span><span class="s2">"default-certificate-font"</span><span class="p">,</span>
+    <span class="n">fontSize</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
+    <span class="n">leading</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span>
+    <span class="n">spaceAfter</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">center</span> <span class="o">=</span> <span class="n">ParagraphStyle</span><span class="p">(</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="n">base</span><span class="p">,</span> <span class="n">alignment</span><span class="o">=</span><span class="n">TA_CENTER</span><span class="p">)</span>
+<span class="n">right</span> <span class="o">=</span> <span class="n">ParagraphStyle</span><span class="p">(</span><span class="s2">"right"</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="n">base</span><span class="p">,</span> <span class="n">alignment</span><span class="o">=</span><span class="n">TA_RIGHT</span><span class="p">)</span>
+
+<span class="n">title</span> <span class="o">=</span> <span class="n">ParagraphStyle</span><span class="p">(</span>
+    <span class="s2">"title"</span><span class="p">,</span>
+    <span class="n">fontName</span><span class="o">=</span><span class="s2">"default-certificate-font-bold"</span><span class="p">,</span>
+    <span class="n">parent</span><span class="o">=</span><span class="n">base</span><span class="p">,</span>
+    <span class="n">fontSize</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+    <span class="n">alignment</span><span class="o">=</span><span class="n">TA_CENTER</span><span class="p">,</span>
+    <span class="n">spaceAfter</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">esig_text</span> <span class="o">=</span> <span class="n">ParagraphStyle</span><span class="p">(</span>
+    <span class="s2">"esig_text"</span><span class="p">,</span>
+    <span class="n">fontName</span><span class="o">=</span><span class="s2">"default-certificate-font"</span><span class="p">,</span>
+    <span class="n">parent</span><span class="o">=</span><span class="n">base</span><span class="p">,</span>
+    <span class="n">fontSize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">leading</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
+    <span class="n">spaceAfter</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">textColor</span><span class="o">=</span><span class="n">colors</span><span class="o">.</span><span class="n">HexColor</span><span class="p">(</span><span class="s2">"#007BFF"</span><span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">esig_title</span> <span class="o">=</span> <span class="n">ParagraphStyle</span><span class="p">(</span>
+    <span class="s2">"esig_title"</span><span class="p">,</span>
+    <span class="n">fontName</span><span class="o">=</span><span class="s2">"default-certificate-font-bold"</span><span class="p">,</span>
+    <span class="n">parent</span><span class="o">=</span><span class="n">esig_text</span><span class="p">,</span>
+    <span class="n">alignment</span><span class="o">=</span><span class="n">TA_CENTER</span><span class="p">,</span>
+    <span class="n">spaceAfter</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="create_certificate">
+<a class="viewcode-back" href="../../docgen.html#docgen.creator.create_certificate">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_certificate</span><span class="p">(</span><span class="n">file_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">is_anonymous</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Создаёт новую справку, получает UUID для неё, сохраняет PDF и подпись.</span>
+
+<span class="sd">    :param is_anonymous: True, если справка должна быть анонимной</span>
+<span class="sd">    :type is_anonymous: bool</span>
+<span class="sd">    :param file_id: ID записи о файле в БД</span>
+<span class="sd">    :type file_id: int</span>
+<span class="sd">    :return: UUID справки</span>
+<span class="sd">    :rtype: str</span>
+<span class="sd">    :raises KeyError: Если запись о файле не найдена в БД по ID</span>
+<span class="sd">    """</span>
+    <span class="n">file</span> <span class="o">=</span> <span class="n">get_file_by_id</span><span class="p">(</span><span class="n">file_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">file</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="s2">"Запись о файле с указанным ID в БД не найдена."</span><span class="p">)</span>
+    <span class="n">issued</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">astimezone</span><span class="p">()</span>
+    <span class="n">cert_uuid</span> <span class="o">=</span> <span class="n">get_uuid</span><span class="p">(</span><span class="n">file_id</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">issued</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()),</span> <span class="n">is_anonymous</span><span class="p">)</span>
+    <span class="n">reveal_name</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">is_anonymous</span> <span class="ow">or</span> <span class="n">file</span><span class="p">[</span><span class="s2">"reveal_fullname"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="n">register_timestamp</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">file</span><span class="p">[</span><span class="s2">"registered_at"</span><span class="p">])</span>
+    <span class="n">date_of_birth</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">file</span><span class="p">[</span><span class="s2">"date_of_birth"</span><span class="p">],</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">esig_cert_info</span> <span class="o">=</span> <span class="n">get_latest_signing_certificate_info</span><span class="p">()</span>
+    <span class="n">cert_path</span> <span class="o">=</span> <span class="n">_generate_certificate</span><span class="p">(</span>
+        <span class="nb">str</span><span class="p">(</span><span class="n">cert_uuid</span><span class="p">),</span>
+        <span class="n">file</span><span class="p">[</span><span class="s2">"sha256"</span><span class="p">],</span>
+        <span class="n">register_timestamp</span><span class="p">,</span>
+        <span class="n">file</span><span class="p">[</span><span class="s2">"full_name"</span><span class="p">]</span> <span class="k">if</span> <span class="n">reveal_name</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">date_of_birth</span> <span class="k">if</span> <span class="n">reveal_name</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">esig_cert_info</span><span class="p">,</span>
+        <span class="n">issued</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">get_report_signature</span><span class="p">(</span><span class="n">cert_path</span><span class="p">,</span> <span class="n">esig_cert_info</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">cert_uuid</span></div>
+
+
+
+<div class="viewcode-block" id="_generate_certificate">
+<a class="viewcode-back" href="../../docgen.html#docgen.creator._generate_certificate">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_generate_certificate</span><span class="p">(</span>
+    <span class="n">uuid</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span>
+    <span class="nb">hash</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span>
+    <span class="n">register_timestamp</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
+    <span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">date_of_birth</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">certificate_info</span><span class="p">:</span> <span class="n">CertificateInfo</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">issued</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Генерирует PDF справки о регистрации файла.</span>
+
+<span class="sd">    :param uuid: UUID справки</span>
+<span class="sd">    :type uuid: str</span>
+<span class="sd">    :param hash: Хеш файла, о котором выдается справка</span>
+<span class="sd">    :type hash: bytes</span>
+<span class="sd">    :param register_timestamp: Дата и время регистрации файла</span>
+<span class="sd">    :type register_timestamp: datetime</span>
+<span class="sd">    :param full_name: Полные ФИО автора файла (None для анонимной)</span>
+<span class="sd">    :type full_name: str | None, optional</span>
+<span class="sd">    :param date_of_birth: Дата рождения автора файла (None для</span>
+<span class="sd">        анонимной)</span>
+<span class="sd">    :type date_of_birth: datetime | None, optional</span>
+<span class="sd">    :param issued: Дата выдачи справки (по умолчанию текущее время)</span>
+<span class="sd">    :type issued: datetime | None, optional</span>
+<span class="sd">    :return: Путь до созданного PDF-файла</span>
+<span class="sd">    :rtype: Path</span>
+<span class="sd">    """</span>
+    <span class="n">filepath</span> <span class="o">=</span> <span class="n">_get_named_storage_file</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="p">)</span> <span class="o">+</span> <span class="s2">".pdf"</span><span class="p">)</span>
+    <span class="n">doc</span> <span class="o">=</span> <span class="n">SimpleDocTemplate</span><span class="p">(</span>
+        <span class="nb">str</span><span class="p">(</span><span class="n">filepath</span><span class="p">),</span>
+        <span class="n">pagesize</span><span class="o">=</span><span class="n">A4</span><span class="p">,</span>
+        <span class="n">leftMargin</span><span class="o">=</span><span class="mi">30</span> <span class="o">*</span> <span class="n">mm</span><span class="p">,</span>
+        <span class="n">rightMargin</span><span class="o">=</span><span class="mi">15</span> <span class="o">*</span> <span class="n">mm</span><span class="p">,</span>
+        <span class="n">topMargin</span><span class="o">=</span><span class="mi">20</span> <span class="o">*</span> <span class="n">mm</span><span class="p">,</span>
+        <span class="n">bottomMargin</span><span class="o">=</span><span class="mi">20</span> <span class="o">*</span> <span class="n">mm</span><span class="p">,</span>
+        <span class="n">title</span><span class="o">=</span><span class="s2">"Справка о регистрации файла"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">issued</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">issued</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">astimezone</span><span class="p">()</span>
+
+    <span class="n">register_timestamp</span> <span class="o">=</span> <span class="n">register_timestamp</span><span class="o">.</span><span class="n">astimezone</span><span class="p">()</span>
+    <span class="n">timestamp_str</span> <span class="o">=</span> <span class="n">register_timestamp</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2">.%m.%Y в %H:%M (%Z)"</span><span class="p">)</span>
+
+    <span class="n">story</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">Paragraph</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"&lt;b&gt;</span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">organization_name</span><span class="si">}</span><span class="s2">&lt;/b&gt;&lt;br/&gt;"</span>
+            <span class="o">+</span> <span class="s2">"Сервис подтверждения авторства документов"</span><span class="p">,</span>
+            <span class="n">center</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">HRFlowable</span><span class="p">(</span>
+            <span class="n">width</span><span class="o">=</span><span class="s2">"100%"</span><span class="p">,</span>
+            <span class="n">thickness</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="o">.</span><span class="n">black</span><span class="p">,</span>
+            <span class="n">spaceAfter</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+            <span class="n">spaceBefore</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">Paragraph</span><span class="p">(</span><span class="s2">"СПРАВКА&lt;br/&gt;о регистрации файла"</span><span class="p">,</span> <span class="n">title</span><span class="p">),</span>
+        <span class="n">Paragraph</span><span class="p">(</span><span class="n">issued</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2">.%m.%Y"</span><span class="p">),</span> <span class="n">right</span><span class="p">),</span>
+        <span class="n">Paragraph</span><span class="p">(</span><span class="sa">f</span><span class="s2">"UUID: </span><span class="si">{</span><span class="n">uuid</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">right</span><span class="p">),</span>
+        <span class="n">Paragraph</span><span class="p">(</span>
+            <span class="s2">"Выдана в том, что по состоянию на "</span>
+            <span class="o">+</span> <span class="sa">f</span><span class="s2">"&lt;b&gt;</span><span class="si">{</span><span class="n">issued</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%H:%M (%Z) </span><span class="si">%d</span><span class="s1">.%m.%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">&lt;/b&gt;"</span>
+            <span class="o">+</span> <span class="s2">" в базе данных Сервиса содержится запись о загрузке"</span>
+            <span class="o">+</span> <span class="sa">f</span><span class="s2">" &lt;b&gt;</span><span class="si">{</span><span class="n">timestamp_str</span><span class="si">}</span><span class="s2">&lt;/b&gt; файла,"</span>
+            <span class="o">+</span> <span class="sa">f</span><span class="s2">" имеющего хеш (SHA-256) &lt;b&gt;</span><span class="si">{</span><span class="nb">hash</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&lt;/b&gt;."</span><span class="p">,</span>
+            <span class="n">base</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">full_name</span> <span class="ow">and</span> <span class="n">date_of_birth</span><span class="p">:</span>
+        <span class="n">dob_str</span> <span class="o">=</span> <span class="n">date_of_birth</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2">.%m.%Y"</span><span class="p">)</span>
+        <span class="n">story</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="n">Paragraph</span><span class="p">(</span>
+                <span class="s2">"Автор, указанный при загрузке"</span>
+                <span class="o">+</span> <span class="sa">f</span><span class="s2">" файла: &lt;b&gt;</span><span class="si">{</span><span class="n">full_name</span><span class="si">}</span><span class="s2">&lt;/b&gt;"</span>
+                <span class="o">+</span> <span class="sa">f</span><span class="s2">" (дата рождения: &lt;b&gt;</span><span class="si">{</span><span class="n">dob_str</span><span class="si">}</span><span class="s2">&lt;/b&gt;)."</span><span class="p">,</span>
+                <span class="n">base</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">certificate_info</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">story</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_return_esig_label</span><span class="p">(</span><span class="n">certificate_info</span><span class="p">))</span>
+
+    <span class="n">doc</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">story</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">filepath</span></div>
+
+
+
+<div class="viewcode-block" id="_return_esig_label">
+<a class="viewcode-back" href="../../docgen.html#docgen.creator._return_esig_label">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_return_esig_label</span><span class="p">(</span><span class="n">certificate_info</span><span class="p">:</span> <span class="n">CertificateInfo</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Table</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Генерирует плашку об ЭП по данным сертификата.</span>
+
+<span class="sd">    :param certificate_info: Данные сертификата ЭП</span>
+<span class="sd">    :type certificate_info: CertificateInfo</span>
+<span class="sd">    :return: Плашка об ЭП</span>
+<span class="sd">    :rtype: Table</span>
+<span class="sd">    """</span>
+    <span class="n">esig_title_text</span> <span class="o">=</span> <span class="s2">"ДОКУМЕНТ ПОДПИСАН ЭЛЕКТРОННОЙ ПОДПИСЬЮ"</span>
+    <span class="n">iss_str</span> <span class="o">=</span> <span class="n">certificate_info</span><span class="p">[</span><span class="s2">"issue_date"</span><span class="p">]</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2">.%m.%Y"</span><span class="p">)</span>
+    <span class="n">exp_str</span> <span class="o">=</span> <span class="n">certificate_info</span><span class="p">[</span><span class="s2">"expiration_date"</span><span class="p">]</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2">.%m.%Y"</span><span class="p">)</span>
+    <span class="n">serial</span> <span class="o">=</span> <span class="n">certificate_info</span><span class="p">[</span><span class="s2">"serial_number"</span><span class="p">]</span>
+    <span class="n">common_name</span> <span class="o">=</span> <span class="n">certificate_info</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">]</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">[</span><span class="n">Paragraph</span><span class="p">(</span><span class="n">esig_title_text</span><span class="p">,</span> <span class="n">esig_title</span><span class="p">)],</span>
+            <span class="p">[</span>
+                <span class="n">Paragraph</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Владелец: </span><span class="si">{</span><span class="n">common_name</span><span class="si">}</span><span class="s2">&lt;br/&gt;"</span>
+                    <span class="o">+</span> <span class="sa">f</span><span class="s2">"Сертификат: </span><span class="si">{</span><span class="n">serial</span><span class="si">}</span><span class="s2">&lt;br/&gt;"</span>
+                    <span class="o">+</span> <span class="sa">f</span><span class="s2">"Действителен с </span><span class="si">{</span><span class="n">iss_str</span><span class="si">}</span><span class="s2"> до </span><span class="si">{</span><span class="n">exp_str</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="n">esig_text</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">],</span>
+        <span class="p">],</span>
+        <span class="n">colWidths</span><span class="o">=</span><span class="p">[</span><span class="mi">300</span><span class="p">],</span>
+        <span class="n">hAlign</span><span class="o">=</span><span class="n">TA_RIGHT</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">table</span><span class="o">.</span><span class="n">setStyle</span><span class="p">(</span>
+        <span class="n">TableStyle</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="p">(</span><span class="s2">"BACKGROUND"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">colors</span><span class="o">.</span><span class="n">HexColor</span><span class="p">(</span><span class="s2">"#F8FCFF"</span><span class="p">)),</span>
+                <span class="p">(</span><span class="s2">"BOX"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">colors</span><span class="o">.</span><span class="n">HexColor</span><span class="p">(</span><span class="s2">"#007BFF"</span><span class="p">)),</span>
+                <span class="p">(</span><span class="s2">"TOPPADDING"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">6</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">"BOTTOMPADDING"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">6</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">"LEFTPADDING"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">10</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">"RIGHTPADDING"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">10</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">"ALIGN"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="s2">"LEFT"</span><span class="p">),</span>
+            <span class="p">]</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">table</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

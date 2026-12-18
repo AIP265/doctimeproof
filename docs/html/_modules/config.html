@@ -1,0 +1,307 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>config &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=372fde1a"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">doctimeproof</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Код модуля</a></li>
+      <li class="breadcrumb-item active">config</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Исходный код config</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">tomli_w</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+<span class="n">PROJECT_ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">CONFIG_PATH</span> <span class="o">=</span> <span class="n">PROJECT_ROOT</span> <span class="o">/</span> <span class="s2">"config.toml"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">GeneralConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">organization_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Название организации"</span><span class="p">)</span>
+    <span class="n">data_folder</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"data/"</span><span class="p">),</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Папка для сохранения данных (относительно корня проекта)"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">FontsConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">base_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"fonts/"</span><span class="p">),</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Папка шрифтов относительно корня проекта"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">regular_font</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"DejaVuSans.ttf"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Файл основного (regular) шрифта"</span>
+    <span class="p">)</span>
+    <span class="n">bold_font</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"DejaVuSans-Bold.ttf"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Файл жирного шрифта"</span>
+    <span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ServerConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">host</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"127.0.0.1"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Хост сервера"</span><span class="p">)</span>
+    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Порт сервера"</span><span class="p">,</span> <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">lt</span><span class="o">=</span><span class="mi">65536</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CertificateConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">ca_common_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Имя (CN) корневого сертификата подписи"</span>
+    <span class="p">)</span>
+    <span class="n">signing_common_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Имя (CN) конечного сертификата подписи"</span>
+    <span class="p">)</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CertificateFullConfig</span><span class="p">:</span>
+    <span class="n">ca_common_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">signing_common_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">organization_name</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">general</span><span class="p">:</span> <span class="n">GeneralConfig</span>
+    <span class="n">fonts</span><span class="p">:</span> <span class="n">FontsConfig</span>
+    <span class="n">server</span><span class="p">:</span> <span class="n">ServerConfig</span>
+    <span class="n">certificate</span><span class="p">:</span> <span class="n">CertificateConfig</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_config</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Config</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">CONFIG_PATH</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">tomllib</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Config</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_config</span><span class="p">(</span><span class="n">conf</span><span class="p">:</span> <span class="n">Config</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">CONFIG_PATH</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">tomli_w</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">conf</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">),</span> <span class="n">f</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prompt_user</span><span class="p">(</span>
+    <span class="n">field_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">value_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"str"</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">subtitle</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" (по умолчанию: </span><span class="si">{</span><span class="n">default</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">default</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field_name</span><span class="si">}{</span><span class="n">subtitle</span><span class="si">}</span><span class="s2">: "</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">default</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">value</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Поле обязательное."</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">value</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">value_type</span> <span class="o">==</span> <span class="s2">"int"</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"Значение должно быть числом."</span><span class="p">)</span>
+                <span class="k">continue</span>
+        <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_interactive_config</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Config</span><span class="p">:</span>
+    <span class="n">org_name</span> <span class="o">=</span> <span class="n">_prompt_user</span><span class="p">(</span><span class="s2">"Название организации"</span><span class="p">)</span>
+
+    <span class="n">general</span> <span class="o">=</span> <span class="n">GeneralConfig</span><span class="p">(</span><span class="n">organization_name</span><span class="o">=</span><span class="n">org_name</span><span class="p">)</span>
+    <span class="n">fonts</span> <span class="o">=</span> <span class="n">FontsConfig</span><span class="p">()</span>
+    <span class="n">server</span> <span class="o">=</span> <span class="n">ServerConfig</span><span class="p">()</span>
+
+    <span class="n">data_folder</span> <span class="o">=</span> <span class="n">_prompt_user</span><span class="p">(</span>
+        <span class="s2">"Папка для сохранения данных"</span><span class="p">,</span> <span class="n">general</span><span class="o">.</span><span class="n">data_folder</span>
+    <span class="p">)</span>
+    <span class="n">fonts_folder</span> <span class="o">=</span> <span class="n">_prompt_user</span><span class="p">(</span>
+        <span class="s2">"Папка со шрифтами для справки (относительно корня проекта)"</span><span class="p">,</span>
+        <span class="n">fonts</span><span class="o">.</span><span class="n">base_dir</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">regular_font</span> <span class="o">=</span> <span class="n">_prompt_user</span><span class="p">(</span>
+        <span class="s2">"Файл основного (regular) шрифта"</span><span class="p">,</span> <span class="n">fonts</span><span class="o">.</span><span class="n">regular_font</span>
+    <span class="p">)</span>
+    <span class="n">bold_font</span> <span class="o">=</span> <span class="n">_prompt_user</span><span class="p">(</span><span class="s2">"Файл жирного шрифта"</span><span class="p">,</span> <span class="n">fonts</span><span class="o">.</span><span class="n">bold_font</span><span class="p">)</span>
+    <span class="n">host</span> <span class="o">=</span> <span class="n">_prompt_user</span><span class="p">(</span><span class="s2">"Хост сервера"</span><span class="p">,</span> <span class="n">server</span><span class="o">.</span><span class="n">host</span><span class="p">)</span>
+    <span class="n">port</span> <span class="o">=</span> <span class="n">_prompt_user</span><span class="p">(</span><span class="s2">"Порт сервера"</span><span class="p">,</span> <span class="n">server</span><span class="o">.</span><span class="n">port</span><span class="p">,</span> <span class="s2">"int"</span><span class="p">)</span>
+
+    <span class="n">ca_default_cn</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Doctimeproof </span><span class="si">{</span><span class="n">org_name</span><span class="si">}</span><span class="s2"> Root CA"</span>
+    <span class="n">cert_default_cn</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Doctimeproof </span><span class="si">{</span><span class="n">org_name</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="n">ca_name</span> <span class="o">=</span> <span class="n">_prompt_user</span><span class="p">(</span>
+        <span class="s2">"Название (CN) корневого сертификата"</span><span class="p">,</span> <span class="n">ca_default_cn</span>
+    <span class="p">)</span>
+    <span class="n">cert_name</span> <span class="o">=</span> <span class="n">_prompt_user</span><span class="p">(</span>
+        <span class="s2">"Название (CN) конечного сертификата"</span><span class="p">,</span> <span class="n">cert_default_cn</span>
+    <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">data_folder</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">general</span><span class="o">.</span><span class="n">data_folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">data_folder</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">fonts_folder</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">fonts</span><span class="o">.</span><span class="n">base_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">fonts_folder</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">regular_font</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">fonts</span><span class="o">.</span><span class="n">regular_font</span> <span class="o">=</span> <span class="n">regular_font</span>
+    <span class="k">if</span> <span class="n">bold_font</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">fonts</span><span class="o">.</span><span class="n">bold_font</span> <span class="o">=</span> <span class="n">bold_font</span>
+    <span class="k">if</span> <span class="n">host</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">server</span><span class="o">.</span><span class="n">host</span> <span class="o">=</span> <span class="n">host</span>
+    <span class="k">if</span> <span class="n">port</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">server</span><span class="o">.</span><span class="n">port</span> <span class="o">=</span> <span class="n">port</span>
+
+    <span class="n">certificate</span> <span class="o">=</span> <span class="n">CertificateConfig</span><span class="p">(</span>
+        <span class="n">ca_common_name</span><span class="o">=</span><span class="p">(</span><span class="n">ca_name</span> <span class="k">if</span> <span class="n">ca_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ca_default_cn</span><span class="p">),</span>
+        <span class="n">signing_common_name</span><span class="o">=</span><span class="p">(</span>
+            <span class="n">cert_name</span> <span class="k">if</span> <span class="n">cert_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">cert_default_cn</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">Config</span><span class="p">(</span>
+        <span class="n">general</span><span class="o">=</span><span class="n">general</span><span class="p">,</span> <span class="n">fonts</span><span class="o">=</span><span class="n">fonts</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">server</span><span class="p">,</span> <span class="n">certificate</span><span class="o">=</span><span class="n">certificate</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_load_config</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Config</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="n">_read_config</span><span class="p">()</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Не удаётся загрузить конфигурацию:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="n">yn</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Вы хотите заново создать конфигурационный файл? (y/N) "</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">yn</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"y"</span><span class="p">:</span>
+            <span class="n">config</span> <span class="o">=</span> <span class="n">_interactive_config</span><span class="p">()</span>
+            <span class="n">_write_config</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Файл конфигурации не найден. Заполните поля "</span>
+            <span class="o">+</span> <span class="s2">"ниже, чтобы его создать"</span>
+        <span class="p">)</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="n">_interactive_config</span><span class="p">()</span>
+        <span class="n">_write_config</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">config</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">data_folder</span> <span class="o">=</span> <span class="n">PROJECT_ROOT</span> <span class="o">/</span> <span class="n">config</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">data_folder</span>
+    <span class="n">config</span><span class="o">.</span><span class="n">fonts</span><span class="o">.</span><span class="n">base_dir</span> <span class="o">=</span> <span class="n">PROJECT_ROOT</span> <span class="o">/</span> <span class="n">config</span><span class="o">.</span><span class="n">fonts</span><span class="o">.</span><span class="n">base_dir</span>
+    <span class="k">return</span> <span class="n">config</span>
+
+
+<div class="viewcode-block" id="get_full_certificate_config">
+<a class="viewcode-back" href="../config.html#config.get_full_certificate_config">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_full_certificate_config</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">CertificateFullConfig</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Возвращает полную конфигурацию для генерации</span>
+<span class="sd">    сертификатов ЭП (название организации, CN CA, CN конечного)</span>
+
+<span class="sd">    :return: Полная конфигурация для сертификатов ЭП</span>
+<span class="sd">    :rtype: CertificateFullConfig</span>
+<span class="sd">    """</span>
+    <span class="n">config</span> <span class="o">=</span> <span class="n">_get_config</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">CertificateFullConfig</span><span class="p">(</span>
+        <span class="n">organization_name</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">organization_name</span><span class="p">,</span>
+        <span class="n">ca_common_name</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">certificate</span><span class="o">.</span><span class="n">ca_common_name</span><span class="p">,</span>
+        <span class="n">signing_common_name</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">certificate</span><span class="o">.</span><span class="n">signing_common_name</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_config</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Config</span><span class="p">:</span>
+    <span class="k">global</span> <span class="n">config</span>
+    <span class="k">if</span> <span class="s2">"config"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">globals</span><span class="p">():</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="n">_load_config</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">config</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Config</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"config"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_get_config</span><span class="p">()</span>
+    <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"module </span><span class="si">{</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2"> has no attribute </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Актуальная конфигурация ==="</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">_get_config</span><span class="p">())</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

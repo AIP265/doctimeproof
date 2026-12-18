@@ -1,0 +1,399 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>db.database &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=372fde1a"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/translations.js?v=cd1d70c9"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">doctimeproof</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Код модуля</a></li>
+          <li class="breadcrumb-item"><a href="../db.html">db</a></li>
+      <li class="breadcrumb-item active">db.database</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Исходный код db.database</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Добавление и поиск регистраций файлов и справок в SQLite."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypedDict</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">DB_PATH</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.hashing</span><span class="w"> </span><span class="kn">import</span> <span class="n">calculate_hash</span>
+
+
+<div class="viewcode-block" id="FileRecord">
+<a class="viewcode-back" href="../../db.html#db.database.FileRecord">[документация]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FileRecord</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">sha256</span><span class="p">:</span> <span class="nb">bytes</span>
+    <span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">date_of_birth</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">registered_at</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">reveal_fullname</span><span class="p">:</span> <span class="nb">int</span></div>
+
+
+
+<div class="viewcode-block" id="find_file_by_hash">
+<a class="viewcode-back" href="../../db.html#db.database.find_file_by_hash">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_file_by_hash</span><span class="p">(</span><span class="n">file_hash</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Находит регистрации файла по SHA-256.</span>
+
+<span class="sd">    :param file_hash: SHA-256 искомого файла в виде 32 байтов.</span>
+<span class="sd">    :type file_hash: bytes</span>
+<span class="sd">    :return: Словарь с полями id, sha256, full_name, date_of_birth,</span>
+<span class="sd">        registered_at и reveal_fullname. Если запись отсутствует,</span>
+<span class="sd">        возвращается None.</span>
+<span class="sd">    :rtype: dict | None</span>
+<span class="sd">    :raises sqlite3.Error: При ошибке обращения к базе данных.</span>
+<span class="sd">    """</span>
+    <span class="n">connection</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DB_PATH</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">cursor</span> <span class="o">=</span> <span class="n">connection</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+        <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">            SELECT id, sha256, full_name, date_of_birth,</span>
+<span class="sd">                   registered_at, reveal_fullname</span>
+<span class="sd">            FROM files</span>
+<span class="sd">            WHERE sha256 = ?</span>
+<span class="sd">            """</span><span class="p">,</span>
+            <span class="p">(</span><span class="n">file_hash</span><span class="p">,),</span>
+        <span class="p">)</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"id"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="s2">"full_name"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
+            <span class="s2">"date_of_birth"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span>
+            <span class="s2">"registered_at"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span>
+            <span class="s2">"reveal_fullname"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">connection</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="get_file_by_id">
+<a class="viewcode-back" href="../../db.html#db.database.get_file_by_id">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_file_by_id</span><span class="p">(</span><span class="n">file_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Находит регистрацию файла по её числовому ID.</span>
+
+<span class="sd">    :param file_id: ID регистрации из таблицы files.</span>
+<span class="sd">    :type file_id: int</span>
+<span class="sd">    :return: Словарь с полями id, sha256, full_name, date_of_birth,</span>
+<span class="sd">        registered_at и reveal_fullname. Если запись отсутствует,</span>
+<span class="sd">        возвращается None.</span>
+<span class="sd">    :rtype: dict | None</span>
+<span class="sd">    :raises sqlite3.Error: При ошибке обращения к базе данных.</span>
+<span class="sd">    """</span>
+    <span class="n">connection</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DB_PATH</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">cursor</span> <span class="o">=</span> <span class="n">connection</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+        <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">            SELECT id, sha256, full_name, date_of_birth,</span>
+<span class="sd">                   registered_at, reveal_fullname</span>
+<span class="sd">            FROM files</span>
+<span class="sd">            WHERE id = ?</span>
+<span class="sd">            """</span><span class="p">,</span>
+            <span class="p">(</span><span class="n">file_id</span><span class="p">,),</span>
+        <span class="p">)</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"id"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="s2">"full_name"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
+            <span class="s2">"date_of_birth"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span>
+            <span class="s2">"registered_at"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span>
+            <span class="s2">"reveal_fullname"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">connection</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="add_file">
+<a class="viewcode-back" href="../../db.html#db.database.add_file">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_file</span><span class="p">(</span>
+    <span class="n">file_hash</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span>
+    <span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">date_of_birth</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">reveal_fullname</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="n">connection</span><span class="p">:</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">Connection</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Добавляет регистрацию в базу данных.</span>
+
+<span class="sd">    Время регистрации определяется по системным часам. ID новой записи</span>
+<span class="sd">    создаётся SQLite автоматически.</span>
+
+<span class="sd">    Функция выполняет commit переданного соединения. Закрытие соединения</span>
+<span class="sd">    выполняет вызывающий код.</span>
+
+<span class="sd">    :param file_hash: SHA-256 файла в виде 32 байтов.</span>
+<span class="sd">    :type file_hash: bytes</span>
+<span class="sd">    :param full_name: ФИО автора.</span>
+<span class="sd">    :type full_name: str</span>
+<span class="sd">    :param date_of_birth: Дата рождения в формате YYYY-MM-DD.</span>
+<span class="sd">    :type date_of_birth: str</span>
+<span class="sd">    :param reveal_fullname: Согласие автора на раскрытие данных.</span>
+<span class="sd">    :type reveal_fullname: bool</span>
+<span class="sd">    :param connection: Открытое соединение с базой данных.</span>
+<span class="sd">    :type connection: sqlite3.Connection</span>
+<span class="sd">    :return: ID добавленной регистрации.</span>
+<span class="sd">    :rtype: int</span>
+<span class="sd">    :raises sqlite3.IntegrityError: При повторном хеше или нарушении</span>
+<span class="sd">        других ограничений таблицы.</span>
+<span class="sd">    :raises sqlite3.Error: При других ошибках работы с БД.</span>
+<span class="sd">    """</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="n">connection</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        INSERT INTO files (</span>
+<span class="sd">            sha256,</span>
+<span class="sd">            full_name,</span>
+<span class="sd">            date_of_birth,</span>
+<span class="sd">            registered_at,</span>
+<span class="sd">            reveal_fullname</span>
+<span class="sd">        )</span>
+<span class="sd">        VALUES (?, ?, ?, ?, ?)</span>
+<span class="sd">        """</span><span class="p">,</span>
+        <span class="p">(</span>
+            <span class="n">file_hash</span><span class="p">,</span>
+            <span class="n">full_name</span><span class="p">,</span>
+            <span class="n">date_of_birth</span><span class="p">,</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()),</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">reveal_fullname</span><span class="p">),</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">file_id</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">lastrowid</span>
+    <span class="n">connection</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">file_id</span></div>
+
+
+
+<div class="viewcode-block" id="add_and_check_in_db">
+<a class="viewcode-back" href="../../db.html#db.database.add_and_check_in_db">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_and_check_in_db</span><span class="p">(</span>
+    <span class="n">full_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">date_of_birth</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">path_to_file</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">reveal_fullname</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Регистрирует файл с предварительной проверкой дубликата.</span>
+
+<span class="sd">    Вычисляет SHA-256 содержимого файла и ищет его в базе. Если</span>
+<span class="sd">    совпадений нет, добавляет новую регистрацию.</span>
+
+<span class="sd">    :param full_name: ФИО автора.</span>
+<span class="sd">    :type full_name: str</span>
+<span class="sd">    :param date_of_birth: Дата рождения в формате YYYY-MM-DD.</span>
+<span class="sd">    :type date_of_birth: str</span>
+<span class="sd">    :param path_to_file: Путь к регистрируемому файлу.</span>
+<span class="sd">    :type path_to_file: Path</span>
+<span class="sd">    :param reveal_fullname: Согласие автора на раскрытие данных.</span>
+<span class="sd">    :type reveal_fullname: bool</span>
+<span class="sd">    :return: ID новой регистрации файла.</span>
+<span class="sd">    :rtype: int</span>
+<span class="sd">    :raises ValueError: Если файл с таким хешем уже зарегистрирован.</span>
+<span class="sd">    :raises OSError: При ошибке чтения файла.</span>
+<span class="sd">    :raises sqlite3.Error: При ошибке обращения к базе данных.</span>
+<span class="sd">    """</span>
+    <span class="nb">hash</span> <span class="o">=</span> <span class="n">calculate_hash</span><span class="p">(</span><span class="n">path_to_file</span><span class="p">)</span>
+    <span class="n">connection</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DB_PATH</span><span class="p">)</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="n">connection</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+        <span class="s2">"SELECT sha256 FROM files WHERE sha256 = ?"</span><span class="p">,</span> <span class="p">(</span><span class="nb">hash</span><span class="p">,)</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">():</span>
+        <span class="n">connection</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Файл уже существует"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">file_id</span> <span class="o">=</span> <span class="n">add_file</span><span class="p">(</span>
+            <span class="nb">hash</span><span class="p">,</span>
+            <span class="n">full_name</span><span class="p">,</span>
+            <span class="n">date_of_birth</span><span class="p">,</span>
+            <span class="n">reveal_fullname</span><span class="p">,</span>
+            <span class="n">connection</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">connection</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">file_id</span></div>
+
+
+
+<div class="viewcode-block" id="get_uuid">
+<a class="viewcode-back" href="../../db.html#db.database.get_uuid">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_uuid</span><span class="p">(</span>
+    <span class="n">cert_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">issued_at</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">is_anonymous</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Создаёт запись о справке и возвращает её UUID.</span>
+
+<span class="sd">    :param cert_id: ID регистрации файла из таблицы files.</span>
+<span class="sd">    :type cert_id: int</span>
+<span class="sd">    :param issued_at: Unix-время выдачи справки в секундах.</span>
+<span class="sd">    :type issued_at: int</span>
+<span class="sd">    :param is_anonymous: True, если справка выдана анонимно.</span>
+<span class="sd">    :type is_anonymous: bool</span>
+<span class="sd">    :return: UUID созданной справки строкой.</span>
+<span class="sd">    :rtype: str</span>
+<span class="sd">    :raises KeyError: Если регистрация файла не найдена.</span>
+<span class="sd">    :raises sqlite3.Error: При ошибке обращения к базе данных.</span>
+<span class="sd">    """</span>
+    <span class="n">file</span> <span class="o">=</span> <span class="n">get_file_by_id</span><span class="p">(</span><span class="n">cert_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">file</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="s2">"Регистрация файла не найдена"</span><span class="p">)</span>
+    <span class="n">connection</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DB_PATH</span><span class="p">)</span>
+    <span class="n">generated_uuid</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">())</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="n">connection</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+    <span class="n">connection</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"PRAGMA foreign_keys = ON"</span><span class="p">)</span>
+    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        INSERT INTO certificates (</span>
+<span class="sd">            id,</span>
+<span class="sd">            uuid,</span>
+<span class="sd">            issued_at,</span>
+<span class="sd">            is_anonymous</span>
+<span class="sd">        )</span>
+<span class="sd">        VALUES (?,?,?,?)</span>
+<span class="sd">        """</span><span class="p">,</span>
+        <span class="p">(</span><span class="n">cert_id</span><span class="p">,</span> <span class="n">generated_uuid</span><span class="p">,</span> <span class="n">issued_at</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">is_anonymous</span><span class="p">)),</span>
+    <span class="p">)</span>
+    <span class="n">connection</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+    <span class="n">connection</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">generated_uuid</span></div>
+
+
+
+<div class="viewcode-block" id="get_certificate">
+<a class="viewcode-back" href="../../db.html#db.database.get_certificate">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_certificate</span><span class="p">(</span><span class="n">uuid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Возвращает сведения о справке и зарегистрированном файле по UUID.</span>
+
+<span class="sd">    :param uuid: UUID искомой справки.</span>
+<span class="sd">    :type uuid: str</span>
+<span class="sd">    :return: Словарь с полями id, sha256, full_name, date_of_birth,</span>
+<span class="sd">        registered_at, reveal_fullname, uuid, issued_at и is_anonymous.</span>
+<span class="sd">    :rtype: dict</span>
+<span class="sd">    :raises KeyError: Если справка или связанная регистрация файла не</span>
+<span class="sd">        найдена.</span>
+<span class="sd">    :raises sqlite3.Error: При ошибке обращения к базе данных.</span>
+<span class="sd">    """</span>
+    <span class="n">connection</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DB_PATH</span><span class="p">)</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="n">connection</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        SELECT id, uuid, issued_at, is_anonymous</span>
+<span class="sd">        FROM certificates</span>
+<span class="sd">        WHERE uuid = ?</span>
+<span class="sd">        """</span><span class="p">,</span>
+        <span class="p">(</span><span class="n">uuid</span><span class="p">,),</span>
+    <span class="p">)</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+    <span class="n">connection</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="s2">"Справка не найдена"</span><span class="p">)</span>
+    <span class="n">file</span> <span class="o">=</span> <span class="n">get_file_by_id</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">file</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="s2">"Регистрация файла не найдена"</span><span class="p">)</span>
+    <span class="n">file</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">file</span><span class="p">[</span><span class="s2">"issued_at"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">file</span><span class="p">[</span><span class="s2">"is_anonymous"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">file</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

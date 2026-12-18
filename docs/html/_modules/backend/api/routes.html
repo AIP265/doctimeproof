@@ -1,0 +1,495 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>backend.api.routes &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=372fde1a"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/translations.js?v=cd1d70c9"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">doctimeproof</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Код модуля</a></li>
+          <li class="breadcrumb-item"><a href="../../backend.html">backend</a></li>
+      <li class="breadcrumb-item active">backend.api.routes</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Исходный код backend.api.routes</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">flask</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">jsonify</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="n">send_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">werkzeug.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">secure_filename</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.backend.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">api_bp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.backend.checkers</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_filename_check</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.verification</span><span class="w"> </span><span class="kn">import</span> <span class="n">verify_signature</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.db.database</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">add_and_check_in_db</span><span class="p">,</span>
+    <span class="n">find_file_by_hash</span><span class="p">,</span>
+    <span class="n">get_certificate</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.db.hashing</span><span class="w"> </span><span class="kn">import</span> <span class="n">calculate_hash</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.docgen.creator</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_certificate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.docgen.temp_storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_base_storage_dir</span>
+
+
+<div class="viewcode-block" id="register">
+<a class="viewcode-back" href="../../../backend.api.html#backend.api.routes.register">[документация]</a>
+<span class="nd">@api_bp</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/register"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">flask</span><span class="o">.</span><span class="n">Response</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Регистрация нового файла.</span>
+
+<span class="sd">    Выполняется попытка создании справки для нового файла. Для этого из</span>
+<span class="sd">    запроса извлекаются: имя пользователя и его дата рождения - идентификаторы</span>
+<span class="sd">    данного пользователя, файл, который требуется подписать, и флаг, желает ли</span>
+<span class="sd">    пользователь показывать эти данные всем обладателям такого же файла в</span>
+<span class="sd">    будущем. В случае возникновения ошибки на любом этапе процедуры подписи,</span>
+<span class="sd">    возвращается ответ с сообщением об этой ошибке. В случае успешного процесса</span>
+<span class="sd">    подписи возвращается её идентификатор и статус код о том, что всё было</span>
+<span class="sd">    выполнено успешно.</span>
+
+<span class="sd">    :return: Объект в формате:</span>
+
+<span class="sd">    .. code-block:: json</span>
+
+<span class="sd">        {</span>
+<span class="sd">            "status": "success|failed",</span>
+<span class="sd">            "message": "Error message if needed",</span>
+<span class="sd">            "certificate_id": "uuid_of_certificate"</span>
+<span class="sd">        }</span>
+
+<span class="sd">    :rtype: flask.Responce</span>
+<span class="sd">    """</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">form</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
+    <span class="n">surname</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">form</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"surname"</span><span class="p">)</span>
+    <span class="n">patronymic</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">form</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"patronymic"</span><span class="p">)</span>
+
+    <span class="n">date_of_birth</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">form</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dob"</span><span class="p">)</span>
+
+    <span class="n">uploaded_file</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="s2">"file"</span><span class="p">]</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">secure_filename</span><span class="p">(</span><span class="n">uploaded_file</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+
+    <span class="n">reveal_fullname_check</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">form</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"revealFullname"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"yes"</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">register_filename_check</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">te</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span>
+                <span class="s2">"message"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">te</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+                <span class="s2">"certificate_id"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">NamedTemporaryFile</span><span class="p">(</span>
+        <span class="n">mode</span><span class="o">=</span><span class="s2">"w+b"</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">filename</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="p">)</span> <span class="k">as</span> <span class="n">temp_file</span><span class="p">:</span>
+        <span class="n">uploaded_file</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">temp_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="nb">id</span> <span class="o">=</span> <span class="n">add_and_check_in_db</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surname</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">patronymic</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+                <span class="n">date_of_birth</span><span class="p">,</span>
+                <span class="n">Path</span><span class="p">(</span><span class="n">temp_file</span><span class="o">.</span><span class="n">name</span><span class="p">),</span>
+                <span class="n">reveal_fullname</span><span class="o">=</span><span class="n">reveal_fullname_check</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">va</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span>
+                    <span class="s2">"message"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">va</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+                    <span class="s2">"certificate_id"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">uuid</span> <span class="o">=</span> <span class="n">create_certificate</span><span class="p">(</span><span class="nb">id</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">ke</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span>
+                <span class="s2">"message"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">ke</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+                <span class="s2">"certificate_id"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span> <span class="s2">"message"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"certificate_id"</span><span class="p">:</span> <span class="n">uuid</span><span class="p">}</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_certificate_pdf_by_uuid">
+<a class="viewcode-back" href="../../../backend.api.html#backend.api.routes.get_certificate_pdf_by_uuid">[документация]</a>
+<span class="nd">@api_bp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/certificate/&lt;uuid&gt;/pdf"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_certificate_pdf_by_uuid</span><span class="p">(</span><span class="n">uuid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">flask</span><span class="o">.</span><span class="n">Response</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Выдача pdf-файла справки.</span>
+
+<span class="sd">    Выдаётся pdf-файл справки c соответствующим uuid.</span>
+
+<span class="sd">    :param uuid: Идентификатор справки</span>
+<span class="sd">    :type uuid: str</span>
+<span class="sd">    :return: Файл в формате pdf</span>
+<span class="sd">    :rtype: flask.Response</span>
+<span class="sd">    """</span>
+    <span class="n">pdf_file</span> <span class="o">=</span> <span class="n">get_base_storage_dir</span><span class="p">()</span> <span class="o">/</span> <span class="n">Path</span><span class="p">(</span><span class="n">uuid</span> <span class="o">+</span> <span class="s2">".pdf"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">pdf_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">send_file</span><span class="p">(</span>
+            <span class="n">pdf_file</span><span class="p">,</span>
+            <span class="n">as_attachment</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">download_name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Certificate for </span><span class="si">{</span><span class="n">uuid</span><span class="si">}</span><span class="s2">.pdf"</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">flask</span><span class="o">.</span><span class="n">Response</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="mi">404</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_certificate_signature_by_uuid">
+<a class="viewcode-back" href="../../../backend.api.html#backend.api.routes.get_certificate_signature_by_uuid">[документация]</a>
+<span class="nd">@api_bp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/certificate/&lt;uuid&gt;/signature"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_certificate_signature_by_uuid</span><span class="p">(</span><span class="n">uuid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">flask</span><span class="o">.</span><span class="n">Response</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Выдача файла подписи.</span>
+
+<span class="sd">    Выдаётся файл подписи справки с соответствующим uuid.</span>
+
+<span class="sd">    :param uuid: Идентификатор справки</span>
+<span class="sd">    :type uuid: str</span>
+<span class="sd">    :return: Файл в формате p7s</span>
+<span class="sd">    :rtype: flask.Response</span>
+<span class="sd">    """</span>
+    <span class="n">sign_file</span> <span class="o">=</span> <span class="n">get_base_storage_dir</span><span class="p">()</span> <span class="o">/</span> <span class="n">Path</span><span class="p">(</span><span class="n">uuid</span> <span class="o">+</span> <span class="s2">".pdf.p7s"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">sign_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">send_file</span><span class="p">(</span>
+            <span class="n">sign_file</span><span class="p">,</span>
+            <span class="n">as_attachment</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">download_name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Sign for </span><span class="si">{</span><span class="n">uuid</span><span class="si">}</span><span class="s2">.pdf.p7s"</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">flask</span><span class="o">.</span><span class="n">Response</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="mi">404</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="verify_files_with_upload">
+<a class="viewcode-back" href="../../../backend.api.html#backend.api.routes.verify_files_with_upload">[документация]</a>
+<span class="nd">@api_bp</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/verify"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">verify_files_with_upload</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">flask</span><span class="o">.</span><span class="n">Response</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Проверка справки по подписи.</span>
+
+<span class="sd">    Пользователь отправляет файл справки в формате pdf и файл подписи</span>
+<span class="sd">    в формате p7s. Файлы проверяются на корректность подписи. В случае</span>
+<span class="sd">    успешной проверки - возвращается информация о подписи, в случае</span>
+<span class="sd">    не пройленной проверки - сообщение об ошибке.</span>
+
+<span class="sd">    :return: Объект в формате:</span>
+
+<span class="sd">    .. code-block:: json</span>
+
+<span class="sd">        {</span>
+<span class="sd">            "status": "success",</span>
+<span class="sd">            "message": "Error message if needed",</span>
+<span class="sd">            "result": {</span>
+<span class="sd">                "subject": "CN=...",</span>
+<span class="sd">                "issuer": "CN=...",</span>
+<span class="sd">                "serial_number": "serial_num_of_cert",</span>
+<span class="sd">                "fingerprint": "fingerprint_of_cert",</span>
+<span class="sd">                "issued": "yyyy-mm-dd",</span>
+<span class="sd">                "expires": "yyyy-mm-dd",</span>
+<span class="sd">            },</span>
+<span class="sd">        }</span>
+
+<span class="sd">    :rtype: flask.Response</span>
+<span class="sd">    """</span>
+    <span class="n">cert_pdf</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="s2">"pdf"</span><span class="p">]</span>
+    <span class="n">cert_pdf_name</span> <span class="o">=</span> <span class="n">secure_filename</span><span class="p">(</span><span class="n">cert_pdf</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+    <span class="n">cert_sign</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="s2">"esig"</span><span class="p">]</span>
+    <span class="n">cert_sign_name</span> <span class="o">=</span> <span class="n">secure_filename</span><span class="p">(</span><span class="n">cert_sign</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cert_pdf_name</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">4</span> <span class="ow">or</span> <span class="n">cert_pdf_name</span><span class="p">[</span><span class="o">-</span><span class="mi">4</span><span class="p">:]</span> <span class="o">!=</span> <span class="s2">".pdf"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span>
+                <span class="s2">"message"</span><span class="p">:</span> <span class="s2">"Файл справки должен быть в формате .pdf"</span><span class="p">,</span>
+                <span class="s2">"result"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cert_sign_name</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">4</span> <span class="ow">or</span> <span class="n">cert_sign_name</span><span class="p">[</span><span class="o">-</span><span class="mi">4</span><span class="p">:]</span> <span class="o">!=</span> <span class="s2">".p7s"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span>
+                <span class="s2">"message"</span><span class="p">:</span> <span class="s2">"Файл подписи должен быть в формате .p7s"</span><span class="p">,</span>
+                <span class="s2">"result"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"exist_files_check_"</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp_dir</span><span class="p">:</span>
+        <span class="n">cert_pdf_full_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp_dir</span><span class="p">)</span> <span class="o">/</span> <span class="n">cert_pdf_name</span>
+        <span class="n">cert_sign_full_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp_dir</span><span class="p">)</span> <span class="o">/</span> <span class="n">cert_sign_name</span>
+
+        <span class="n">cert_pdf</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">cert_pdf_full_path</span><span class="p">)</span>
+        <span class="n">cert_sign</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">cert_sign_full_path</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">responce</span> <span class="o">=</span> <span class="n">verify_signature</span><span class="p">(</span>
+                <span class="n">report_path</span><span class="o">=</span><span class="n">cert_pdf_full_path</span><span class="p">,</span>
+                <span class="n">signature_path</span><span class="o">=</span><span class="n">cert_sign_full_path</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">err</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="k">return</span> <span class="n">flask</span><span class="o">.</span><span class="n">Response</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">responce</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span> <span class="s2">"message"</span><span class="p">:</span> <span class="n">responce</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"result"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+        <span class="p">)</span>
+
+    <span class="n">cert_info</span> <span class="o">=</span> <span class="n">responce</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
+            <span class="s2">"message"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
+            <span class="s2">"result"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"subject"</span><span class="p">:</span> <span class="n">cert_info</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">],</span>
+                <span class="s2">"issuer"</span><span class="p">:</span> <span class="n">cert_info</span><span class="p">[</span><span class="s2">"issuer"</span><span class="p">],</span>
+                <span class="s2">"serial_number"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">cert_info</span><span class="p">[</span><span class="s2">"serial_number"</span><span class="p">]),</span>
+                <span class="s2">"fingerprint"</span><span class="p">:</span> <span class="n">cert_info</span><span class="p">[</span><span class="s2">"fingerprint"</span><span class="p">],</span>
+                <span class="s2">"issued"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">cert_info</span><span class="p">[</span><span class="s2">"issue_date"</span><span class="p">]</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()),</span>
+                <span class="s2">"expires"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">cert_info</span><span class="p">[</span><span class="s2">"expiration_date"</span><span class="p">]</span><span class="o">.</span><span class="n">timestamp</span><span class="p">()),</span>
+            <span class="p">},</span>
+        <span class="p">}</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="check_file_for_existence">
+<a class="viewcode-back" href="../../../backend.api.html#backend.api.routes.check_file_for_existence">[документация]</a>
+<span class="nd">@api_bp</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/check"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_file_for_existence</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">flask</span><span class="o">.</span><span class="n">Response</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Проверка загруженного файла на уникальность.</span>
+
+<span class="sd">    Пользователь загружает файл и получает ответ: был ли файл, который</span>
+<span class="sd">    он загрузил, загружен ранее. Если был, то кем и когда.</span>
+
+<span class="sd">    :return: Объект формата:</span>
+
+<span class="sd">    .. code-block:: json</span>
+
+<span class="sd">        {</span>
+<span class="sd">            "status": "Статус успешности выполнения проверки",</span>
+<span class="sd">            "unique": "Флаг, уникален ли проверяемый файл",</span>
+<span class="sd">            "hash": "Хэш файла",</span>
+<span class="sd">            "result": {</span>
+<span class="sd">                "id": "Идентификатор файла",</span>
+<span class="sd">                "uploaded": "Дата загрузки", "author": "ФИО автора файла",</span>
+<span class="sd">                "dob": "Дата рождения автора файла"</span>
+<span class="sd">            }</span>
+<span class="sd">        }</span>
+
+<span class="sd">    :rtype: flask.Response</span>
+<span class="sd">    """</span>
+    <span class="n">file</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="s2">"file"</span><span class="p">]</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">secure_filename</span><span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">NamedTemporaryFile</span><span class="p">(</span>
+        <span class="n">mode</span><span class="o">=</span><span class="s2">"w+b"</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">filename</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="p">)</span> <span class="k">as</span> <span class="n">temp_file</span><span class="p">:</span>
+        <span class="n">file</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">temp_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+        <span class="nb">hash</span> <span class="o">=</span> <span class="n">calculate_hash</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">temp_file</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+        <span class="n">find_resp</span> <span class="o">=</span> <span class="n">find_file_by_hash</span><span class="p">(</span><span class="nb">hash</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">find_resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
+                    <span class="s2">"unique"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+                    <span class="s2">"hash"</span><span class="p">:</span> <span class="nb">hash</span><span class="o">.</span><span class="n">hex</span><span class="p">(),</span>
+                    <span class="s2">"result"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"id"</span><span class="p">:</span> <span class="n">find_resp</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span>
+            <span class="s2">"uploaded"</span><span class="p">:</span> <span class="n">find_resp</span><span class="p">[</span><span class="s2">"registered_at"</span><span class="p">],</span>
+            <span class="s2">"author"</span><span class="p">:</span> <span class="n">find_resp</span><span class="p">[</span><span class="s2">"full_name"</span><span class="p">],</span>
+            <span class="s2">"dob"</span><span class="p">:</span> <span class="n">find_resp</span><span class="p">[</span><span class="s2">"date_of_birth"</span><span class="p">],</span>
+        <span class="p">}</span>
+
+        <span class="k">if</span> <span class="n">find_resp</span><span class="p">[</span><span class="s2">"reveal_fullname"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">result</span><span class="p">[</span><span class="s2">"author"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span>
+            <span class="n">result</span><span class="p">[</span><span class="s2">"dob"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span>
+
+        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
+                <span class="s2">"unique"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                <span class="s2">"hash"</span><span class="p">:</span> <span class="nb">hash</span><span class="o">.</span><span class="n">hex</span><span class="p">(),</span>
+                <span class="s2">"result"</span><span class="p">:</span> <span class="n">result</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="verify_sign_by_uuid">
+<a class="viewcode-back" href="../../../backend.api.html#backend.api.routes.verify_sign_by_uuid">[документация]</a>
+<span class="nd">@api_bp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/certificate/&lt;uuid&gt;"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">verify_sign_by_uuid</span><span class="p">(</span><span class="n">uuid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">flask</span><span class="o">.</span><span class="n">Response</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Получение информации о справке по UUID.</span>
+
+<span class="sd">    Пользователь вводит UUID справки и получает информацию о том,</span>
+<span class="sd">    существует ли справка с таким UUID, если существует, то возвращаются</span>
+<span class="sd">    все её поля. Если справка анонимная, то пользователю не возвращаются</span>
+<span class="sd">    ФИО автора и его дата рождения. Если при загрузке файла автор</span>
+<span class="sd">    указал, что его данные не нужно раскрывать, то его ФИО и дата</span>
+<span class="sd">    рождения скрываются.</span>
+
+<span class="sd">    :param uuid: Идентификатор справки</span>
+<span class="sd">    :type uuid: str</span>
+<span class="sd">    :return: Объект формата:</span>
+
+<span class="sd">    .. code-block:: json</span>
+
+<span class="sd">        {</span>
+<span class="sd">            "status": "Статус успешности получения информации",</span>
+<span class="sd">            "message": "Сообщение об ошибке при наличии",</span>
+<span class="sd">            "result": {</span>
+<span class="sd">                "uuid": "UUID справки",</span>
+<span class="sd">                "timestamp": "Датаформирования справки",</span>
+<span class="sd">                "file": {</span>
+<span class="sd">                    "author": "Автор файла, к которому выдана справка",</span>
+<span class="sd">                    "dob": "Дата рождения автора",</span>
+<span class="sd">                    "timestamp": "Дата загрузки файла",</span>
+<span class="sd">                    "hash": "Хэш файла",</span>
+<span class="sd">                },</span>
+<span class="sd">            },</span>
+<span class="sd">        }</span>
+
+<span class="sd">    :rtype: flask.Response</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result_from_db</span> <span class="o">=</span> <span class="n">get_certificate</span><span class="p">(</span><span class="n">uuid</span><span class="o">=</span><span class="n">uuid</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">ke</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span> <span class="s2">"message"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">ke</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"result"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"is_anonymous"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"date_of_birth"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"full_name"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"reveal_fullname"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">fullname</span> <span class="o">=</span> <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"full_name"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+            <span class="n">fullname</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">fullname</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"***"</span> <span class="o">+</span> <span class="n">fullname</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">fullname</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">fullname</span><span class="p">)</span>
+
+            <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"full_name"</span><span class="p">]</span> <span class="o">=</span> <span class="n">fullname</span>
+
+    <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
+            <span class="s2">"message"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
+            <span class="s2">"result"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"uuid"</span><span class="p">:</span> <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"uuid"</span><span class="p">],</span>
+                <span class="s2">"timestamp"</span><span class="p">:</span> <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"issued_at"</span><span class="p">],</span>
+                <span class="s2">"file"</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s2">"author"</span><span class="p">:</span> <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"full_name"</span><span class="p">],</span>
+                    <span class="s2">"dob"</span><span class="p">:</span> <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"date_of_birth"</span><span class="p">],</span>
+                    <span class="s2">"timestamp"</span><span class="p">:</span> <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"registered_at"</span><span class="p">],</span>
+                    <span class="s2">"hash"</span><span class="p">:</span> <span class="n">result_from_db</span><span class="p">[</span><span class="s2">"sha256"</span><span class="p">]</span><span class="o">.</span><span class="n">hex</span><span class="p">(),</span>
+                <span class="p">},</span>
+            <span class="p">},</span>
+        <span class="p">}</span>
+    <span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

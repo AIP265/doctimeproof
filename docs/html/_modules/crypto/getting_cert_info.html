@@ -1,0 +1,289 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>crypto.getting_cert_info &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=372fde1a"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/translations.js?v=cd1d70c9"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">doctimeproof</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Код модуля</a></li>
+      <li class="breadcrumb-item active">crypto.getting_cert_info</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Исходный код crypto.getting_cert_info</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypedDict</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives</span><span class="w"> </span><span class="kn">import</span> <span class="n">hashes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.x509.oid</span><span class="w"> </span><span class="kn">import</span> <span class="n">NameOID</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">config</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.checking_certificate</span><span class="w"> </span><span class="kn">import</span> <span class="n">_check_certficate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.generate_certificate</span><span class="w"> </span><span class="kn">import</span> <span class="n">_generate_signing_cert</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.loading_certificate</span><span class="w"> </span><span class="kn">import</span> <span class="n">_load_certificate</span>
+
+
+<div class="viewcode-block" id="CertificateInfo">
+<a class="viewcode-back" href="../../crypto.html#crypto.getting_cert_info.CertificateInfo">[документация]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CertificateInfo</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Информация о сертификате.</span>
+
+<span class="sd">    Все ключи обязательны</span>
+
+<span class="sd">    :ivar serial_number: Серийный номер сертификата</span>
+<span class="sd">    :vartype serial_number: int</span>
+<span class="sd">    :ivar fingerprint: Fingerprint сертификата в SHA-256 в hex формате</span>
+<span class="sd">    :vartype fingerprint: str</span>
+<span class="sd">    :ivar subject: Значение поля ``CN`` в сертификате</span>
+<span class="sd">    :vartype subject: str</span>
+<span class="sd">    :ivar issuer: Значение поля ``CN`` в сертификате, которым подписан</span>
+<span class="sd">        данный сертификат</span>
+<span class="sd">    :vartype issuer: str</span>
+<span class="sd">    :ivar organization_name: Значение поля ``O`` в сертификате</span>
+<span class="sd">    :vartype organization_name: str</span>
+<span class="sd">    :ivar issue_date: Дата начала действия сертификата UTC</span>
+<span class="sd">    :vartype issue_date: datetime.datetime</span>
+<span class="sd">    :ivar expiration_date: Дата окончания действия сертификата по UTC</span>
+<span class="sd">    :vartype expiration_date: datetime.datetime</span>
+<span class="sd">    """</span>
+
+    <span class="n">serial_number</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">fingerprint</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">subject</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">issuer</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">organization_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">issue_date</span><span class="p">:</span> <span class="n">datetime</span>
+    <span class="n">expiration_date</span><span class="p">:</span> <span class="n">datetime</span></div>
+
+
+
+<div class="viewcode-block" id="get_latest_signing_certificate_info">
+<a class="viewcode-back" href="../../crypto.html#crypto.getting_cert_info.get_latest_signing_certificate_info">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_latest_signing_certificate_info</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">CertificateInfo</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Получение полей сертификата подписанта.</span>
+
+<span class="sd">    Возвращает данные сертификата для подписей, берет корректный</span>
+<span class="sd">    сертификат из ``certs/sign_certs`` с самым большим номером</span>
+<span class="sd">    Возвращает серийный номер, fingerprint, CN, Organization Name,</span>
+<span class="sd">    дату начала действия сертификата и дату окончания действия</span>
+<span class="sd">    сертификата</span>
+
+<span class="sd">    :returns: Данные сертификата</span>
+<span class="sd">    :rtype: CertificateInfo</span>
+
+<span class="sd">    :raises ValueError: Если формат сертификата после открытия</span>
+<span class="sd">        некорректный или тип данных у полей ``O`` или ``CN``</span>
+<span class="sd">        некорректный</span>
+<span class="sd">    :raises OSError: Если возникла ошибка при открытии или чтении</span>
+<span class="sd">        файла</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">certificate_path</span> <span class="o">=</span> <span class="n">_find_latest_signing_certificate</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+        <span class="n">signing_path</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">data_folder</span> <span class="o">/</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"certs/sign_certs"</span><span class="p">)</span>
+        <span class="n">signing_path</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="n">_generate_signing_cert</span><span class="p">()</span>
+        <span class="n">certificate_path</span> <span class="o">=</span> <span class="n">_find_latest_signing_certificate</span><span class="p">()</span>
+
+    <span class="n">info</span> <span class="o">=</span> <span class="n">_get_certificate_info</span><span class="p">(</span><span class="n">certificate_path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">info</span></div>
+
+
+
+<div class="viewcode-block" id="_find_latest_signing_certificate">
+<a class="viewcode-back" href="../../crypto.html#crypto.getting_cert_info._find_latest_signing_certificate">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_find_latest_signing_certificate</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Получение пути к последнему сертификату подписей.</span>
+
+<span class="sd">    Возвращает путь к корректному сертификату подписанта с самым большим</span>
+<span class="sd">    номером.</span>
+
+<span class="sd">    :returns: Путь к сертификату (к ``*.crt`` файлу)</span>
+<span class="sd">    :rtype: pathlib.Path</span>
+
+<span class="sd">    :raises FileNotFoundError: Если директории с сертификатами нет, или</span>
+<span class="sd">        она пустая, или все сертификаты в ней некорректные</span>
+<span class="sd">    """</span>
+    <span class="n">signing_certs_path</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">data_folder</span> <span class="o">/</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"certs/sign_certs/"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">signing_certs_path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">signing_certs_path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+            <span class="s2">"Signing certificate directorty doesn't exists"</span>
+        <span class="p">)</span>
+
+    <span class="n">subdirs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">signing_certs_path</span><span class="o">.</span><span class="n">iterdir</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="ow">and</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"cert\d+"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">name</span><span class="p">):</span>
+            <span class="n">number</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"cert(\d+)"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">name</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">subdirs</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">d</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">number</span><span class="p">)])</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">subdirs</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">"No signing certificates in certs/sign_certs/"</span><span class="p">)</span>
+
+    <span class="n">subdirs</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+
+    <span class="n">certificate_path</span> <span class="o">=</span> <span class="n">signing_certs_path</span>
+    <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">subdirs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">_check_certficate</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s2">"signer"</span><span class="p">):</span>
+            <span class="n">certificate_path</span> <span class="o">=</span> <span class="n">d</span>
+            <span class="k">break</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">"No correct certificates in certs/sign_certs/"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">certificate_path</span> <span class="o">/</span> <span class="s2">"signer.crt"</span></div>
+
+
+
+<div class="viewcode-block" id="_get_certificate_info">
+<a class="viewcode-back" href="../../crypto.html#crypto.getting_cert_info._get_certificate_info">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_certificate_info</span><span class="p">(</span><span class="n">certificate_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CertificateInfo</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Получение полей сертификата.</span>
+
+<span class="sd">    Возвращает информацию о сертификате. Необходимо использовать</span>
+<span class="sd">    после проверки корректности сертификата.</span>
+
+<span class="sd">    :param certificate_path: Путь к ``*.crt`` файлу</span>
+<span class="sd">    :type certificate_path: Path</span>
+
+<span class="sd">    :returns: Информация о сертификате</span>
+<span class="sd">    :rtype: CertificateInfo</span>
+
+<span class="sd">    :raises TypeError: Выдает, если неправильный тип данных аргумента</span>
+<span class="sd">        функции</span>
+<span class="sd">    :raises ValueError: Выдает, если неккоректные поля ``O`` или ``CN``</span>
+<span class="sd">        в сертификате или при ошибке загрузки сертификата</span>
+<span class="sd">    :raises OSError: Выдает, если возникает ошибка при чтении файла</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">certificate_path</span><span class="p">,</span> <span class="n">Path</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Key path must be Path"</span><span class="p">)</span>
+    <span class="n">certificate</span> <span class="o">=</span> <span class="n">_load_certificate</span><span class="p">(</span><span class="n">certificate_path</span><span class="p">)</span>
+    <span class="n">serial_number</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">serial_number</span>
+    <span class="n">fingerprint</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">fingerprint</span><span class="p">(</span><span class="n">hashes</span><span class="o">.</span><span class="n">SHA256</span><span class="p">())</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span>
+    <span class="n">issue_date</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">not_valid_before_utc</span>
+    <span class="n">expiration_date</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">not_valid_after_utc</span>
+
+    <span class="n">cn</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">get_attributes_for_oid</span><span class="p">(</span><span class="n">NameOID</span><span class="o">.</span><span class="n">COMMON_NAME</span><span class="p">)</span>
+    <span class="n">org</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">get_attributes_for_oid</span><span class="p">(</span><span class="n">NameOID</span><span class="o">.</span><span class="n">ORGANIZATION_NAME</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">cn</span><span class="p">:</span>
+        <span class="n">common_name</span> <span class="o">=</span> <span class="n">cn</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">common_name</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Incorrect Common Name type"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">common_name</span> <span class="o">=</span> <span class="s2">""</span>
+
+    <span class="k">if</span> <span class="n">org</span><span class="p">:</span>
+        <span class="n">organization_name</span> <span class="o">=</span> <span class="n">org</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">organization_name</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Incorrect Organization Name type"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">organization_name</span> <span class="o">=</span> <span class="s2">""</span>
+
+    <span class="n">issuer_cn</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">issuer</span><span class="o">.</span><span class="n">get_attributes_for_oid</span><span class="p">(</span><span class="n">NameOID</span><span class="o">.</span><span class="n">COMMON_NAME</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">issuer_cn</span><span class="p">:</span>
+        <span class="n">issuer_common_name</span> <span class="o">=</span> <span class="n">issuer_cn</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">issuer_common_name</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Incorrect Common Name type"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">issuer_common_name</span> <span class="o">=</span> <span class="s2">""</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"serial_number"</span><span class="p">:</span> <span class="n">serial_number</span><span class="p">,</span>
+        <span class="s2">"fingerprint"</span><span class="p">:</span> <span class="n">fingerprint</span><span class="p">,</span>
+        <span class="s2">"subject"</span><span class="p">:</span> <span class="n">common_name</span><span class="p">,</span>
+        <span class="s2">"issuer"</span><span class="p">:</span> <span class="n">issuer_common_name</span><span class="p">,</span>
+        <span class="s2">"issue_date"</span><span class="p">:</span> <span class="n">issue_date</span><span class="p">,</span>
+        <span class="s2">"expiration_date"</span><span class="p">:</span> <span class="n">expiration_date</span><span class="p">,</span>
+        <span class="s2">"organization_name"</span><span class="p">:</span> <span class="n">organization_name</span><span class="p">,</span>
+    <span class="p">}</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

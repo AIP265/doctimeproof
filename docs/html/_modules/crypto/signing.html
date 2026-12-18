@@ -1,0 +1,306 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>crypto.signing &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=372fde1a"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/translations.js?v=cd1d70c9"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">doctimeproof</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Код модуля</a></li>
+      <li class="breadcrumb-item active">crypto.signing</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Исходный код crypto.signing</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">asn1crypto</span><span class="w"> </span><span class="kn">import</span> <span class="n">cms</span><span class="p">,</span> <span class="n">tsp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography</span><span class="w"> </span><span class="kn">import</span> <span class="n">x509</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives</span><span class="w"> </span><span class="kn">import</span> <span class="n">hashes</span><span class="p">,</span> <span class="n">serialization</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives.asymmetric</span><span class="w"> </span><span class="kn">import</span> <span class="n">ec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives.serialization</span><span class="w"> </span><span class="kn">import</span> <span class="n">pkcs7</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">config</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.checking_certificate</span><span class="w"> </span><span class="kn">import</span> <span class="n">_check_certficate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.getting_cert_info</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CertificateInfo</span><span class="p">,</span>
+    <span class="n">_get_certificate_info</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.loading_certificate</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_load_certificate</span><span class="p">,</span>
+    <span class="n">_load_private_key</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="get_report_signature">
+<a class="viewcode-back" href="../../crypto.html#crypto.signing.get_report_signature">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_report_signature</span><span class="p">(</span>
+    <span class="n">report_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">certificate_info</span><span class="p">:</span> <span class="n">CertificateInfo</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Создание цифровой подписи файла.</span>
+
+<span class="sd">    Создает цифровую подпись данного файла. Сохраняет ее в ту же</span>
+<span class="sd">    директорию, где лежит файл, с таким же названием с добавлением</span>
+<span class="sd">    расширения p7s.</span>
+
+<span class="sd">    :param report_path: Путь к справке, которую нужно подписать</span>
+<span class="sd">    :type report_path: Path</span>
+<span class="sd">    :param certificate_info: Информация о сертификате, которым</span>
+<span class="sd">        необходимо подписать справку</span>
+<span class="sd">    :type certificate_info: CertificateInfo</span>
+
+<span class="sd">    :return: Путь к файлу с подписью справки</span>
+<span class="sd">    :rtype: Path</span>
+
+<span class="sd">    :raises OSError: Выдает, если возникает ошибка при открытии или</span>
+<span class="sd">        чтении файла, а также при ошибке в записи в файл</span>
+<span class="sd">    :raises FileNotFoundError: Если директории с сертификатами</span>
+<span class="sd">        не существует, или там нет корректных сертификатов</span>
+<span class="sd">    """</span>
+    <span class="n">signature</span> <span class="o">=</span> <span class="n">_generate_file_signature</span><span class="p">(</span><span class="n">report_path</span><span class="p">,</span> <span class="n">certificate_info</span><span class="p">)</span>
+    <span class="n">signature_path</span> <span class="o">=</span> <span class="n">report_path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="n">report_path</span><span class="o">.</span><span class="n">name</span> <span class="o">+</span> <span class="s2">".p7s"</span><span class="p">)</span>
+    <span class="n">signature_path</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">signature</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">signature_path</span></div>
+
+
+
+<div class="viewcode-block" id="_generate_file_signature">
+<a class="viewcode-back" href="../../crypto.html#crypto.signing._generate_file_signature">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_generate_file_signature</span><span class="p">(</span>
+    <span class="n">file_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">certificate_info</span><span class="p">:</span> <span class="n">CertificateInfo</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Создание подписи для файла.</span>
+
+<span class="sd">    Находит сертификат по ``certificate_info`` и создает PKCS#7 подпись</span>
+<span class="sd">    данных в файле.</span>
+
+<span class="sd">    :param file_path: Путь к файлу</span>
+<span class="sd">    :type file_path: Path</span>
+<span class="sd">    :param certificate_info: Информация о требуемом сертификате</span>
+<span class="sd">    :type certificate_info: CertificateInfo</span>
+<span class="sd">    :return: PKCS#7 подпись в формате DER</span>
+<span class="sd">    :rtype: bytes</span>
+
+<span class="sd">    :raises OSError: Выдает, если возникает ошибка при открытии или</span>
+<span class="sd">        чтении файла</span>
+<span class="sd">    :raises FileNotFoundError: Если директории с сертификатами</span>
+<span class="sd">        не существует, или там нет корректных сертификатов</span>
+<span class="sd">    """</span>
+    <span class="n">certificate_path</span> <span class="o">=</span> <span class="n">_find_signing_certificate_by_info</span><span class="p">(</span><span class="n">certificate_info</span><span class="p">)</span>
+
+    <span class="n">file_data</span> <span class="o">=</span> <span class="n">file_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="n">certificate</span> <span class="o">=</span> <span class="n">_load_certificate</span><span class="p">(</span><span class="n">certificate_path</span> <span class="o">/</span> <span class="s2">"signer.crt"</span><span class="p">)</span>
+    <span class="n">private_key</span> <span class="o">=</span> <span class="n">_load_private_key</span><span class="p">(</span><span class="n">certificate_path</span> <span class="o">/</span> <span class="s2">"signer.key"</span><span class="p">)</span>
+
+    <span class="n">signature</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">pkcs7</span><span class="o">.</span><span class="n">PKCS7SignatureBuilder</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">set_data</span><span class="p">(</span><span class="n">file_data</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">add_signer</span><span class="p">(</span><span class="n">certificate</span><span class="p">,</span> <span class="n">private_key</span><span class="p">,</span> <span class="n">hashes</span><span class="o">.</span><span class="n">SHA256</span><span class="p">())</span>
+        <span class="o">.</span><span class="n">sign</span><span class="p">(</span>
+            <span class="n">serialization</span><span class="o">.</span><span class="n">Encoding</span><span class="o">.</span><span class="n">DER</span><span class="p">,</span>
+            <span class="p">[</span><span class="n">pkcs7</span><span class="o">.</span><span class="n">PKCS7Options</span><span class="o">.</span><span class="n">DetachedSignature</span><span class="p">,</span> <span class="n">pkcs7</span><span class="o">.</span><span class="n">PKCS7Options</span><span class="o">.</span><span class="n">Binary</span><span class="p">],</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">signature</span> <span class="o">=</span> <span class="n">_add_signing_certificate_v2</span><span class="p">(</span>
+        <span class="n">signature</span><span class="p">,</span> <span class="n">certificate</span><span class="p">,</span> <span class="n">private_key</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">signature</span></div>
+
+
+
+<div class="viewcode-block" id="_find_signing_certificate_by_info">
+<a class="viewcode-back" href="../../crypto.html#crypto.signing._find_signing_certificate_by_info">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_find_signing_certificate_by_info</span><span class="p">(</span>
+    <span class="n">certificate_info</span><span class="p">:</span> <span class="n">CertificateInfo</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Нахождение сертификата для подписи по известным данным.</span>
+
+<span class="sd">    Перебирает все сертификаты в ``certs/sign_certs/``, проверяет их</span>
+<span class="sd">    корректность и сравнивает fingerprint с fingerprint из принимаемого</span>
+<span class="sd">    аргумента</span>
+
+<span class="sd">    :param certificate_info: Информация о сертификате</span>
+<span class="sd">    :type certificate_info: CertificateInfo</span>
+<span class="sd">    :raises FileNotFoundError: Если директории с сертификатами не</span>
+<span class="sd">        существует, или там нет корректных сертификатов</span>
+<span class="sd">    :return: Путь к директории с сертификатом</span>
+<span class="sd">    :rtype: Path</span>
+<span class="sd">    """</span>
+    <span class="n">signing_certs_path</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">data_folder</span> <span class="o">/</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"certs/sign_certs/"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">signing_certs_path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">signing_certs_path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+            <span class="s2">"Signing certificate directorty doesn't exists"</span>
+        <span class="p">)</span>
+
+    <span class="n">subdirs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">signing_certs_path</span><span class="o">.</span><span class="n">iterdir</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="ow">and</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"cert\d+"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">name</span><span class="p">):</span>
+            <span class="n">number</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"cert(\d+)"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">name</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">subdirs</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">d</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">number</span><span class="p">)])</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">subdirs</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+            <span class="s2">"No signing certificates in data/certs/sign_certs/"</span>
+        <span class="p">)</span>
+
+    <span class="n">subdirs</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+    <span class="n">certificate_path</span> <span class="o">=</span> <span class="n">signing_certs_path</span>
+    <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">subdirs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">_check_certficate</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s2">"signer"</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">_get_certificate_info</span><span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="s2">"signer.crt"</span><span class="p">)[</span><span class="s2">"fingerprint"</span><span class="p">]</span>
+            <span class="o">==</span> <span class="n">certificate_info</span><span class="p">[</span><span class="s2">"fingerprint"</span><span class="p">]</span>
+        <span class="p">):</span>
+            <span class="n">certificate_path</span> <span class="o">=</span> <span class="n">d</span>
+            <span class="k">break</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">"This certificate doesn't exist"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">certificate_path</span></div>
+
+
+
+<div class="viewcode-block" id="_add_signing_certificate_v2">
+<a class="viewcode-back" href="../../crypto.html#crypto.signing._add_signing_certificate_v2">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_signing_certificate_v2</span><span class="p">(</span>
+    <span class="n">signature</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span>
+    <span class="n">certificate</span><span class="p">:</span> <span class="n">x509</span><span class="o">.</span><span class="n">Certificate</span><span class="p">,</span>
+    <span class="n">private_key</span><span class="p">:</span> <span class="n">ec</span><span class="o">.</span><span class="n">EllipticCurvePrivateKey</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Добавление Signing Certificate V2.</span>
+
+<span class="sd">    Добавляет в подпись подписанный атрибут с SHA-256 хэшом сертификата</span>
+<span class="sd">    и заново вычисляет подпись. Подпись обязательно должна быть</span>
+<span class="sd">    подписана корректным подписантом и не иметь атрибута Signing</span>
+<span class="sd">    Certificate V2. Функция это не проверяет.</span>
+
+<span class="sd">    :param signature: Подпись в DER формате</span>
+<span class="sd">    :type signature: bytes</span>
+<span class="sd">    :param certificate: Сертификат подписанта</span>
+<span class="sd">    :type certificate: x509.Certificate</span>
+<span class="sd">    :param private_key: Приватный ключ подписанта</span>
+<span class="sd">    :type private_key: ec.EllipticCurvePrivateKey</span>
+<span class="sd">    :return: Подпись с добавленным атрибутом</span>
+<span class="sd">    :rtype: bytes</span>
+<span class="sd">    """</span>
+    <span class="n">container</span> <span class="o">=</span> <span class="n">cms</span><span class="o">.</span><span class="n">ContentInfo</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">signature</span><span class="p">)</span>
+    <span class="n">signer</span> <span class="o">=</span> <span class="n">container</span><span class="p">[</span><span class="s2">"content"</span><span class="p">][</span><span class="s2">"signer_infos"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="n">attrs</span> <span class="o">=</span> <span class="n">signer</span><span class="p">[</span><span class="s2">"signed_attrs"</span><span class="p">]</span>
+    <span class="n">attrs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">cms</span><span class="o">.</span><span class="n">CMSAttribute</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"signing_certificate_v2"</span><span class="p">,</span>
+                <span class="s2">"values"</span><span class="p">:</span> <span class="p">[</span>
+                    <span class="n">tsp</span><span class="o">.</span><span class="n">SigningCertificateV2</span><span class="p">(</span>
+                        <span class="p">{</span>
+                            <span class="s2">"certs"</span><span class="p">:</span> <span class="p">[</span>
+                                <span class="p">{</span>
+                                    <span class="s2">"hash_algorithm"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"algorithm"</span><span class="p">:</span> <span class="s2">"sha256"</span><span class="p">},</span>
+                                    <span class="s2">"cert_hash"</span><span class="p">:</span> <span class="n">certificate</span><span class="o">.</span><span class="n">fingerprint</span><span class="p">(</span>
+                                        <span class="n">hashes</span><span class="o">.</span><span class="n">SHA256</span><span class="p">()</span>
+                                    <span class="p">),</span>
+                                <span class="p">}</span>
+                            <span class="p">]</span>
+                        <span class="p">}</span>
+                    <span class="p">)</span>
+                <span class="p">],</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">signer</span><span class="p">[</span><span class="s2">"signature"</span><span class="p">]</span> <span class="o">=</span> <span class="n">private_key</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span>
+        <span class="n">attrs</span><span class="o">.</span><span class="n">untag</span><span class="p">()</span><span class="o">.</span><span class="n">dump</span><span class="p">(),</span> <span class="n">ec</span><span class="o">.</span><span class="n">ECDSA</span><span class="p">(</span><span class="n">hashes</span><span class="o">.</span><span class="n">SHA256</span><span class="p">())</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">container</span><span class="o">.</span><span class="n">dump</span><span class="p">()</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

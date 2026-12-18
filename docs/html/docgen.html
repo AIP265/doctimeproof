@@ -1,0 +1,289 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Генерация справок &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=372fde1a"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Конфигурация приложения" href="config.html" />
+    <link rel="prev" title="db package" href="db.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">doctimeproof</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="backend.html">Модуль backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="crypto.html">Модуль криптографии</a></li>
+<li class="toctree-l2"><a class="reference internal" href="db.html">db package</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Генерация справок</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id2">Выпуск справки</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#docgen.creator._generate_certificate"><code class="docutils literal notranslate"><span class="pre">_generate_certificate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#docgen.creator._return_esig_label"><code class="docutils literal notranslate"><span class="pre">_return_esig_label()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#docgen.creator.create_certificate"><code class="docutils literal notranslate"><span class="pre">create_certificate()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id3">Шрифты</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#docgen.fonts._register_fonts"><code class="docutils literal notranslate"><span class="pre">_register_fonts()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#id4">Временное хранилище</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#docgen.temp_storage._get_named_storage_file"><code class="docutils literal notranslate"><span class="pre">_get_named_storage_file()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#docgen.temp_storage.get_base_storage_dir"><code class="docutils literal notranslate"><span class="pre">get_base_storage_dir()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="config.html">Конфигурация приложения</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">doctimeproof</a></li>
+      <li class="breadcrumb-item active">Генерация справок</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/docgen.rst.txt" rel="nofollow"> Просмотреть исходный код страницы</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="id1">
+<h1>Генерация справок<a class="headerlink" href="#id1" title="Ссылка на этот заголовок"></a></h1>
+<p>Пакет <code class="docutils literal notranslate"><span class="pre">docgen</span></code> формирует PDF-справку о регистрации файла и создаёт для
+неё отдельную электронную подпись. Для выпуска справки нужны запись о
+файле в SQLite, шрифты TrueType и сертификат подписанта с закрытым
+ключом. Бэкенд вызывает генератор после регистрации файла.</p>
+<section id="id2">
+<h2>Выпуск справки<a class="headerlink" href="#id2" title="Ссылка на этот заголовок"></a></h2>
+<p><a class="reference internal" href="#docgen.creator.create_certificate" title="docgen.creator.create_certificate"><code class="xref py py-func docutils literal notranslate"><span class="pre">docgen.creator.create_certificate()</span></code></a> принимает идентификатор записи
+о файле в базе данных (<code class="docutils literal notranslate"><span class="pre">file_id</span></code>) и флаг <code class="docutils literal notranslate"><span class="pre">is_anonymous</span></code>. При
+отсутствии записи функция возбуждает <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p>
+<ol class="arabic simple">
+<li><p>Функция создаёт в базе запись о справке, сохраняет время выдачи
+и флаг анонимности и получает UUID справки.</p></li>
+<li><p>Функция получает сведения о сертификате подписанта и формирует
+справку в формате PDF на странице A4 с помощью ReportLab.</p></li>
+<li><p><a class="reference internal" href="crypto.html#crypto.signing.get_report_signature" title="crypto.signing.get_report_signature"><code class="xref py py-func docutils literal notranslate"><span class="pre">crypto.signing.get_report_signature()</span></code></a> подписывает готовый PDF.
+После сохранения подписи генератор возвращает UUID справки строкой.</p></li>
+</ol>
+<p>В PDF указаны название организации из <code class="docutils literal notranslate"><span class="pre">general.organization_name</span></code>,
+UUID справки, дата и время регистрации файла и выдачи справки, а также
+SHA-256 файла в шестнадцатеричном виде. В блоке электронной подписи
+показываются имя владельца сертификата, серийный номер и срок действия.</p>
+<p>При <code class="docutils literal notranslate"><span class="pre">is_anonymous=False</span></code> (по умолчанию) в справку включаются ФИО и дата
+рождения автора, указанные при загрузке. При <code class="docutils literal notranslate"><span class="pre">is_anonymous=True</span></code> оба
+поля включаются, только если у записи файла установлен
+<code class="docutils literal notranslate"><span class="pre">reveal_fullname</span> <span class="pre">=</span> <span class="pre">1</span></code>.</p>
+<p>Запись о справке сохраняется до формирования PDF. Если генерация или
+подписание завершается ошибкой, запись может остаться в базе без
+полного комплекта файлов.</p>
+<dl class="py function" id="module-docgen.creator">
+<dt class="sig sig-object py" id="docgen.creator._generate_certificate">
+<span class="sig-prename descclassname"><span class="pre">docgen.creator.</span></span><span class="sig-name descname"><span class="pre">_generate_certificate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">uuid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">UUID</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hash</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">register_timestamp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">datetime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">full_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_of_birth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">datetime</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">certificate_info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CertificateInfo</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">issued</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">datetime</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="reference internal" href="_modules/docgen/creator.html#_generate_certificate"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#docgen.creator._generate_certificate" title="Ссылка на это определение"></a></dt>
+<dd><p>Генерирует PDF справки о регистрации файла.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>uuid</strong> (<em>str</em>) – UUID справки</p></li>
+<li><p><strong>hash</strong> (<em>bytes</em>) – Хеш файла, о котором выдается справка</p></li>
+<li><p><strong>register_timestamp</strong> (<em>datetime</em>) – Дата и время регистрации файла</p></li>
+<li><p><strong>full_name</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Полные ФИО автора файла (None для анонимной)</p></li>
+<li><p><strong>date_of_birth</strong> (<em>datetime</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Дата рождения автора файла (None для
+анонимной)</p></li>
+<li><p><strong>issued</strong> (<em>datetime</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Дата выдачи справки (по умолчанию текущее время)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Путь до созданного PDF-файла</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Path</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="docgen.creator._return_esig_label">
+<span class="sig-prename descclassname"><span class="pre">docgen.creator.</span></span><span class="sig-name descname"><span class="pre">_return_esig_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">certificate_info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CertificateInfo</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Table</span></span></span><a class="reference internal" href="_modules/docgen/creator.html#_return_esig_label"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#docgen.creator._return_esig_label" title="Ссылка на это определение"></a></dt>
+<dd><p>Генерирует плашку об ЭП по данным сертификата.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>certificate_info</strong> (<a class="reference internal" href="crypto.html#crypto.getting_cert_info.CertificateInfo" title="crypto.getting_cert_info.CertificateInfo"><em>CertificateInfo</em></a>) – Данные сертификата ЭП</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Плашка об ЭП</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Table</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="docgen.creator.create_certificate">
+<span class="sig-prename descclassname"><span class="pre">docgen.creator.</span></span><span class="sig-name descname"><span class="pre">create_certificate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_anonymous</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="_modules/docgen/creator.html#create_certificate"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#docgen.creator.create_certificate" title="Ссылка на это определение"></a></dt>
+<dd><p>Создаёт новую справку, получает UUID для неё, сохраняет PDF и подпись.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>is_anonymous</strong> (<em>bool</em>) – True, если справка должна быть анонимной</p></li>
+<li><p><strong>file_id</strong> (<em>int</em>) – ID записи о файле в БД</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>UUID справки</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>KeyError</strong> – Если запись о файле не найдена в БД по ID</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id3">
+<h2>Шрифты<a class="headerlink" href="#id3" title="Ссылка на этот заголовок"></a></h2>
+<p>При импорте <code class="docutils literal notranslate"><span class="pre">docgen</span></code> модуль <code class="docutils literal notranslate"><span class="pre">docgen.fonts</span></code> регистрирует в ReportLab
+обычный и полужирный шрифты. Пути вычисляются из параметров
+<code class="docutils literal notranslate"><span class="pre">fonts.base_dir</span></code>, <code class="docutils literal notranslate"><span class="pre">fonts.regular_font</span></code> и <code class="docutils literal notranslate"><span class="pre">fonts.bold_font</span></code>
+(<a class="reference internal" href="config.html"><span class="doc">Конфигурация приложения</span></a>). Если какой-либо файл отсутствует, импорт завершается
+ошибкой <code class="docutils literal notranslate"><span class="pre">FileNotFoundError</span></code>.</p>
+<dl class="py function" id="module-docgen.fonts">
+<dt class="sig sig-object py" id="docgen.fonts._register_fonts">
+<span class="sig-prename descclassname"><span class="pre">docgen.fonts.</span></span><span class="sig-name descname"><span class="pre">_register_fonts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/docgen/fonts.html#_register_fonts"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#docgen.fonts._register_fonts" title="Ссылка на это определение"></a></dt>
+<dd><p>Регистрирует шрифты для использования в генераторе PDF.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Исключение<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>FileNotFoundError</strong> – Выдаёт ошибку, если файл шрифта не найден</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="id4">
+<h2>Временное хранилище<a class="headerlink" href="#id4" title="Ссылка на этот заголовок"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">docgen.temp_storage</span></code> создаёт подкаталог <code class="docutils literal notranslate"><span class="pre">doctimeproof</span></code> в системном
+временном каталоге, который возвращает <code class="docutils literal notranslate"><span class="pre">tempfile.gettempdir()</span></code>.
+Для каждого UUID хранятся два файла.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;uuid&gt;.pdf</span></code> содержит справку.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;uuid&gt;.pdf.p7s</span></code> содержит отсоединённую подпись PKCS#7 в формате DER.ё</p></li>
+</ul>
+<dl class="py function" id="module-docgen.temp_storage">
+<dt class="sig sig-object py" id="docgen.temp_storage._get_named_storage_file">
+<span class="sig-prename descclassname"><span class="pre">docgen.temp_storage.</span></span><span class="sig-name descname"><span class="pre">_get_named_storage_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="reference internal" href="_modules/docgen/temp_storage.html#_get_named_storage_file"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#docgen.temp_storage._get_named_storage_file" title="Ссылка на это определение"></a></dt>
+<dd><p>Возвращает путь до временного файла с указанным именем.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>) – Имя файла с расширением</p>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Путь до файла в временном хранилище</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Path</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="docgen.temp_storage.get_base_storage_dir">
+<span class="sig-prename descclassname"><span class="pre">docgen.temp_storage.</span></span><span class="sig-name descname"><span class="pre">get_base_storage_dir</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="reference internal" href="_modules/docgen/temp_storage.html#get_base_storage_dir"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#docgen.temp_storage.get_base_storage_dir" title="Ссылка на это определение"></a></dt>
+<dd><p>Возвращает адрес временного хранилища документов (справок и подписей)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Адрес хранилища</p>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p>Path</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="db.html" class="btn btn-neutral float-left" title="db package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="config.html" class="btn btn-neutral float-right" title="Конфигурация приложения" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

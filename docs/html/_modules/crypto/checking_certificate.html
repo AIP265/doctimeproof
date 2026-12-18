@@ -1,0 +1,308 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>crypto.checking_certificate &mdash; документация Doctimeproof </title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=372fde1a"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/translations.js?v=cd1d70c9"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Doctimeproof
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">doctimeproof</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Doctimeproof</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Код модуля</a></li>
+      <li class="breadcrumb-item active">crypto.checking_certificate</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Исходный код crypto.checking_certificate</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography</span><span class="w"> </span><span class="kn">import</span> <span class="n">x509</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidSignature</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives</span><span class="w"> </span><span class="kn">import</span> <span class="n">serialization</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives.asymmetric</span><span class="w"> </span><span class="kn">import</span> <span class="n">ec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.x509.oid</span><span class="w"> </span><span class="kn">import</span> <span class="n">NameOID</span><span class="p">,</span> <span class="n">ObjectIdentifier</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">config</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span><span class="p">,</span> <span class="n">get_full_certificate_config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doctimeproof.crypto.loading_certificate</span><span class="w"> </span><span class="kn">import</span> <span class="n">_load_certificate</span>
+
+<span class="n">DOCUMENT_SIGNING_OID</span> <span class="o">=</span> <span class="n">ObjectIdentifier</span><span class="p">(</span><span class="s2">"1.3.6.1.5.5.7.3.36"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="_check_certficate">
+<a class="viewcode-back" href="../../crypto.html#crypto.checking_certificate._check_certficate">[документация]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_certficate</span><span class="p">(</span>
+    <span class="n">cert_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">cert_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">check_future_date</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Проверяет корректность сертификата.</span>
+
+<span class="sd">    Проверяет:</span>
+
+<span class="sd">      - Корректность формата данных во файле сертификата</span>
+<span class="sd">        и файлах приватного и публичного ключей</span>
+<span class="sd">      - Соответствие публичного ключа в сертификате с</span>
+<span class="sd">        публичным и приватным ключами из файлов</span>
+<span class="sd">      - Для CA сертификата проверяет, что он самоподписанный</span>
+<span class="sd">      - Для сертификатов подписантов проверяет, что они подписаны CA</span>
+<span class="sd">      - Проверяет правильность полей ``O`` и ``CN``</span>
+<span class="sd">      - Для CA сертификата проверяет, что он действителен на данный</span>
+<span class="sd">        момент и будет действителен через год (второй пункт</span>
+<span class="sd">        проверяется только если в соответствующий аргумент передано</span>
+<span class="sd">        ``True``)</span>
+<span class="sd">      - Для сертификата подписанта проверяет, что он действителен на</span>
+<span class="sd">        данный момент</span>
+
+<span class="sd">    :param cert_path: Путь к директории с файлами сертификата</span>
+<span class="sd">    :type cert_path: Path</span>
+<span class="sd">    :param cert_type: Тип сертификата: ``ca`` или ``signer``</span>
+<span class="sd">    :type cert_type: str</span>
+<span class="sd">    :param check_future_date: Проверять ли будет ли действителен</span>
+<span class="sd">        этот сертификат через 365 дней (для проверки CA</span>
+<span class="sd">        сертификатов), по умолчанию ``True``</span>
+<span class="sd">    :type check_future_date: bool, optional</span>
+
+<span class="sd">    :return: ``True``, если все проверки пройдены, иначе ``False``</span>
+<span class="sd">    :rtype: bool</span>
+
+<span class="sd">    :raises ValueError: Выдает, если ``cert_type`` не равен ``ca`` или</span>
+<span class="sd">        ``signer``</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">cert_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ca"</span><span class="p">,</span> <span class="s2">"signer"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"cert_type must be 'ca' or 'signer'"</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">cert_path</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cert_type</span><span class="si">}</span><span class="s2">.crt"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">certificate_data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">cert_path</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cert_type</span><span class="si">}</span><span class="s2">.key"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">private_key_data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">cert_path</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cert_type</span><span class="si">}</span><span class="s2">.pub"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">public_key_data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">certificate</span> <span class="o">=</span> <span class="n">x509</span><span class="o">.</span><span class="n">load_pem_x509_certificate</span><span class="p">(</span><span class="n">certificate_data</span><span class="p">)</span>
+        <span class="n">private_key</span> <span class="o">=</span> <span class="n">serialization</span><span class="o">.</span><span class="n">load_pem_private_key</span><span class="p">(</span>
+            <span class="n">private_key_data</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="kc">None</span>
+        <span class="p">)</span>
+        <span class="n">public_key</span> <span class="o">=</span> <span class="n">serialization</span><span class="o">.</span><span class="n">load_pem_public_key</span><span class="p">(</span><span class="n">public_key_data</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">private_key</span><span class="p">,</span> <span class="n">ec</span><span class="o">.</span><span class="n">EllipticCurvePrivateKey</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">public_key</span><span class="p">,</span> <span class="n">ec</span><span class="o">.</span><span class="n">EllipticCurvePublicKey</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span>
+                <span class="n">certificate</span><span class="o">.</span><span class="n">public_key</span><span class="p">(),</span> <span class="n">ec</span><span class="o">.</span><span class="n">EllipticCurvePublicKey</span>
+            <span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="n">cert_public_key</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">public_key</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cert_public_key</span><span class="p">,</span> <span class="n">ec</span><span class="o">.</span><span class="n">EllipticCurvePublicKey</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cert_public_key</span><span class="o">.</span><span class="n">curve</span><span class="p">,</span> <span class="n">ec</span><span class="o">.</span><span class="n">SECP256R1</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">public_key</span><span class="o">.</span><span class="n">public_numbers</span><span class="p">()</span>
+        <span class="o">==</span> <span class="n">private_key</span><span class="o">.</span><span class="n">public_key</span><span class="p">()</span><span class="o">.</span><span class="n">public_numbers</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">cert_public_key</span><span class="o">.</span><span class="n">public_numbers</span><span class="p">()</span> <span class="o">==</span> <span class="n">public_key</span><span class="o">.</span><span class="n">public_numbers</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">usage</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">extensions</span><span class="o">.</span><span class="n">get_extension_for_class</span><span class="p">(</span>
+            <span class="n">x509</span><span class="o">.</span><span class="n">BasicConstraints</span>
+        <span class="p">)</span>
+        <span class="n">is_ca</span> <span class="o">=</span> <span class="n">usage</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">ca</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">if</span> <span class="n">is_ca</span> <span class="o">!=</span> <span class="p">(</span><span class="n">cert_type</span> <span class="o">==</span> <span class="s2">"ca"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">if</span> <span class="n">is_ca</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">certificate</span><span class="o">.</span><span class="n">verify_directly_issued_by</span><span class="p">(</span><span class="n">certificate</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="n">InvalidSignature</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">ca_path</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">general</span><span class="o">.</span><span class="n">data_folder</span> <span class="o">/</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"certs/ca"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">_check_certficate</span><span class="p">(</span><span class="n">ca_path</span><span class="p">,</span> <span class="s2">"ca"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+                <span class="k">return</span> <span class="kc">False</span>
+            <span class="n">certificate</span><span class="o">.</span><span class="n">verify_directly_issued_by</span><span class="p">(</span>
+                <span class="n">_load_certificate</span><span class="p">(</span><span class="n">ca_path</span> <span class="o">/</span> <span class="s2">"ca.crt"</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="n">InvalidSignature</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">usage</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">extensions</span><span class="o">.</span><span class="n">get_extension_for_class</span><span class="p">(</span>
+            <span class="n">x509</span><span class="o">.</span><span class="n">KeyUsage</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">value</span>
+        <span class="k">if</span> <span class="n">is_ca</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">usage</span><span class="o">.</span><span class="n">key_cert_sign</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="ow">not</span> <span class="n">usage</span><span class="o">.</span><span class="n">digital_signature</span>
+                <span class="ow">or</span> <span class="n">usage</span><span class="o">.</span><span class="n">key_cert_sign</span>
+                <span class="ow">or</span> <span class="n">usage</span><span class="o">.</span><span class="n">crl_sign</span>
+            <span class="p">):</span>
+                <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="n">organization_name</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">get_attributes_for_oid</span><span class="p">(</span>
+        <span class="n">NameOID</span><span class="o">.</span><span class="n">ORGANIZATION_NAME</span>
+    <span class="p">)</span>
+    <span class="n">common_name</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">subject</span><span class="o">.</span><span class="n">get_attributes_for_oid</span><span class="p">(</span>
+        <span class="n">NameOID</span><span class="o">.</span><span class="n">COMMON_NAME</span>
+    <span class="p">)</span>
+
+    <span class="n">cert_fields</span> <span class="o">=</span> <span class="n">get_full_certificate_config</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">organization_name</span>
+        <span class="ow">or</span> <span class="n">organization_name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="o">!=</span> <span class="n">cert_fields</span><span class="o">.</span><span class="n">organization_name</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">if</span> <span class="n">is_ca</span><span class="p">:</span>
+        <span class="n">expected_common_name</span> <span class="o">=</span> <span class="n">cert_fields</span><span class="o">.</span><span class="n">ca_common_name</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">expected_common_name</span> <span class="o">=</span> <span class="n">cert_fields</span><span class="o">.</span><span class="n">signing_common_name</span>
+
+    <span class="k">if</span> <span class="n">expected_common_name</span> <span class="ow">and</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">common_name</span> <span class="ow">or</span> <span class="n">common_name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="o">!=</span> <span class="n">expected_common_name</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_ca</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">eku</span> <span class="o">=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">extensions</span><span class="o">.</span><span class="n">get_extension_for_class</span><span class="p">(</span>
+                <span class="n">x509</span><span class="o">.</span><span class="n">ExtendedKeyUsage</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">value</span>
+        <span class="k">except</span> <span class="n">x509</span><span class="o">.</span><span class="n">ExtensionNotFound</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">if</span> <span class="n">DOCUMENT_SIGNING_OID</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">eku</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="n">future_date</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="mi">365</span><span class="p">)</span>
+    <span class="n">current_date</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">is_ca</span>
+        <span class="ow">and</span> <span class="n">check_future_date</span>
+        <span class="ow">and</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="p">(</span>
+                <span class="n">certificate</span><span class="o">.</span><span class="n">not_valid_before_utc</span>
+                <span class="o">&lt;=</span> <span class="n">future_date</span>
+                <span class="o">&lt;=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">not_valid_after_utc</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+        <span class="n">certificate</span><span class="o">.</span><span class="n">not_valid_before_utc</span>
+        <span class="o">&lt;=</span> <span class="n">current_date</span>
+        <span class="o">&lt;=</span> <span class="n">certificate</span><span class="o">.</span><span class="n">not_valid_after_utc</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">return</span> <span class="kc">True</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Пашин Ярослав, Ростовцев Арсений, Семендилов Пётр, Топычканов Алексей. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
