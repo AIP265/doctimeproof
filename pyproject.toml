@@ -1,7 +1,7 @@
 [project]
 name = "aip-project"
 version = "1"
-requires-python = ">=3.10 <4"
+requires-python = ">=3.12"
 dynamic = ["dependencies"]
 
 [build-system]
@@ -16,9 +16,9 @@ pythonpath = ["src", "."]
 
 [tool.poetry]
 packages = [
-    { include = "crypto", "from" = "src" },
-    { include = "backend", "from" = "src" },
-    { include = "docgen", "from" = "src" },
+    { include = "crypto", "from" = "src/doctimeproof" },
+    { include = "backend", "from" = "src/doctimeproof" },
+    { include = "docgen", "from" = "src/doctimeproof" },
 ]
 
 [tool.poetry.dependencies]
