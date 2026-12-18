@@ -1,0 +1,47 @@
+"""Хранение регистраций файлов и сведений о справках."""
+
+import sqlite3
+
+from config import CONFIG_PATH, config
+
+DATA_FOLDER = CONFIG_PATH.parent / config.general.data_folder
+DB_PATH = DATA_FOLDER / "database.sqlite3"
+
+
+def init_db():
+    """Создание базы данных и таблиц в ней.
+
+    :return: None.
+    :rtype: None
+    :raises OSError: Если невозможно создать папку хранения.
+    :raises sqlite3.Error: Если невозможно открыть базу или выполнить
+        запрос создания таблиц.
+    """
+    DATA_FOLDER.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DB_PATH)
+    try:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS files (
+                id INTEGER PRIMARY KEY,
+                sha256 BLOB NOT NULL UNIQUE,
+                full_name TEXT NOT NULL,
+                date_of_birth TEXT NOT NULL,
+                registered_at INTEGER NOT NULL,
+                reveal_fullname INTEGER NOT NULL DEFAULT 0
+            );
+            """
+        )
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS certificates (
+                id INTEGER NOT NULL REFERENCES files(id),
+                uuid TEXT PRIMARY KEY NOT NULL,
+                issued_at INTEGER NOT NULL,
+                is_anonymous INTEGER NOT NULL
+            )
+            """
+        )
+        connection.commit()
+    finally:
+        connection.close()

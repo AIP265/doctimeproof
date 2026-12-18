@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-import backend.api.routes as api_routes
+import doctimeproof.backend.api.routes as api_routes
 
 
 def uploaded_file(filename="document.pdf", content=b"document"):

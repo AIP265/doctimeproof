@@ -1,6 +1,6 @@
 import pytest
 
-from backend.checkers import register_filename_check
+from doctimeproof.backend.checkers import register_filename_check
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,6 @@
 import pytest
 
-from backend import initialize
+from doctimeproof.backend import initialize
 
 
 @pytest.fixture

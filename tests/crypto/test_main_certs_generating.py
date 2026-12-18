@@ -4,8 +4,8 @@ from pathlib import Path
 from pytest import raises
 
 import config as app_config
-from crypto.checking_certificate import _check_certficate
-from crypto.generate_certificate import generate_certificates
+from doctimeproof.crypto.checking_certificate import _check_certficate
+from doctimeproof.crypto.generate_certificate import generate_certificates
 
 
 def test_simple_generating():

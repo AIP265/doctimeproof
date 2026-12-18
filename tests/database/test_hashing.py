@@ -1,4 +1,4 @@
-from db.hashing import calculate_hash
+from doctimeproof.db.hashing import calculate_hash
 
 
 def test_hashing(tmp_path):

@@ -3,11 +3,13 @@ from pathlib import Path
 from asn1crypto import cms
 from pytest import raises
 
-from crypto.generate_certificate import generate_certificates
-from crypto.getting_cert_info import get_latest_signing_certificate_info
-from crypto.signing import get_report_signature
-from crypto.verification import verify_signature
-from db.hashing import calculate_hash
+from doctimeproof.crypto.generate_certificate import generate_certificates
+from doctimeproof.crypto.getting_cert_info import (
+    get_latest_signing_certificate_info,
+)
+from doctimeproof.crypto.signing import get_report_signature
+from doctimeproof.crypto.verification import verify_signature
+from doctimeproof.db.hashing import calculate_hash
 
 
 def create_signed_report():

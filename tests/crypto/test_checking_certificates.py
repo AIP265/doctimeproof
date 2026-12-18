@@ -3,10 +3,10 @@ from pathlib import Path
 
 from pytest import raises
 
-import crypto.checking_certificate as checking_certs
-from crypto.checking_certificate import _check_certficate
-from crypto.generate_certificate import generate_certificates
-from crypto.loading_certificate import _load_certificate
+import doctimeproof.crypto.checking_certificate as checking_certs
+from doctimeproof.crypto.checking_certificate import _check_certficate
+from doctimeproof.crypto.generate_certificate import generate_certificates
+from doctimeproof.crypto.loading_certificate import _load_certificate
 
 
 def test_regular_checking():
